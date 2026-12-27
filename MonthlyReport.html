@@ -30,6 +30,7 @@ td.dirty{background:var(--dirty)}
 td.stale{opacity:.5;font-style:italic}
 .hidden{display:none!important}
 #login{max-width:340px;margin:15vh auto;display:grid;gap:10px}
+#msg{padding:12px 16px;border-radius:12px;background:#b3261e;color:#fff}
 #spin{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:9}
 #spin i{width:44px;height:44px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite}
 @keyframes r{to{transform:rotate(1turn)}}
@@ -64,6 +65,7 @@ td select{font:inherit;background:var(--panel);color:var(--text)}
   <div id="cols" class="hidden"></div>
 </div>
 <form id="login" class="hidden"><label for="pw">Server Password</label><input id="pw" type="password" autocomplete="current-password" required><button class="main">ဝင်မည်</button></form>
+<p id="msg" class="hidden" role="alert"></p>
 <div class="wrap hidden" id="wrap"><table id="grid"></table></div>
 <div id="spin" class="hidden" role="status" aria-label="Loading"><i></i></div>
 <div id="toast" class="hidden" role="alert"></div>
@@ -96,6 +98,7 @@ function showLogin(){
   token = ''; $('tools').classList.add('hidden'); $('login').classList.remove('hidden'); $('wrap').classList.add('hidden');
 }
 async function request(body){
+  $('msg').className = 'hidden';
   try {
     data = await api({ ...body, token });
     edits.clear(); render();
@@ -103,6 +106,10 @@ async function request(body){
   } catch(e){
     if (e.code === 'AUTH') showLogin();
     toast('Sync error: ' + e.message, true);
+    // Stays on screen, so a failed load is never just a blank page
+    $('msg').textContent = 'Sync error: ' + e.message + (/Unknown action/.test(e.message)
+      ? ' — Apps Script တွင် Code.js အသစ်ထည့်ပြီး Deploy → Manage deployments → Edit → New version လုပ်ပါ။' : ' — ⟳ Reload ကို နှိပ်ပါ။');
+    $('msg').className = '';
   }
 }
 
