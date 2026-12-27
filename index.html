@@ -36,6 +36,7 @@
     th{color:var(--muted);font-weight:600}
     .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
     label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+    .badge{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--accent);font-size:12px}
     .banner{padding:10px 14px;border-radius:10px;margin:12px 0;font-size:14px;display:none;word-break:break-word}
     .banner.show{display:block}
     .banner.ok{background:#0d2b1f;border:1px solid #1fd18b;color:#a7f3d0}
@@ -79,7 +80,7 @@
 
     <div class="card">
       <div class="row" style="align-items:center;flex-wrap:wrap">
-        <h3 style="margin:0">ဘတ်ဂျက်ခေါင်းစဉ်အလိုက်</h3>
+        <h3 style="margin:0">ဘတ်ဂျက်ခေါင်းစဉ်အလိုက် (Account_ID / ခေါင်းစဉ်အမည်)</h3>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <select id="parkFilter"></select>
           <label style="flex-direction:row;align-items:center;gap:6px;margin:0">
@@ -91,7 +92,7 @@
       <table>
         <thead>
           <tr>
-            <th>ID</th><th>ခေါင်းစဉ်</th><th>ငွေအမျိုးအစား</th>
+            <th>Account_ID</th><th>ခေါင်းစဉ်အမည်</th><th>အမျိုးအစား</th>
             <th>ချထားငွေ</th><th>သုံးငွေ</th><th>ကျန်ငွေ</th><th>အသုံးပြုမှု</th>
           </tr>
         </thead>
@@ -100,10 +101,10 @@
     </div>
 
     <div class="card">
-      <h3 style="margin:0">လအလိုက်</h3>
+      <h3 style="margin:0">လအလိုက် (Month_Key / Quarter)</h3>
       <table>
         <thead>
-          <tr><th>လ</th><th>Q</th><th>ချထားငွေ</th><th>သုံးငွေ</th></tr>
+          <tr><th>Month_Key</th><th>Quarter</th><th>ချထားငွေ</th><th>သုံးငွေ</th></tr>
         </thead>
         <tbody id="monthBody"></tbody>
       </table>
@@ -112,7 +113,10 @@
 
   <section id="viewEntry" class="hidden">
     <div class="card">
-      <h3 style="margin-top:0">မှတ်တမ်းအသစ် ထည့်သွင်းရန်</h3>
+      <div class="row" style="align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <h3 style="margin:0">မှတ်တမ်းအသစ် ထည့်သွင်းရန်</h3>
+        <span class="badge" id="targetLedgerBadge">Target Ledger: 04_Exp_Ledger</span>
+      </div>
       <form id="entryForm">
         <div class="form-grid">
           <label>ဥယျာဉ် <select name="park" id="fPark"></select></label>
@@ -122,16 +126,18 @@
               <option value="allocation">ခွဲဝေငွေ (Allocation)</option>
             </select>
           </label>
-          <label>ရက်စွဲ <input type="date" name="date" id="fDate" required /></label>
-          <label>လ၊ နှစ် <select name="month" id="fMonth"></select></label>
-          <label>ခွဲဝေငွေအမျိုးအစား <select name="allocType" id="fAllocType"></select></label>
-          <label>ငွေစာရင်းခေါင်းစဉ်
-            <input list="accountList" name="account" id="fAccount" placeholder="e.g. 0306" required />
-            <datalist id="accountList"></datalist>
+          <label>Txn_Date (ရက်စွဲ) <input type="date" name="date" id="fDate" required /></label>
+          <label>Month_Key (YYYY-MM) <select name="month" id="fMonth"></select></label>
+          <label>Alloc_Type <select name="allocType" id="fAllocType"></select></label>
+          <label>Account_ID (ခေါင်းစဉ်ရွေးရန်)
+            <select name="accountSelect" id="fAccountSelect"></select>
           </label>
-          <label>ငွေပမာဏ (MMK) <input type="number" step="any" name="amount" id="fAmount" required /></label>
-          <label>စာအမှတ် / ဘောက်ချာ <input type="text" name="ref" id="fRef" /></label>
-          <label>မှတ်ချက် <input type="text" name="note" id="fNote" /></label>
+          <label>Account_ID (လိုအပ်မှ ကိုယ်တိုင်ရိုက်ထည့်ရန်)
+            <input type="text" name="account" id="fAccount" placeholder="e.g. 0101, 0306" required />
+          </label>
+          <label>Amount_MMK (+/- ကျပ်) <input type="number" step="any" name="amount" id="fAmount" required /></label>
+          <label>အမိန့်စာအမှတ် (Order Ref) <input type="text" name="ref" id="fRef" /></label>
+          <label>မှတ်ချက် / မူလ Excel Comment <input type="text" name="note" id="fNote" /></label>
         </div>
         <div class="modal-actions">
           <button type="submit" class="primary">သိမ်းဆည်းပြီး Sync လုပ်မည်</button>
@@ -158,7 +164,12 @@
 
 <script>
 const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw3SyghvwY5Q75X1Vwrtrx0i38H8rFgtJRHHy6Q1DZWgHOQdfrzOcXyeCQsZl0ZGJeg/exec';
-const STORAGE_KEY = 'popa_budget_hub_v3_1';
+const STORAGE_KEY = 'popa_budget_hub_v3_3';
+
+const LEDGER_MAP = {
+  popa: { allocation: '03_Alloc_Ledger', expense: '04_Exp_Ledger' },
+  minzontaung: { allocation: '10_MZT_Alloc_Ledger', expense: '11_MZT_Exp_Ledger' }
+};
 
 const DEFAULT_MONTHS = [
   {key:'2026-04',label:'Apr',quarter:'Q1'},{key:'2026-05',label:'May',quarter:'Q1'},{key:'2026-06',label:'Jun',quarter:'Q1'},
@@ -166,8 +177,30 @@ const DEFAULT_MONTHS = [
   {key:'2026-10',label:'Oct',quarter:'Q3'},{key:'2026-11',label:'Nov',quarter:'Q3'},{key:'2026-12',label:'Dec',quarter:'Q3'},
   {key:'2027-01',label:'Jan',quarter:'Q4'},{key:'2027-02',label:'Feb',quarter:'Q4'},{key:'2027-03',label:'Mar',quarter:'Q4'}
 ];
-const DEFAULT_ALLOC_TYPES = ['Initial Budget','Supplementary','Transfer In','Transfer Out','Return / Surrender'];
-const DEFAULT_ACCOUNTS = [{id:'0306',title:'ဓါတ်ဆီ၊စက်ဆီ၊ချောဆီ',fundType:'သာမန်'}];
+
+const DEFAULT_ALLOC_TYPES = [
+  'မူလချထားငွေ',
+  'ထပ်တိုးခွဲဝေငွေ',
+  'လွှဲပြောင်းရငွေ',
+  'လွှဲပြောင်းထွက်ငွေ',
+  'ပြန်အပ်ငွေ',
+  'Initial Budget',
+  'Supplementary',
+  'Transfer In',
+  'Transfer Out',
+  'Return / Surrender'
+];
+
+const DEFAULT_ACCOUNTS = [
+  {id:'0101',title:'လစာ',fundType:'သာမန်'},
+  {id:'0102',title:'စရိတ်ချီးမြှင့်ငွေ',fundType:'သာမန်'},
+  {id:'0201',title:'ပြည်တွင်းခရီးစရိတ်',fundType:'သာမန်'},
+  {id:'0304',title:'ရုံးသုံးစရိတ်',fundType:'သာမန်'},
+  {id:'0306',title:'ဓါတ်ဆီ၊စက်ဆီ၊ချောဆီ',fundType:'သာမန်'},
+  {id:'0307',title:'ပြုပြင်ထိန်းသိမ်းစရိတ်',fundType:'သာမန်'},
+  {id:'0308',title:'လျှပ်စစ်နှင့် ရေစရိတ်',fundType:'သာမန်'},
+  {id:'0401',title:'မတည်အသုံးစရိတ် / တည်ဆောက်ရေး',fundType:'မတည်'}
+];
 
 let S = loadLocal();
 let lang = 'my';
@@ -195,6 +228,13 @@ function showBanner(msg, isErr=false){
   b.className = 'banner show ' + (isErr ? 'err' : 'ok');
 }
 
+function updateTargetLedgerBadge(){
+  const p = document.getElementById('fPark').value || 'popa';
+  const k = document.getElementById('fKind').value || 'expense';
+  const sh = (LEDGER_MAP[p] && LEDGER_MAP[p][k]) || '04_Exp_Ledger';
+  document.getElementById('targetLedgerBadge').textContent = 'Target Ledger: ' + sh;
+}
+
 async function apiPost(payload){
   const res = await fetch(S.url, {
     method: 'POST',
@@ -217,22 +257,31 @@ async function apiGetReport(){
   catch(_) { throw new Error('Non-JSON GET: ' + text.slice(0, 140)); }
 }
 
+function getMergedAccounts(){
+  const map = new Map();
+  DEFAULT_ACCOUNTS.forEach(a => map.set(String(a.id), {...a}));
+  const srv = (S.cfg && Array.isArray(S.cfg.accounts)) ? S.cfg.accounts : [];
+  srv.forEach(a => {
+    const id = String(a.id || '').trim();
+    if (!id) return;
+    const prev = map.get(id) || {id, title:id, fundType:''};
+    map.set(id, {id, title: a.title || prev.title, fundType: a.fundType || prev.fundType});
+  });
+  return Array.from(map.values()).sort((a,b)=>a.id.localeCompare(b.id));
+}
+
 function normalizeReport(raw){
   if (!raw) return null;
   const rep = raw.report || raw;
-  if (Array.isArray(rep.parks) && rep.parks.length && rep.combined) return rep;
-
   const txs = Array.isArray(rep.transactions) ? rep.transactions : (Array.isArray(raw.transactions) ? raw.transactions : []);
+
+  if (Array.isArray(rep.parks) && rep.parks.length && rep.combined) {
+    return Object.assign({}, rep, { transactions: txs });
+  }
   if (!txs.length) return rep;
 
   const months = (S.cfg && S.cfg.months && S.cfg.months.length) ? S.cfg.months : DEFAULT_MONTHS;
-  const accMap = {};
-  txs.forEach(x => {
-    const id = String(x.account || x.accountId || '').trim();
-    if (!id) return;
-    if (!accMap[id]) accMap[id] = { id, title: x.title || id, fundType: x.fundType || '' };
-  });
-  const accList = Object.values(accMap);
+  const accList = getMergedAccounts();
 
   const makePark = (key, labelMy, labelEn) => {
     const rows = txs.filter(x => String(x.park || '').toLowerCase() === key);
@@ -314,7 +363,7 @@ async function syncNow(password){
     const txLen = (S.report && Array.isArray(S.report.transactions)) ? S.report.transactions.length : 0;
     const totalAmt = (S.report && S.report.combined) ? (S.report.combined.allocated + S.report.combined.spent) : 0;
     if (txLen === 0 && totalAmt === 0) {
-      showBanner('ချိတ်ဆက်ပြီးပါပြီ၊ သို့သော် Sheet Ledger tab များမှ data 0 ခုသာ ဖတ်ရပါသည် (Tab အမည်/Header ကို စစ်ပါ)။', true);
+      showBanner('ချိတ်ဆက်ပြီးပါပြီ၊ သို့သော် Sheet Ledger tab များမှ data 0 ခုသာ ဖတ်ရပါသည် (Code.gs ထဲက readLedger_ header mapping ကို စစ်ပါ)။', true);
     } else {
       showBanner(`Google Sheet နှင့် ချိတ်ဆက်ပြီးပါပြီ (${txLen} records)။`);
     }
@@ -338,13 +387,26 @@ function renderOptions(){
     `<option value="combined">${lang==='my' ? 'စုစုပေါင်း (နှစ်ခုလုံး)' : 'Combined'}</option>`;
   pf.value = cur;
 
-  document.getElementById('fPark').innerHTML = parks.map(p => `<option value="${p.key}">${p.label}</option>`).join('');
+  const fPark = document.getElementById('fPark');
+  const curPark = fPark.value || 'popa';
+  fPark.innerHTML = parks.map(p => `<option value="${p.key}">${p.label}</option>`).join('');
+  fPark.value = curPark;
+
   const months = (S.cfg && S.cfg.months && S.cfg.months.length) ? S.cfg.months : DEFAULT_MONTHS;
   document.getElementById('fMonth').innerHTML = months.map(m => `<option value="${m.key}">${m.key} (${m.label} · ${m.quarter})</option>`).join('');
+
   const allocTypes = (S.cfg && S.cfg.allocTypes && S.cfg.allocTypes.length) ? S.cfg.allocTypes : DEFAULT_ALLOC_TYPES;
   document.getElementById('fAllocType').innerHTML = allocTypes.map(a => `<option value="${typeof a==='string'?a:a.name}">${typeof a==='string'?a:a.name}</option>`).join('');
-  const accounts = (S.cfg && S.cfg.accounts && S.cfg.accounts.length) ? S.cfg.accounts : DEFAULT_ACCOUNTS;
-  document.getElementById('accountList').innerHTML = accounts.map(a => `<option value="${a.id}">${a.title || a.id}</option>`).join('');
+
+  const accounts = getMergedAccounts();
+  const selAcc = document.getElementById('fAccountSelect');
+  const curAcc = selAcc.value || '0101';
+  selAcc.innerHTML = accounts.map(a => `<option value="${a.id}">${a.id} — ${a.title || a.id}</option>`).join('');
+  selAcc.value = accounts.some(a => a.id === curAcc) ? curAcc : (accounts[0] ? accounts[0].id : '');
+  const inpAcc = document.getElementById('fAccount');
+  if (!inpAcc.value && selAcc.value) inpAcc.value = selAcc.value;
+
+  updateTargetLedgerBadge();
 }
 
 function renderAll(){
@@ -385,7 +447,11 @@ function renderAll(){
   const hideZero = document.getElementById('hideZeroChk').checked;
   const active = sel === 'combined' ? combined : (parks.find(p => p.key === sel) || parks[0]);
 
-  const accRows = (active.byAccount || []).filter(a => !hideZero || a.allocated || a.spent || a.balance);
+  const baseAcc = (active.byAccount && active.byAccount.length)
+    ? active.byAccount
+    : getMergedAccounts().map(a => ({...a, allocated:0, spent:0, balance:0, utilization:0}));
+
+  const accRows = baseAcc.filter(a => !hideZero || a.allocated || a.spent || a.balance);
   document.getElementById('accountBody').innerHTML = accRows.length
     ? accRows.map(a => `<tr>
         <td>${a.id}</td><td>${a.title||a.id}</td><td>${a.fundType||'-'}</td>
@@ -422,6 +488,11 @@ document.getElementById('refreshBtn').onclick = () => syncNow('');
 document.getElementById('langBtn').onclick = () => { lang = (lang==='my'?'en':'my'); renderAll(); };
 document.getElementById('parkFilter').onchange = renderAll;
 document.getElementById('hideZeroChk').onchange = renderAll;
+document.getElementById('fPark').onchange = updateTargetLedgerBadge;
+document.getElementById('fKind').onchange = updateTargetLedgerBadge;
+document.getElementById('fAccountSelect').onchange = (e) => {
+  document.getElementById('fAccount').value = e.target.value;
+};
 
 document.getElementById('tabReport').onclick = () => {
   document.getElementById('tabReport').classList.add('active');
@@ -434,6 +505,7 @@ const openEntryTab = () => {
   document.getElementById('tabReport').classList.remove('active');
   document.getElementById('viewEntry').classList.remove('hidden');
   document.getElementById('viewReport').classList.add('hidden');
+  updateTargetLedgerBadge();
 };
 document.getElementById('tabEntry').onclick = openEntryTab;
 document.getElementById('addBtn').onclick = openEntryTab;
@@ -451,7 +523,7 @@ document.getElementById('entryForm').onsubmit = async (e) => {
     amount: Number(document.getElementById('fAmount').value),
     ref: document.getElementById('fRef').value.trim(),
     note: document.getElementById('fNote').value.trim(),
-    source: 'Web App v3.1'
+    source: 'Web App v3.3'
   };
   try{
     if (!S.token) throw new Error('Not signed in');
@@ -459,6 +531,7 @@ document.getElementById('entryForm').onsubmit = async (e) => {
     if (!r.ok) throw new Error(r.error || 'Save failed');
     e.target.reset();
     document.getElementById('fDate').valueAsDate = new Date();
+    renderOptions();
     showBanner(`သိမ်းဆည်းပြီးပါပြီ (${r.sheet} Row ${r.row})။`);
     await syncNow('');
   }catch(err){
