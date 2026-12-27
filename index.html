@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src 'self' https://script.google.com https://script.googleusercontent.com; child-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'self';" />
+  <title>ပုပ္ပားတောင်ဥယျာဉ်နှင့် မင်းစုံတောင်ဘေးမဲ့တော — ဘတ်ဂျက် Hub</title>
+  <style>
+    :root{
+      --bg:#0b1110; --panel:#121b18; --panel2:#182420; --line:#283a34;
+      --text:#e8f1ed; --muted:#9ab0a7; --accent:#1fd18b; --accent2:#7c5cff; --warn:#f59e0b; --err:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Myanmar",Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:1180px;margin:0 auto;padding:18px}
+    .topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+    .brand h1{margin:0;font-size:18px}
+    .brand small{color:var(--muted)}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    button,input,select,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+    button{cursor:pointer}
+    button.primary{background:var(--accent);color:#062116;border-color:var(--accent);font-weight:700}
+    .tabs{display:flex;gap:8px;margin:16px 0}
+    .tab.active{background:var(--accent);color:#062116;border-color:var(--accent);font-weight:700}
+    .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+    .card.popa{border-top:3px solid var(--accent)}
+    .card.mzt{border-top:3px solid #38bdf8}
+    .card.comb{border-top:3px solid var(--accent2)}
+    .row{display:flex;justify-content:space-between;gap:12px;margin:6px 0}
+    .num{font-variant-numeric:tabular-nums;font-weight:600}
+    .bar{height:6px;background:#0c1411;border-radius:999px;overflow:hidden;margin:10px 0}
+    .bar>i{display:block;height:100%;background:var(--accent)}
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+    th{color:var(--muted);font-weight:600}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+    .banner{padding:10px 14px;border-radius:10px;margin:12px 0;font-size:14px;display:none}
+    .banner.show{display:block}
+    .banner.ok{background:#0d2b1f;border:1px solid #1fd18b;color:#a7f3d0}
+    .banner.err{background:#2d1215;border:1px solid #ef4444;color:#fecaca}
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+    .modal-bg.show{display:flex}
+    .modal{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+    .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <h1 id="titleText">ပုပ္ပားတောင်ဥယျာဉ်နှင့် မင်းစုံတောင်ဘေးမဲ့တော — ဘတ်ဂျက် Hub</h1>
+      <small id="fyText">ဘဏ္ဍာနှစ် 2026-2027</small>
+    </div>
+    <div class="actions">
+      <button id="langBtn" type="button">မြန်မာ | English</button>
+      <button id="syncUrlBtn" type="button">⇄ Sync URL</button>
+      <button id="refreshBtn" type="button">↻ ပြန်ယူမည်</button>
+      <button id="addBtn" class="primary" type="button">+ ထည့်မည်</button>
+    </div>
+  </div>
+
+  <div id="banner" class="banner"></div>
+
+  <div class="tabs">
+    <button id="tabReport" class="tab active" type="button">အစီရင်ခံစာ</button>
+    <button id="tabEntry" class="tab" type="button">မှတ်တမ်းအသစ်</button>
+  </div>
+
+  <div id="lastSync" style="color:var(--muted);font-size:13px;margin-bottom:10px">နောက်ဆုံးရယူချိန်: —</div>
+
+  <!-- REPORT VIEW -->
+  <section id="viewReport">
+    <div class="grid3" id="summaryCards"></div>
+
+    <div class="card">
+      <div class="row" style="align-items:center;flex-wrap:wrap">
+        <h3 style="margin:0" id="accHeading">ဘတ်ဂျက်ခေါင်းစဉ်အလိုက်</h3>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <select id="parkFilter"></select>
+          <label style="flex-direction:row;align-items:center;gap:6px;margin:0">
+            <input type="checkbox" id="hideZeroChk" checked />
+            <span id="hideZeroLabel">သုညအတန်းများ ဖျောက်မည်</span>
+          </label>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>ခေါင်းစဉ်</th><th>ငွေအမျိုးအစား</th>
+            <th>ချထားငွေ</th><th>သုံးငွေ</th><th>ကျန်ငွေ</th><th>အသုံးပြုမှု</th>
+          </tr>
+        </thead>
+        <tbody id="accountBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0" id="monthHeading">လအလိုက်</h3>
+      <table>
+        <thead>
+          <tr><th>လ</th><th>Q</th><th>ချထားငွေ</th><th>သုံးငွေ</th></tr>
+        </thead>
+        <tbody id="monthBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ENTRY VIEW -->
+  <section id="viewEntry" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0" id="entryHeading">မှတ်တမ်းအသစ် ထည့်သွင်းရန်</h3>
+      <form id="entryForm">
+        <div class="form-grid">
+          <label>ဥယျာဉ်
+            <select name="park" id="fPark"></select>
+          </label>
+          <label>ငွေအမျိုးအစား
+            <select name="kind" id="fKind">
+              <option value="expense">အသုံးစရိတ် (Expense)</option>
+              <option value="allocation">ခွဲဝေငွေ (Allocation)</option>
+            </select>
+          </label>
+          <label>ရက်စွဲ
+            <input type="date" name="date" id="fDate" required />
+          </label>
+          <label>လ၊ နှစ်
+            <select name="month" id="fMonth"></select>
+          </label>
+          <label>ခွဲဝေငွေအမျိုးအစား
+            <select name="allocType" id="fAllocType"></select>
+          </label>
+          <label>ငွေစာရင်းခေါင်းစဉ်
+            <input list="accountList" name="account" id="fAccount" placeholder="e.g. 0306" required />
+            <datalist id="accountList"></datalist>
+          </label>
+          <label>ငွေပမာဏ (MMK)
+            <input type="number" step="any" name="amount" id="fAmount" required />
+          </label>
+          <label>စာအမှတ် / ဘောက်ချာ
+            <input type="text" name="ref" id="fRef" />
+          </label>
+          <label>မှတ်ချက်
+            <input type="text" name="note" id="fNote" />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="primary">သိမ်းဆည်းပြီး Sync လုပ်မည်</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- SYNC / LOGIN MODAL -->
+<div id="syncModal" class="modal-bg">
+  <div class="modal">
+    <h3 style="margin-top:0">Google Apps Script Sync</h3>
+    <div class="form-grid" style="grid-template-columns:1fr">
+      <label>Web App URL (/exec)
+        <input type="url" id="mUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </label>
+      <label>Server Password (for online login &amp; sync)
+        <input type="password" id="mPass" placeholder="Popa@2026" />
+      </label>
+    </div>
+    <div id="pendingInfo" style="color:var(--muted);font-size:13px;margin-top:10px">Offline-saved pending entries: 0</div>
+    <div class="modal-actions">
+      <button id="cancelModalBtn" type="button">မလုပ်တော့ပါ</button>
+      <button id="saveSyncBtn" class="primary" type="button">Save &amp; Sync Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw3SyghvwY5Q75X1Vwrtrx0i38H8rFgtJRHHy6Q1DZWgHOQdfrzOcXyeCQsZl0ZGJeg/exec';
+const STORAGE_KEY = 'popa_budget_hub_v3';
+
+const DEFAULT_MONTHS = [
+  {key:'2026-04',label:'Apr',quarter:'Q1'},{key:'2026-05',label:'May',quarter:'Q1'},{key:'2026-06',label:'Jun',quarter:'Q1'},
+  {key:'2026-07',label:'Jul',quarter:'Q2'},{key:'2026-08',label:'Aug',quarter:'Q2'},{key:'2026-09',label:'Sep',quarter:'Q2'},
+  {key:'2026-10',label:'Oct',quarter:'Q3'},{key:'2026-11',label:'Nov',quarter:'Q3'},{key:'2026-12',label:'Dec',quarter:'Q3'},
+  {key:'2027-01',label:'Jan',quarter:'Q4'},{key:'2027-02',label:'Feb',quarter:'Q4'},{key:'2027-03',label:'Mar',quarter:'Q4'}
+];
+const DEFAULT_ALLOC_TYPES = ['Initial Budget','Supplementary','Transfer In','Transfer Out','Return / Surrender'];
+const DEFAULT_ACCOUNTS = [
+  {id:'0306',title:'ဓါတ်ဆီ၊စက်ဆီ၊ချောဆီ',fundType:'သာမန်'}
+];
+
+let S = loadLocal();
+let lang = 'my';
+
+function loadLocal(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    return {
+      url: raw.url || DEFAULT_URL,
+      token: raw.token || '',
+      expiresAt: raw.expiresAt || 0,
+      lastSync: raw.lastSync || '',
+      pending: Array.isArray(raw.pending) ? raw.pending : [],
+      cfg: raw.cfg || {fiscalYear:'2026-2027',months:DEFAULT_MONTHS,allocTypes:DEFAULT_ALLOC_TYPES,accounts:DEFAULT_ACCOUNTS},
+      report: raw.report || null
+    };
+  }catch(_){
+    return {url:DEFAULT_URL,token:'',expiresAt:0,lastSync:'',pending:[],cfg:{fiscalYear:'2026-2027',months:DEFAULT_MONTHS,allocTypes:DEFAULT_ALLOC_TYPES,accounts:DEFAULT_ACCOUNTS},report:null};
+  }
+}
+function saveLocal(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }
+
+function showBanner(msg, isErr=false){
+  const b = document.getElementById('banner');
+  b.textContent = msg;
+  b.className = 'banner show ' + (isErr ? 'err' : 'ok');
+}
+
+async function apiPost(payload){
+  if (!S.url) throw new Error('Web App URL is empty');
+  const res = await fetch(S.url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    redirect: 'follow'
+  });
+  const text = await res.text();
+  try { return JSON.parse(text); }
+  catch(_) { throw new Error('Non-JSON response from Apps Script: ' + text.slice(0, 140)); }
+}
+
+async function apiGetReport(){
+  const sep = S.url.includes('?') ? '&' : '?';
+  const url = `${S.url}${sep}action=report&token=${encodeURIComponent(S.token)}&_t=${Date.now()}`;
+  const res = await fetch(url, { redirect: 'follow' });
+  const text = await res.text();
+  try { return JSON.parse(text); }
+  catch(_) { throw new Error('Non-JSON response from Apps Script: ' + text.slice(0, 140)); }
+}
+
+async function ensureLogin(password){
+  const data = await apiPost({ action: 'login', password });
+  if (!data.ok) throw new Error(data.error || 'Login failed');
+  S.token = data.token;
+  S.expiresAt = data.expiresAt || (Date.now() + 6*3600*1000);
+  saveLocal();
+}
+
+async function flushPending(){
+  if (!S.pending.length || !S.token) return;
+  const remaining = [];
+  for (const item of S.pending){
+    try{
+      const r = await apiPost({ action:'addEntry', token:S.token, ...item });
+      if (!r.ok) remaining.push(item);
+    }catch(_){ remaining.push(item); }
+  }
+  S.pending = remaining;
+  saveLocal();
+}
+
+async function syncNow(password){
+  try{
+    if (password) await ensureLogin(password);
+    if (!S.token) { openModal(); showBanner('Server Password ထည့်ပြီး Save & Sync Now နှိပ်ပါ။', true); return; }
+    await flushPending();
+    const data = await apiGetReport();
+    if (data.code === 'AUTH' && password) {
+      await ensureLogin(password);
+      return syncNow('');
+    }
+    if (!data.ok) throw new Error(data.error || 'Report load failed');
+    S.cfg = data.config || S.cfg;
+    S.report = data.report || null;
+    S.lastSync = new Date().toLocaleString();
+    saveLocal();
+    renderAll();
+    showBanner('Google Sheet နှင့် ချိတ်ဆက်ပြီးပါပြီ။');
+  }catch(err){
+    console.error(err);
+    renderAll();
+    showBanner('ကွန်ယက်ချိတ်ဆက်မရပါ — ' + err.message, true);
+  }
+}
+
+function fmt(n){ return Number(n || 0).toLocaleString('en-US', {maximumFractionDigits:0}); }
+
+function renderOptions(){
+  const parks = [
+    {key:'popa', label: lang==='my' ? 'ပုပ္ပားတောင်ဥယျာဉ်' : 'Popa Mountain Park'},
+    {key:'minzontaung', label: lang==='my' ? 'မင်းစုံတောင်ဘေးမဲ့တော' : 'Minzontaung Wildlife Sanctuary'}
+  ];
+  const pf = document.getElementById('parkFilter');
+  const curFilter = pf.value || 'popa';
+  pf.innerHTML = parks.map(p => `<option value="${p.key}">${p.label}</option>`).join('') +
+    `<option value="combined">${lang==='my' ? 'စုစုပေါင်း (နှစ်ခုလုံး)' : 'Combined'}</option>`;
+  pf.value = curFilter;
+
+  document.getElementById('fPark').innerHTML = parks.map(p => `<option value="${p.key}">${p.label}</option>`).join('');
+
+  const months = (S.cfg && S.cfg.months) || DEFAULT_MONTHS;
+  document.getElementById('fMonth').innerHTML = months.map(m => `<option value="${m.key}">${m.key} (${m.label} · ${m.quarter})</option>`).join('');
+
+  const allocTypes = (S.cfg && S.cfg.allocTypes) || DEFAULT_ALLOC_TYPES;
+  document.getElementById('fAllocType').innerHTML = allocTypes.map(a => {
+    const name = typeof a === 'string' ? a : a.name;
+    return `<option value="${name}">${name}</option>`;
+  }).join('');
+
+  const accounts = (S.cfg && S.cfg.accounts) || DEFAULT_ACCOUNTS;
+  document.getElementById('accountList').innerHTML = accounts.map(a => `<option value="${a.id}">${a.title || a.id}</option>`).join('');
+}
+
+function renderAll(){
+  renderOptions();
+  document.getElementById('lastSync').textContent = 'နောက်ဆုံးရယူချိန်: ' + (S.lastSync || '—');
+  document.getElementById('pendingInfo').textContent = 'Offline-saved pending entries: ' + S.pending.length;
+
+  const rep = S.report;
+  const parkList = (rep && rep.parks) ? rep.parks : [
+    {key:'popa',labelMy:'ပုပ္ပားတောင်ဥယျာဉ်',labelEn:'Popa Mountain Park',allocated:0,spent:0,balance:0,utilization:0,allocCount:0,expCount:0,byAccount:[],byMonth:[]},
+    {key:'minzontaung',labelMy:'မင်းစုံတောင်ဘေးမဲ့တော',labelEn:'Minzontaung Wildlife Sanctuary',allocated:0,spent:0,balance:0,utilization:0,allocCount:0,expCount:0,byAccount:[],byMonth:[]}
+  ];
+  const combined = (rep && rep.combined) || {
+    key:'combined',labelMy:'စုစုပေါင်း (နှစ်ခုလုံး)',labelEn:'Combined Total',
+    allocated:0,spent:0,balance:0,utilization:0,allocCount:0,expCount:0,byAccount:[],byMonth:[]
+  };
+
+  const cards = [...parkList, combined];
+  document.getElementById('summaryCards').innerHTML = cards.map(c => {
+    const cls = c.key==='popa' ? 'popa' : (c.key==='minzontaung' ? 'mzt' : 'comb');
+    const pct = Math.min(100, Math.round((c.utilization || 0) * 100));
+    return `
+      <div class="card ${cls}">
+        <h3 style="margin:0 0 8px">${lang==='my' ? c.labelMy : c.labelEn}</h3>
+        <div class="row"><span>ချထားငွေ</span><span class="num">${fmt(c.allocated)}</span></div>
+        <div class="row"><span>သုံးငွေ</span><span class="num">${fmt(c.spent)}</span></div>
+        <div class="row"><span>ကျန်ငွေ</span><span class="num" style="color:var(--accent)">${fmt(c.balance)}</span></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="row" style="color:var(--muted);font-size:13px">
+          <span>အသုံးပြုမှု ${pct}%</span>
+          <span>${(c.allocCount||0) + (c.expCount||0)} မှတ်တမ်း</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  const selKey = document.getElementById('parkFilter').value || 'popa';
+  const hideZero = document.getElementById('hideZeroChk').checked;
+  const activeObj = selKey === 'combined' ? combined : (parkList.find(p => p.key === selKey) || parkList[0]);
+
+  const accRows = (activeObj.byAccount || []).filter(a => !hideZero || a.allocated || a.spent || a.balance);
+  document.getElementById('accountBody').innerHTML = accRows.length
+    ? accRows.map(a => `
+        <tr>
+          <td>${a.id}</td>
+          <td>${a.title || a.id}</td>
+          <td>${a.fundType || '-'}</td>
+          <td class="num">${fmt(a.allocated)}</td>
+          <td class="num">${fmt(a.spent)}</td>
+          <td class="num">${fmt(a.balance)}</td>
+          <td class="num">${Math.round((a.utilization || 0)*100)}%</td>
+        </tr>`).join('')
+    : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">ကိုက်ညီသော မှတ်တမ်းမရှိပါ</td></tr>`;
+
+  const months = (activeObj.byMonth && activeObj.byMonth.length) ? activeObj.byMonth : DEFAULT_MONTHS.map(m=>({...m,allocated:0,spent:0}));
+  document.getElementById('monthBody').innerHTML = months.map(m => `
+    <tr>
+      <td>${m.key} ${m.label || ''}</td>
+      <td>${m.quarter || ''}</td>
+      <td class="num">${fmt(m.allocated)}</td>
+      <td class="num">${fmt(m.spent)}</td>
+    </tr>`).join('');
+}
+
+function openModal(){
+  document.getElementById('mUrl').value = S.url || DEFAULT_URL;
+  document.getElementById('mPass').value = '';
+  document.getElementById('pendingInfo').textContent = 'Offline-saved pending entries: ' + S.pending.length;
+  document.getElementById('syncModal').classList.add('show');
+}
+function closeModal(){ document.getElementById('syncModal').classList.remove('show'); }
+
+document.getElementById('syncUrlBtn').onclick = openModal;
+document.getElementById('cancelModalBtn').onclick = closeModal;
+document.getElementById('saveSyncBtn').onclick = async () => {
+  S.url = document.getElementById('mUrl').value.trim() || DEFAULT_URL;
+  const pass = document.getElementById('mPass').value;
+  saveLocal();
+  closeModal();
+  await syncNow(pass);
+};
+document.getElementById('refreshBtn').onclick = () => syncNow('');
+document.getElementById('langBtn').onclick = () => { lang = (lang === 'my' ? 'en' : 'my'); renderAll(); };
+document.getElementById('parkFilter').onchange = renderAll;
+document.getElementById('hideZeroChk').onchange = renderAll;
+
+document.getElementById('tabReport').onclick = () => {
+  document.getElementById('tabReport').classList.add('active');
+  document.getElementById('tabEntry').classList.remove('active');
+  document.getElementById('viewReport').classList.remove('hidden');
+  document.getElementById('viewEntry').classList.add('hidden');
+};
+document.getElementById('tabEntry').onclick = openEntryTab;
+document.getElementById('addBtn').onclick = openEntryTab;
+function openEntryTab(){
+  document.getElementById('tabEntry').classList.add('active');
+  document.getElementById('tabReport').classList.remove('active');
+  document.getElementById('viewEntry').classList.remove('hidden');
+  document.getElementById('viewReport').classList.add('hidden');
+}
+
+document.getElementById('entryForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const payload = {
+    requestId: 'REQ-' + Date.now() + '-' + Math.random().toString(36).slice(2,7),
+    park: document.getElementById('fPark').value,
+    kind: document.getElementById('fKind').value,
+    date: document.getElementById('fDate').value,
+    month: document.getElementById('fMonth').value,
+    allocType: document.getElementById('fAllocType').value,
+    account: document.getElementById('fAccount').value.trim(),
+    amount: Number(document.getElementById('fAmount').value),
+    ref: document.getElementById('fRef').value.trim(),
+    note: document.getElementById('fNote').value.trim(),
+    source: 'Web App v3'
+  };
+  try{
+    if (!S.token) throw new Error('Not signed in');
+    const r = await apiPost({ action:'addEntry', token:S.token, ...payload });
+    if (!r.ok) throw new Error(r.error || 'Save failed');
+    e.target.reset();
+    document.getElementById('fDate').valueAsDate = new Date();
+    showBanner(`သိမ်းဆည်းပြီးပါပြီ (${r.sheet} Row ${r.row})။`);
+    await syncNow('');
+  }catch(err){
+    S.pending.push(payload);
+    saveLocal();
+    renderAll();
+    showBanner('Offline queue ထဲ သိမ်းလိုက်ပါပြီ — ' + err.message, true);
+  }
+};
+
+document.getElementById('fDate').valueAsDate = new Date();
+renderAll();
+if (S.token) syncNow('');
+</script>
+</body>
+</html>
