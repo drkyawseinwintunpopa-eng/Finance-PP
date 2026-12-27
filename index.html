@@ -164,7 +164,7 @@
 
 <script>
 const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw3SyghvwY5Q75X1Vwrtrx0i38H8rFgtJRHHy6Q1DZWgHOQdfrzOcXyeCQsZl0ZGJeg/exec';
-const STORAGE_KEY = 'popa_budget_hub_v3_3';
+const STORAGE_KEY = 'popa_budget_hub_v3_4';
 
 const LEDGER_MAP = {
   popa: { allocation: '03_Alloc_Ledger', expense: '04_Exp_Ledger' },
@@ -195,7 +195,12 @@ const DEFAULT_ACCOUNTS = [
   {id:'0101',title:'လစာ',fundType:'သာမန်'},
   {id:'0102',title:'စရိတ်ချီးမြှင့်ငွေ',fundType:'သာမန်'},
   {id:'0201',title:'ပြည်တွင်းခရီးစရိတ်',fundType:'သာမန်'},
+  {id:'0301-O',title:'အခြား (၀၃၀၀ အောက်)',fundType:'သာမန်'},
+  {id:'0301-W',title:'လုပ်အားခ',fundType:'သာမန်'},
+  {id:'0302',title:'အခွန်အခ',fundType:'သာမန်'},
+  {id:'0303',title:'ကုန်ကြမ်းနှင့် စာရေးကိရိယာ',fundType:'သာမန်'},
   {id:'0304',title:'ရုံးသုံးစရိတ်',fundType:'သာမန်'},
+  {id:'0305',title:'စာပုံနှိပ်နှင့် ကြော်ငြာ',fundType:'သာမန်'},
   {id:'0306',title:'ဓါတ်ဆီ၊စက်ဆီ၊ချောဆီ',fundType:'သာမန်'},
   {id:'0307',title:'ပြုပြင်ထိန်းသိမ်းစရိတ်',fundType:'သာမန်'},
   {id:'0308',title:'လျှပ်စစ်နှင့် ရေစရိတ်',fundType:'သာမန်'},
@@ -221,6 +226,41 @@ function loadLocal(){
   }
 }
 function saveLocal(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }
+
+function isMeaninglessTitle(id, title){
+  const t = String(title || '').trim();
+  const k = String(id || '').trim();
+  if (!t) return true;
+  if (t.toLowerCase() === k.toLowerCase()) return true;
+  return /^[\d\s\-–—._/]+$/.test(t);
+}
+
+function getAccountLookup(){
+  const map = new Map();
+  DEFAULT_ACCOUNTS.forEach(a => map.set(String(a.id).trim(), {...a}));
+  const srv = (S.cfg && Array.isArray(S.cfg.accounts)) ? S.cfg.accounts : [];
+  srv.forEach(a => {
+    const id = String(a.id || '').trim();
+    if (!id) return;
+    const prev = map.get(id) || {id, title:id, fundType:''};
+    const nextTitle = isMeaninglessTitle(id, a.title) ? prev.title : String(a.title).trim();
+    map.set(id, {
+      id,
+      title: nextTitle,
+      fundType: String(a.fundType || '').trim() || prev.fundType
+    });
+  });
+  return map;
+}
+
+function resolveAccountTitle(id, serverTitle){
+  const key = String(id || '').trim();
+  const lookup = getAccountLookup();
+  const entry = lookup.get(key);
+  if (entry && !isMeaninglessTitle(key, entry.title)) return entry.title;
+  if (!isMeaninglessTitle(key, serverTitle)) return String(serverTitle).trim();
+  return key;
+}
 
 function showBanner(msg, isErr=false){
   const b = document.getElementById('banner');
@@ -258,14 +298,22 @@ async function apiGetReport(){
 }
 
 function getMergedAccounts(){
-  const map = new Map();
-  DEFAULT_ACCOUNTS.forEach(a => map.set(String(a.id), {...a}));
-  const srv = (S.cfg && Array.isArray(S.cfg.accounts)) ? S.cfg.accounts : [];
-  srv.forEach(a => {
+  const map = getAccountLookup();
+  const rep = S.report || {};
+  const allLists = [
+    ...(Array.isArray(rep.combined && rep.combined.byAccount) ? rep.combined.byAccount : []),
+    ...((Array.isArray(rep.parks) ? rep.parks : []).flatMap(p => Array.isArray(p.byAccount) ? p.byAccount : []))
+  ];
+  allLists.forEach(a => {
     const id = String(a.id || '').trim();
     if (!id) return;
     const prev = map.get(id) || {id, title:id, fundType:''};
-    map.set(id, {id, title: a.title || prev.title, fundType: a.fundType || prev.fundType});
+    const nextTitle = isMeaninglessTitle(id, a.title) ? prev.title : String(a.title).trim();
+    map.set(id, {
+      id,
+      title: nextTitle,
+      fundType: String(a.fundType || '').trim() || prev.fundType
+    });
   });
   return Array.from(map.values()).sort((a,b)=>a.id.localeCompare(b.id));
 }
@@ -276,7 +324,16 @@ function normalizeReport(raw){
   const txs = Array.isArray(rep.transactions) ? rep.transactions : (Array.isArray(raw.transactions) ? raw.transactions : []);
 
   if (Array.isArray(rep.parks) && rep.parks.length && rep.combined) {
-    return Object.assign({}, rep, { transactions: txs });
+    const enrichAcc = (arr) => (arr || []).map(a => ({
+      ...a,
+      title: resolveAccountTitle(a.id, a.title)
+    }));
+    return {
+      ...rep,
+      parks: rep.parks.map(p => ({ ...p, byAccount: enrichAcc(p.byAccount) })),
+      combined: { ...rep.combined, byAccount: enrichAcc(rep.combined.byAccount) },
+      transactions: txs
+    };
   }
   if (!txs.length) return rep;
 
@@ -401,7 +458,7 @@ function renderOptions(){
   const accounts = getMergedAccounts();
   const selAcc = document.getElementById('fAccountSelect');
   const curAcc = selAcc.value || '0101';
-  selAcc.innerHTML = accounts.map(a => `<option value="${a.id}">${a.id} — ${a.title || a.id}</option>`).join('');
+  selAcc.innerHTML = accounts.map(a => `<option value="${a.id}">${a.id} — ${resolveAccountTitle(a.id, a.title)}</option>`).join('');
   selAcc.value = accounts.some(a => a.id === curAcc) ? curAcc : (accounts[0] ? accounts[0].id : '');
   const inpAcc = document.getElementById('fAccount');
   if (!inpAcc.value && selAcc.value) inpAcc.value = selAcc.value;
@@ -454,7 +511,9 @@ function renderAll(){
   const accRows = baseAcc.filter(a => !hideZero || a.allocated || a.spent || a.balance);
   document.getElementById('accountBody').innerHTML = accRows.length
     ? accRows.map(a => `<tr>
-        <td>${a.id}</td><td>${a.title||a.id}</td><td>${a.fundType||'-'}</td>
+        <td>${a.id}</td>
+        <td>${resolveAccountTitle(a.id, a.title)}</td>
+        <td>${a.fundType||'-'}</td>
         <td class="num">${fmt(a.allocated)}</td><td class="num">${fmt(a.spent)}</td>
         <td class="num">${fmt(a.balance)}</td><td class="num">${Math.round((a.utilization||0)*100)}%</td>
       </tr>`).join('')
@@ -523,7 +582,7 @@ document.getElementById('entryForm').onsubmit = async (e) => {
     amount: Number(document.getElementById('fAmount').value),
     ref: document.getElementById('fRef').value.trim(),
     note: document.getElementById('fNote').value.trim(),
-    source: 'Web App v3.3'
+    source: 'Web App v3.4'
   };
   try{
     if (!S.token) throw new Error('Not signed in');
