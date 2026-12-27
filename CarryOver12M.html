@@ -50,7 +50,10 @@ td{border-width:0 1px 1px 0}
 td.frz{position:sticky;z-index:1;background:var(--panel)}
 td.frz.auto{background:linear-gradient(var(--auto),var(--auto)),var(--panel)}
 td.cols.frz{z-index:3;background:#1f3a3d}
-td.frz input{min-width:60px}
+/* widths depend on the column only, so re-positioning never resizes the table */
+td[data-c="0"] input,td[data-c="1"] input{min-width:80px}
+td[data-c="2"] input{min-width:190px}
+tr:not(.head) td.frz{background:linear-gradient(var(--auto),var(--auto)),var(--panel)}
 </style>
 </head>
 <body>
@@ -366,8 +369,9 @@ function freeze(){
   table.querySelectorAll('.frz').forEach(td => { td.classList.remove('frz'); td.style.left = ''; });
   const head = table.rows[data.head-1];
   const left = [0];
-  let x = head.cells[0].offsetWidth;
-  for (let c = 0; c < count; c++){ left.push(x); x += head.querySelector(`td[data-c="${c}"]`)?.offsetWidth || 0; }
+  const width = td => td ? td.getBoundingClientRect().width : 0;
+  let x = width(head.cells[0]);
+  for (let c = 0; c < count; c++){ left.push(x); x += width(head.querySelector(`td[data-c="${c}"]`)); }
   [...table.rows].forEach(tr => [...tr.cells].forEach(td => {
     const c = td.dataset.c === undefined ? -1 : +td.dataset.c;
     if (c + +(td.dataset.span || 1) > count) return;
@@ -376,6 +380,8 @@ function freeze(){
   }));
 }
 addEventListener('resize', () => data && freeze());
+if (window.ResizeObserver) new ResizeObserver(() => data && $('grid').rows.length && freeze()).observe($('grid'));
+document.fonts?.ready.then(() => data && freeze());
 function filter(){
   const q = $('q').value.trim().toLowerCase(), rank = $('rank').value;
     [...$('grid').rows].forEach((tr, r) => {
@@ -386,6 +392,7 @@ function filter(){
     tr.classList.toggle('hidden', !show);
     tr.classList.toggle('total', isTotal(row));
   });
+  if (data.head) requestAnimationFrame(freeze);
   count();
 }
 const shown = () => [...$('grid').rows].map((tr, r) => r).filter(r => isStaff(r) && !$('grid').rows[r].classList.contains('hidden'));
