@@ -3,9 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src https://gc.kis.v2.scr.kaspersky-labs.com wss://gc.kis.v2.scr.kaspersky-labs.com 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com; frame-src https://gc.kis.v2.scr.kaspersky-labs.com wss://gc.kis.v2.scr.kaspersky-labs.com 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com; child-src https://gc.kis.v2.scr.kaspersky-labs.com wss://gc.kis.v2.scr.kaspersky-labs.com 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com; form-action 'self'; script-src-elem https://gc.kis.v2.scr.kaspersky-labs.com wss://gc.kis.v2.scr.kaspersky-labs.com 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; style-src-elem https://gc.kis.v2.scr.kaspersky-labs.com wss://gc.kis.v2.scr.kaspersky-labs.com 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; img-src https://gc.kis.v2.scr.kaspersky-labs.com wss://gc.kis.v2.scr.kaspersky-labs.com 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; " />
   <title>ပုပ္ပားတောင်ဥယျာဉ်နှင့် မင်းစုံတောင်ဘေးမဲ့တော — Finance Hub</title>
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=OZURo2VyjwAIlaBBWFEEn7IybBlz_40B6LgA5Me8xJ-qAc4Y6Pltz9BtxsVwDaZ25QMFp0vOss1f6DHmXxP1xWpzyNT-5qWqfe0ZzyzVWcSAbUPCYwfQjpk_iWKmiyV3MCvhKaO31UtQWkt1PPLpNY7sHo80SBsZI9k7YT0aryv4PvuJEX8elMv-6zXFzWCvX6TB_X8PGWXU6H-q575GvAEZKUb7u40Bn69eBfPadH86jn9p4uf69q-kSo1wYt5qdCNM1Hs4TLmMER2Y8N3w5O9lNSnhMYbYeIcx9ta18Ed7FMN_Z8066FiddPxml5_0" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCaVkyVTBPV05pTmpOaU5qUmpZMlZrTURBd05qWXpPV0poWm1aaU56VTFOakEwWlRaalpEa3dPRFl6WW1FNE5XSVNDeElIRVBqbzFzbmFBaGdCJmZpbGVuYW1lPWluZGV4LXY0XzUuaHRtbCZvcGk9MTAzMTM1MDUw"/><style>
+  <style>
     :root{
       color-scheme: dark;
       --page-zoom: 1;
@@ -804,7 +803,13 @@
       .tbl-scroll.tall{max-height:none !important;overflow:visible !important}
       .filter-hint,.af-clear,.seg-toggle,#toggleAllMonthsBtn{display:none !important}
     }
-  </style>
+  .chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.chart-grid>div{min-width:0}.chart-box{position:relative;height:380px}
+#viewManage label{display:flex;align-items:center;gap:6px;font-size:13px}
+#editModal .modal{max-height:90vh;overflow:auto}
+#editModal label{display:block;margin-top:8px}#editModal input,#editModal select{width:100%}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
 <div class="app" id="appShell">
@@ -829,6 +834,13 @@
       <button class="nav-btn" data-view="viewEntry" data-accent="green" type="button">
         <span class="nav-ico">✍️</span>
         <span class="nav-label">မှတ်တမ်းအသစ်</span>
+      </button>
+
+      <button class="nav-btn" data-view="viewManage" data-accent="rose" type="button">
+        <span class="nav-ico">🛠️</span><span class="nav-label">Quick Easy Fix (ပြင်/ဖျက်)</span>
+      </button>
+      <button class="nav-btn" id="dlLcBtn" data-accent="amber" type="button">
+        <span class="nav-ico">📒</span><span class="nav-label">DL &amp; LC မှတ်တမ်း</span>
       </button>
 
       <!-- Dedicated ထွက်စာများ quick access directly below မှတ်တမ်းအသစ် -->
@@ -963,6 +975,15 @@
 
         <div class="grid3" id="summaryCards"></div>
 
+        <div class="card tone-indigo" id="chartCard">
+          <h3 style="margin-top:0">📈 ချထားငွေ သုံးငွေ ဇယားကွက်ပုံ</h3>
+          <div id="chartMsg" class="filter-hint"></div>
+          <div class="chart-grid">
+            <div><h4>သုံးငွေ ခွဲခြမ်းချက်</h4><div class="chart-box"><canvas id="pieChart"></canvas></div></div>
+            <div><h4>ချထားငွေ နှင့် သုံးငွေ</h4><div class="chart-box"><canvas id="barChart"></canvas></div></div>
+          </div>
+        </div>
+
         <!-- Account / Month Breakdown Table (Soft Indigo Tint) -->
         <div class="card tone-indigo" id="accountCard">
           <div class="dash-head">
@@ -1036,7 +1057,12 @@
       </section>
 
       <!-- 2. Entry Form (Soft Emerald Tint) -->
-      <section id="viewEntry" class="hidden">
+      <section id="viewManage" class="hidden">
+<div class="card tone-rose"><h2 style="margin-top:0">🛠️ Quick Easy Fix — မှတ်တမ်း ပြင်ဆင်/ဖျက်ရန်</h2>
+<div class="dash-controls"><input type="search" id="mgQ" placeholder="ကုဒ်၊ ခေါင်းစဉ်၊ စာအမှတ်၊ မှတ်ချက် ရှာရန်..."><select id="mgPark"><option value="">ဥယျာဉ်/ဘေးမဲ့ အားလုံး</option><option value="popa">ပုပ္ပား</option><option value="minzontaung">မင်းစုံတောင်</option></select><select id="mgKind"><option value="">အမျိုးအစား အားလုံး</option><option value="allocation">ချထားငွေ</option><option value="expense">သုံးငွေ</option></select><label>မှ<input id="mgFrom" type="date" ></label><label>ထိ<input id="mgTo" type="date" ></label><label>အနည်းဆုံး<input id="mgMin" type="number" ></label><label>အများဆုံး<input id="mgMax" type="number" ></label></div><div id="mgCount" class="filter-hint"></div><div class="tbl-scroll"><table><thead><tr><th>ရက်စွဲ</th><th>ဥယျာဉ်</th><th>စာရင်း</th><th>ခေါင်းစဉ်</th><th>ပမာဏ</th><th>စာအမှတ် / မှတ်ချက်</th><th></th></tr></thead><tbody id="mgBody"></tbody></table></div></div>
+</section>
+
+<section id="viewEntry" class="hidden">
         <div class="sec-head sec-green">
           <div class="sec-head-left">
             <div class="sec-icon">✍️</div>
@@ -1238,6 +1264,7 @@
   </div>
 </div>
 
+<div class="modal-bg" id="editModal"><div class="modal"><h3>မှတ်တမ်း ပြင်ဆင်ရန်</h3><div id="edInfo" class="filter-hint"></div><form id="edForm"><label>ရက်စွဲ<input id="edDate" type="date" ></label><label>Month_Key<input id="edMonth" type="month" ></label><label>Account_ID<input id="edAccount" type="text" list="edAccounts" required></label><datalist id="edAccounts"></datalist><label id="edTypeWrap">Alloc_Type<select id="edType"></select></label><label>ပမာဏ (MMK)<input id="edAmount" type="number" min="0" step="any" required></label><label>အမိန့်စာအမှတ်<input id="edRef" type="text" ></label><label>မှတ်ချက်<input id="edNote" type="text" ></label><div class="modal-actions"><button type="button" id="edCancel">မလုပ်တော့ပါ</button><button type="submit" id="edSave">သိမ်းမည်</button></div></form></div></div>
 <script>
 const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw3SyghvwY5Q75X1Vwrtrx0i38H8rFgtJRHHy6Q1DZWgHOQdfrzOcXyeCQsZl0ZGJeg/exec';
 const STORAGE_KEY = 'popa_budget_hub_v4_5';
@@ -1566,7 +1593,7 @@ function showBanner(msg, type='ok'){
 }
 
 function switchView(viewId){
-  ['viewReport','viewEntry','viewOutgoing','viewForms','viewSalary','viewSheets'].forEach(id => {
+  ['viewReport','viewManage','viewEntry','viewOutgoing','viewForms','viewSalary','viewSheets'].forEach(id => {
     document.getElementById(id).classList.toggle('hidden', id !== viewId);
   });
   document.querySelectorAll('.nav-btn[data-view], .hero-pill-btn[data-view]').forEach(btn => {
@@ -2411,6 +2438,8 @@ function renderReport(){
   populateDashFilters();
   renderAccountSection();
   renderMonthSection();
+  renderCharts();
+  renderManage();
 }
 
 async function apiPost(payload){
@@ -2618,6 +2647,111 @@ document.getElementById('entryForm').onsubmit = async e => {
     showBanner('Offline queue ထဲ သိမ်းလိုက်ပါပြီ — '+err.message, 'err');
   }
 };
+
+/* ---- Charts ---- */
+let pieChart, barChart;
+function renderCharts(){
+  const msg = document.getElementById('chartMsg');
+  if (!window.Chart){ msg.textContent = 'ဇယားကွက်ပုံ မဖွင့်နိုင်ပါ (အင်တာနက် စစ်ပါ)'; return; }
+  const { active } = getReportContext();
+  const rows = ((active && active.byAccount) || []).filter(a => a.allocated || a.spent);
+  const spent = rows.filter(a => a.spent > 0).sort((a,b) => b.spent - a.spent);
+  const total = spent.reduce((s,a) => s + a.spent, 0);
+  msg.textContent = rows.length ? (active.labelMy || '') + ' — နှစ်စဉ်စုစုပေါင်း' : 'ဒေတာ မရှိသေးပါ';
+  const color = getComputedStyle(document.body).color;
+  const font = { family: "'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif", size: 12 };
+  const name = a => a.id + ' ' + a.title;
+  const pct = (n,d) => d ? (n / d * 100).toFixed(1) + '%' : '—';
+  const palette = spent.map((a,i) => `hsl(${(i*137)%360} 65% 58%)`);
+  Chart.defaults.color = color;
+  Chart.defaults.font = font;
+  if (pieChart) pieChart.destroy();
+  if (barChart) barChart.destroy();
+  pieChart = new Chart(document.getElementById('pieChart'), { type:'doughnut',
+    data:{ labels: spent.map(name), datasets:[{ data: spent.map(a => a.spent), backgroundColor: palette }] },
+    options:{ maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' },
+      tooltip:{ callbacks:{ label: c => ` ${fmt(c.raw)} MMK (${pct(c.raw,total)})` } } } } });
+  barChart = new Chart(document.getElementById('barChart'), { type:'bar',
+    data:{ labels: rows.map(a => a.id), datasets:[
+      { label:'ချထားငွေ', data: rows.map(a => a.allocated), backgroundColor:'#5b8def' },
+      { label:'သုံးငွေ', data: rows.map(a => a.spent), backgroundColor:'#f59e0b' }] },
+    options:{ maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
+      scales:{ y:{ ticks:{ callback: v => Intl.NumberFormat('en',{notation:'compact'}).format(v) } } },
+      plugins:{ tooltip:{ callbacks:{
+        title: c => name(rows[c[0].dataIndex]),
+        label: c => ` ${c.dataset.label}: ${fmt(c.raw)} MMK` + (c.datasetIndex ? ` (ချထားငွေ၏ ${pct(c.raw, rows[c.dataIndex].allocated)})` : '') } } } } });
+}
+
+/* ---- Quick Easy Fix ---- */
+let mgRows = [], edTx = null;
+const $id = id => document.getElementById(id);
+function renderManage(){
+  const v = id => $id(id).value.trim();
+  const q = v('mgQ').toLowerCase();
+  mgRows = ((S.report && S.report.transactions) || []).filter(t =>
+    (!v('mgPark') || t.park === v('mgPark')) && (!v('mgKind') || t.kind === v('mgKind')) &&
+    (!v('mgFrom') || t.date >= v('mgFrom')) && (!v('mgTo') || (t.date && t.date <= v('mgTo'))) &&
+    (!v('mgMin') || Math.abs(t.amount) >= +v('mgMin')) && (!v('mgMax') || Math.abs(t.amount) <= +v('mgMax')) &&
+    (!q || [t.id,t.account,t.title,t.ref,t.note,t.allocType,t.amount].join(' ').toLowerCase().includes(q))
+  ).sort((a,b) => String(b.date).localeCompare(String(a.date)) || b.row - a.row);
+  $id('mgCount').textContent = mgRows.length + ' မှတ်တမ်း' + (mgRows.length > 200 ? ' (ပထမ ၂၀၀ ပြထားသည်၊ ရှာဖွေ၍ ကျဉ်းပါ)' : '');
+  $id('mgBody').innerHTML = mgRows.slice(0,200).map((t,i) => `<tr>
+    <td>${esc(t.date || t.month)}</td><td>${t.park === 'popa' ? 'ပုပ္ပား' : 'မင်းစုံ'}</td>
+    <td>${t.kind === 'allocation' ? 'ချထားငွေ' : 'သုံးငွေ'}</td><td>${esc(t.account + ' ' + t.title)}</td>
+    <td class="num">${fmt(t.amount)}</td><td>${esc([t.ref,t.note].filter(Boolean).join(' · '))}</td>
+    <td style="white-space:nowrap"><button type="button" class="sm" data-edit="${i}">Edit</button> <button type="button" class="sm" data-del="${i}">Delete</button></td></tr>`).join('');
+}
+async function changeEntry(action, t, values){
+  try{
+    if (!S.token) throw new Error('Not signed in');
+    const r = await apiPost({ action, token:S.token, sheet:t.sheet, row:t.row,
+      orig:{ id:t.id, account:t.account, amount:t.amount, date:t.date }, values });
+    if (!r.ok) throw new Error(r.error || 'Failed');
+    await syncNow('');
+    showBanner(action === 'deleteEntry' ? 'ဖျက်ပြီးပါပြီ။' : 'ပြင်ဆင်ပြီးပါပြီ။');
+    return true;
+  }catch(err){ await syncNow(''); showBanner(err.message, 'err'); return false; }
+}
+$id('mgBody').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const t = mgRows[b.dataset.edit ?? b.dataset.del];
+  if (b.dataset.del !== undefined){
+    if (!confirm(`Are you sure you want to delete this entry?\n\n${t.date}  ${t.account}  ${fmt(t.amount)} MMK`)) return;
+    b.disabled = true; await changeEntry('deleteEntry', t); return;
+  }
+  edTx = t;
+  const cfg = S.cfg || {};
+  $id('edInfo').textContent = `${t.sheet} · Row ${t.row} · ${t.id}`;
+  $id('edAccounts').innerHTML = (cfg.accounts || []).map(a => `<option value="${esc(a.id)}">${esc(a.title)}</option>`).join('');
+  const types = [...new Set([t.allocType, ...(cfg.allocTypes || []).map(a => a.name)])];
+  $id('edType').innerHTML = types.map(n => `<option value="${esc(n)}">${esc(n || '—')}</option>`).join('');
+  $id('edType').value = t.allocType;
+  $id('edTypeWrap').classList.toggle('hidden', t.kind !== 'allocation');
+  $id('edDate').value = t.date; $id('edMonth').value = t.month; $id('edAccount').value = t.account;
+  $id('edAmount').value = Math.abs(t.amount); $id('edRef').value = t.ref; $id('edNote').value = t.note;
+  $id('editModal').classList.add('show');
+};
+$id('edDate').onchange = e => { if (e.target.value) $id('edMonth').value = e.target.value.slice(0,7); };
+$id('edCancel').onclick = () => $id('editModal').classList.remove('show');
+$id('edForm').onsubmit = async e => {
+  e.preventDefault();
+  $id('edSave').disabled = true;
+  const ok = await changeEntry('updateEntry', edTx, {
+    date:$id('edDate').value, month:$id('edMonth').value, account:$id('edAccount').value.trim(),
+    allocType:$id('edType').value, amount:Number($id('edAmount').value),
+    ref:$id('edRef').value.trim(), note:$id('edNote').value.trim() });
+  $id('edSave').disabled = false;
+  if (ok) $id('editModal').classList.remove('show');
+};
+['mgQ','mgPark','mgKind','mgFrom','mgTo','mgMin','mgMax'].forEach(id => $id(id).addEventListener('input', renderManage));
+$id('parkFilter').addEventListener('change', renderCharts);
+$id('themeBtn').addEventListener('click', () => setTimeout(renderCharts, 50));
+$id('dlLcBtn').onclick = () => {
+  switchView('viewForms');
+  openSheetInHub('15_Drawing_Limit', false);
+  $id('dlLcBtn').classList.add('active');
+};
+document.querySelectorAll('.nav-btn[data-view], .hero-pill-btn[data-view]').forEach(b => b.addEventListener('click', () => $id('dlLcBtn').classList.remove('active')));
 
 applyTheme();
 applyZoom();
