@@ -83,7 +83,7 @@ function toast(msg, err){
 async function api(body){
   $('spin').className = '';
   try {
-    const res = await fetch(url, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body) });
+    const res = await fetch(url, { method:'POST', signal:AbortSignal.timeout(90000), headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body) });
     const r = await res.json();
     if (!r.ok){ const e = new Error(r.error || 'Request failed'); e.code = r.code; throw e; }
     return r;
@@ -92,10 +92,18 @@ async function api(body){
 function showLogin(){
   token = ''; $('tools').classList.add('hidden'); $('login').classList.remove('hidden'); $('wrap').classList.add('hidden');
 }
+function trim(){
+  const blank = v => !String(v).trim();
+  let rows = data.values.length;
+  while (rows > data.head && data.values[rows-1].every(blank)) rows--;
+  const cols = Math.max(2, ...data.values.map(row => row.findLastIndex(v => !blank(v)) + 1));
+  data.values = data.values.slice(0, rows).map(row => row.slice(0, cols));
+  data.formulas = data.formulas.slice(0, rows).map(row => row.slice(0, cols));
+}
 async function request(body){
   try {
     data = await api({ ...body, token });
-    edits.clear(); render();
+    trim(); edits.clear(); render();
     if (body.action === 'salarySave') toast('Saved successfully ✓');
   } catch(e){
     if (e.code === 'AUTH') showLogin();
@@ -116,8 +124,10 @@ const FN = {
   ROUNDDOWN:(v,d=0) => Math.trunc(v * 10**d) / 10**d
 };
 // Returns {v, changed}; v is null when the browser cannot work the formula out
-function calc(r, c, seen = new Set()){
+function calc(r, c, seen = new Set(), memo = new Map()){
   const k = r + ':' + c, f = data.formulas[r]?.[c];
+  if (memo.has(k)) return memo.get(k);
+  const done = x => (memo.set(k, x), x);
   if (!f){
     const v = toNum(edits.has(k) ? edits.get(k) : (data.values[r]?.[c] ?? ''));
     return { v: Number.isFinite(v) ? v : null, changed: edits.has(k) };
@@ -126,7 +136,7 @@ function calc(r, c, seen = new Set()){
   seen.add(k);
   let changed = false, bad = /[!"'&<>]/.test(f);
   const get = (row, col) => {
-    const x = calc(row, col, seen);
+    const x = calc(row, col, seen, memo);
     changed ||= x.changed;
     if (x.v === null) bad = true;
     return x.v ?? 0;
@@ -140,16 +150,18 @@ function calc(r, c, seen = new Set()){
     });
   const rest = js.replace(/\b(SUM|MIN|MAX|INT|ROUNDUP|ROUNDDOWN|ROUND)\(/g, '(');
   seen.delete(k);
-  if (bad || /[^\d\s+\-*\/().,e]/.test(rest)) return { v:null, changed };
+  if (bad || /[^\d\s+\-*\/().,e]/.test(rest)) return done({ v:null, changed });
   try {
     const v = Function(...Object.keys(FN), '"use strict";return (' + js.replace(/--/g, '+') + ')')(...Object.values(FN));
-    return { v: Number.isFinite(v) ? v : null, changed };
-  } catch(e){ return { v:null, changed }; }
+    return done({ v: Number.isFinite(v) ? v : null, changed });
+  } catch(e){ return done({ v:null, changed }); }
 }
 // A formula the browser cannot read may depend on an edit in its own row
 function recalc(){
+  const memo = new Map();
   document.querySelectorAll('td.auto').forEach(td => {
-    const r = +td.dataset.r, c = +td.dataset.c, x = calc(r, c);
+    const r = +td.dataset.r, c = +td.dataset.c;
+    const x = edits.size ? calc(r, c, new Set(), memo) : { v:null, changed:false };
     const touched = [...edits.keys()].some(k => k.startsWith(r + ':'));
     const stale = x.v === null && (x.changed || touched);
     td.classList.toggle('stale', stale);
