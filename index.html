@@ -1350,6 +1350,14 @@ const FALLBACK_SHEETS = [
   'Form-Tax-သာမန်သုံး+ငွေလုံးသုံး','Form-အခွန်ရငွေ','Form-အသက်အာမခံ'
 ];
 
+// Corrected account names (also applied to cached and synced data)
+const TITLE_FIXES = { '0303':'ငှားရမ်းခ', '0304':'သယ်ယူပို့ဆောင်ခ', '0305':'ရုံးအသုံးအဆောင်', '0307':'တယ်လီဖုန်း', '0308':'လျှပ်စစ်ဓါတ်အားခ', '0403':'လမ်းများ', '0506':'ပညာပေးသင်တန်း' };
+function applyTitleFixes(node){
+  if (!node || typeof node !== 'object') return;
+  const key = node.account || node.id;
+  if (typeof node.title === 'string' && TITLE_FIXES[key]) node.title = TITLE_FIXES[key];
+  Object.values(node).forEach(applyTitleFixes);
+}
 const DEFAULT_ACCOUNTS = [
   {id:'0101',title:'လစာ',fundType:'သာမန်'},
   {id:'0102',title:'စရိတ်ချီးမြှင့်ငွေ',fundType:'သာမန်'},
@@ -2438,6 +2446,7 @@ function renderMonthSection(){
 }
 
 function renderReport(){
+  applyTitleFixes(S.cfg); applyTitleFixes(S.report); applyTitleFixes(DEFAULT_ACCOUNTS);
   const { rep, parks, combined } = getReportContext();
   const txCount = (rep.transactions || []).length;
   document.getElementById('diagInfo').textContent = `Records: ${txCount}`;
@@ -2692,6 +2701,42 @@ let chartOpen = true;
 try { chartOpen = localStorage.getItem('chartOpen') !== '0'; } catch(e){}
 const Q_MONTHS = { Q1:['2026-04','2026-05','2026-06'], Q2:['2026-07','2026-08','2026-09'], Q3:['2026-10','2026-11','2026-12'], Q4:['2027-01','2027-02','2027-03'] };
 const ALL_MONTHS = Object.values(Q_MONTHS).flat();
+const shortNum = v => Intl.NumberFormat('en', {notation:'compact', maximumFractionDigits:1}).format(v);
+const dataLabels = {
+  id: 'dataLabels',
+  afterDatasetsDraw(chart){
+    const ctx = chart.ctx, pie = chart.config.type === 'doughnut';
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = "bold 11px sans-serif";
+    chart.data.datasets.forEach((ds, di) => {
+      if (!chart.isDatasetVisible(di)) return;
+      const total = pie ? ds.data.reduce((s,v,i) => s + (chart.getDataVisibility(i) ? v : 0), 0) : 0;
+      chart.getDatasetMeta(di).data.forEach((el, i) => {
+        const v = ds.data[i];
+        if (!v || (pie && !chart.getDataVisibility(i))) return;
+        if (pie){
+          const share = v / total;
+          if (share < .05) return;   // tiny slices: see tooltip
+          const { x, y } = el.tooltipPosition();
+          ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.fillStyle = '#fff';
+          [[shortNum(v), y - 7], [(share * 100).toFixed(1) + '%', y + 7]].forEach(([s, ty]) => { ctx.strokeText(s, x, ty); ctx.fillText(s, x, ty); });
+        } else {
+          const s = shortNum(v), upright = ctx.measureText(s).width > el.width + 2;
+          ctx.save();
+          ctx.fillStyle = Chart.defaults.color;
+          ctx.translate(el.x, el.y + (v < 0 ? 1 : -1) * (upright ? ctx.measureText(s).width / 2 + 4 : 9));
+          if (upright) ctx.rotate(-Math.PI / 2);
+          ctx.fillText(s, 0, 0);
+          ctx.restore();
+        }
+      });
+    });
+    ctx.restore();
+  }
+};
+
 function renderCharts(){
   const el = id => document.getElementById(id);
   el('chartPanel').classList.toggle('hidden', !chartOpen);
@@ -2748,16 +2793,16 @@ function renderCharts(){
   Chart.defaults.font = { family:"'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif", size:12 };
   if (pieChart) pieChart.destroy();
   if (barChart) barChart.destroy();
-  pieChart = new Chart(el('pieChart'), { type:'doughnut',
+  pieChart = new Chart(el('pieChart'), { type:'doughnut', plugins:[dataLabels],
     data:{ labels: pie.map(x => x[0]), datasets:[{ data: pie.map(x => x[1]), backgroundColor: pie.map((x,i) => `hsl(${(35+i*137)%360} 65% 58%)`) }] },
     options:{ maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' },
       tooltip:{ callbacks:{ label: c => ` ${fmt(c.raw)} MMK (${pct(c.raw,total)})` } } } } });
-  barChart = new Chart(el('barChart'), { type:'bar',
+  barChart = new Chart(el('barChart'), { type:'bar', plugins:[dataLabels],
     data:{ labels: buckets.map(b => b.label), datasets:[
       { label:'ချထားငွေ', data: allocData, backgroundColor:'#5b8def' },
       { label:'သုံးငွေ', data: data('expense'), backgroundColor:'#f59e0b' }] },
     options:{ maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
-      scales:{ y:{ ticks:{ callback: v => Intl.NumberFormat('en',{notation:'compact'}).format(v) } } },
+      scales:{ y:{ grace:'20%', ticks:{ callback: v => Intl.NumberFormat('en',{notation:'compact'}).format(v) } } },
       plugins:{ tooltip:{ callbacks:{
         title: c => buckets[c[0].dataIndex].full,
         label: c => ` ${c.dataset.label}: ${fmt(c.raw)} MMK` + (c.datasetIndex ? ` (ချထားငွေ၏ ${pct(c.raw, allocData[c.dataIndex])})` : '') } } } } });
