@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="my" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ဘဏ္ဍာရေးလချုပ်</title>
+<style>
+:root{--bg:#202124;--panel:#292a2d;--line:#5f6368;--text:#e8eaed;--accent:#8ab4f8;--ink:#162030;--auto:rgba(129,201,149,.14);--dirty:rgba(253,214,99,.25)}
+[data-theme=light]{--bg:#f3f5f8;--panel:#fff;--line:#cbd2dc;--text:#1f2937;--accent:#1a56c4;--ink:#fff;--auto:#e9f6ec;--dirty:#fdebb6}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--text);font:14px/1.7 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+h1{font-size:18px;margin:0;flex:1 1 220px;color:#d9a520}
+a.btn,button,#q,#pw{font:inherit;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-decoration:none}
+button.main{background:var(--accent);color:var(--ink);font-weight:700}
+button:disabled{opacity:.5}
+.wrap{overflow:auto;max-height:78vh;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;min-width:100%}
+td{border:1px solid var(--line);padding:3px 6px;white-space:nowrap;vertical-align:middle}
+tr.head td{font-weight:700;text-align:center;white-space:pre-line}
+tr:first-child td{background:#1f3a3d;color:#fff;font-size:17px;text-align:left}
+td.cols{position:sticky;top:0;z-index:2;background:#1f3a3d;color:#fff}
+td.name{position:sticky;left:0;z-index:1;background:var(--panel)}
+td.cols.name{z-index:3;background:#1f3a3d}
+td.param{background:rgba(66,133,244,.22)}
+td.dirty.name,td.dirty.param{background:var(--dirty)}
+td input{width:100%;min-width:90px;background:transparent;color:inherit;border:0;font:inherit;padding:4px}
+td.auto{background:var(--auto);text-align:right}
+td.dirty{background:var(--dirty)}
+td.stale{opacity:.5;font-style:italic}
+.hidden{display:none!important}
+#login{max-width:340px;margin:15vh auto;display:grid;gap:10px}
+#spin{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:9}
+#spin i{width:44px;height:44px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 18px;border-radius:10px;color:#fff;background:#1e7e45;z-index:10;max-width:92vw}
+#toast.err{background:#b3261e}
+#tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+#tools select{font:inherit;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+button.pill[aria-pressed=true]{background:var(--accent);color:var(--ink);font-weight:700}
+#cols{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;max-height:30vh;overflow:auto}
+td.sel{text-align:center}
+tr.total td{font-weight:700;background:var(--auto)}
+tr.total td.name{background:var(--panel)}
+td select{font:inherit;background:var(--panel);color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <a class="btn" href="index.html">← Dashboard</a>
+  <h1>🧾 ဘဏ္ဍာရေးလချုပ်</h1>
+  <input id="q" type="search" placeholder="ရှာရန်..." aria-label="Search">
+  <button id="reload" type="button">⟳ Reload</button>
+  <button id="save" class="main" type="button" disabled>Save / Update</button>
+</header>
+<div id="tools" class="hidden">
+  <span id="pills"></span>
+  <select id="rank" aria-label="အုပ်စု"></select>
+  <button id="colBtn" type="button">☑ Columns</button>
+  <select id="orient" aria-label="A4"><option value="landscape">A4 Landscape (အလျားလိုက်)</option><option value="portrait">A4 Portrait (ဒေါင်လိုက်)</option></select>
+  <button id="xlsx" type="button">📥 Excel</button>
+  <button id="print" type="button">🖨️ Print</button>
+  <span id="count"></span>
+  <div id="cols" class="hidden"></div>
+</div>
+<form id="login" class="hidden"><label for="pw">Server Password</label><input id="pw" type="password" autocomplete="current-password" required><button class="main">ဝင်မည်</button></form>
+<div class="wrap hidden" id="wrap"><table id="grid"></table></div>
+<div id="spin" class="hidden" role="status" aria-label="Loading"><i></i></div>
+<div id="toast" class="hidden" role="alert"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+const KEY = 'popa_budget_hub_v4_5';
+const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw3SyghvwY5Q75X1Vwrtrx0i38H8rFgtJRHHy6Q1DZWgHOQdfrzOcXyeCQsZl0ZGJeg/exec';
+const $ = id => document.getElementById(id);
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+const url = (saved && saved.url) || DEFAULT_URL;
+let token = (saved && saved.token) || sessionStorage.getItem('salaryToken') || '';
+document.documentElement.dataset.theme = (saved && saved.theme) || 'dark';
+let data = null, edits = new Map();
+
+function toast(msg, err){
+  const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : '';
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.className = 'hidden', err ? 8000 : 3000);
+}
+async function api(body){
+  $('spin').className = '';
+  try {
+    const res = await fetch(url, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body) });
+    const r = await res.json();
+    if (!r.ok){ const e = new Error(r.error || 'Request failed'); e.code = r.code; throw e; }
+    return r;
+  } finally { $('spin').className = 'hidden'; }
+}
+function showLogin(){
+  token = ''; $('tools').classList.add('hidden'); $('login').classList.remove('hidden'); $('wrap').classList.add('hidden');
+}
+async function request(body){
+  try {
+    data = await api({ ...body, token });
+    edits.clear(); render();
+    if (body.action === 'monthlySave') toast('Saved successfully ✓');
+  } catch(e){
+    if (e.code === 'AUTH') showLogin();
+    toast('Sync error: ' + e.message, true);
+  }
+}
+
+/* ---- Live calculation of simple sheet formulas ---- */
+const toNum = s => {
+  const t = String(s).trim().replace(/[၀-၉]/g, d => '၀၁၂၃၄၅၆၇၈၉'.indexOf(d)).replace(/,/g, '');
+  return t === '' || t === '-' ? 0 : Number(t);
+};
+const colIndex = L => [...L].reduce((n,ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+const FN = {
+  SUM:(...a) => a.reduce((x,y) => x + y, 0), MIN:Math.min, MAX:Math.max, INT:Math.floor,
+  ROUND:(v,d=0) => Math.round(v * 10**d) / 10**d,
+  ROUNDUP:(v,d=0) => Math.sign(v) * Math.ceil(Math.abs(v) * 10**d) / 10**d,
+  ROUNDDOWN:(v,d=0) => Math.trunc(v * 10**d) / 10**d
+};
+// Returns {v, changed}; v is null when the browser cannot work the formula out
+function calc(r, c, seen = new Set()){
+  const k = r + ':' + c, f = data.formulas[r]?.[c];
+  if (!f){
+    const v = toNum(edits.has(k) ? edits.get(k) : (data.values[r]?.[c] ?? ''));
+    return { v: Number.isFinite(v) ? v : null, changed: edits.has(k) };
+  }
+  if (seen.has(k)) return { v:null, changed:false };
+  seen.add(k);
+  let changed = false, bad = /[!"'&<>]/.test(f);
+  const get = (row, col) => {
+    const x = calc(row, col, seen);
+    changed ||= x.changed;
+    if (x.v === null) bad = true;
+    return x.v ?? 0;
+  };
+  let js = f.slice(1).toUpperCase().replace(/\$/g, '')
+    .replace(/\b([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?\b/g, (m, a, b, c2, d) => {
+      const out = [];
+      for (let row = b - 1; row <= (d || b) - 1; row++)
+        for (let col = colIndex(a); col <= colIndex(c2 || a); col++) out.push('(' + get(row, col) + ')');
+      return out.join(',');
+    });
+  const rest = js.replace(/\b(SUM|MIN|MAX|INT|ROUNDUP|ROUNDDOWN|ROUND)\(/g, '(');
+  seen.delete(k);
+  if (bad || /[^\d\s+\-*\/().,e]/.test(rest)) return { v:null, changed };
+  try {
+    const v = Function(...Object.keys(FN), '"use strict";return (' + js.replace(/--/g, '+') + ')')(...Object.values(FN));
+    return { v: Number.isFinite(v) ? v : null, changed };
+  } catch(e){ return { v:null, changed }; }
+}
+// A formula the browser cannot read may depend on an edit in its own row
+function recalc(){
+  document.querySelectorAll('td.auto').forEach(td => {
+    const r = +td.dataset.r, c = +td.dataset.c, x = calc(r, c);
+    const touched = [...edits.keys()].some(k => k.startsWith(r + ':'));
+    const stale = x.v === null && (x.changed || touched);
+    td.classList.toggle('stale', stale);
+    td.title = stale ? 'Save ပြီးမှ update ဖြစ်မည်' : data.formulas[r][c];
+    td.textContent = x.changed && x.v !== null ? x.v.toLocaleString('en-US', {maximumFractionDigits:2}) : data.values[r][c];
+  });
+  $('save').disabled = !edits.size;
+  $('save').textContent = 'Save / Update' + (edits.size ? ` (${edits.size})` : '');
+}
+
+function render(){
+  $('login').classList.add('hidden'); $('wrap').classList.remove('hidden');
+  const span = new Map(), skip = new Set();
+  data.merges.forEach(([r,c,h,w]) => {
+    for (let i = r; i < r + h; i++) for (let j = c; j < c + w; j++) skip.add(i + ':' + j);
+    skip.delete(r + ':' + c); span.set(r + ':' + c, [h,w]);
+  });
+  const table = $('grid'); table.textContent = '';
+  data.values.forEach((row, r) => {
+    const tr = table.insertRow();
+    if (r < data.head) tr.className = 'head';
+    row.forEach((val, c) => {
+      const k = r + ':' + c;
+      if (skip.has(k)) return;
+      const td = tr.insertCell();
+      if (span.has(k)) [td.rowSpan, td.colSpan] = span.get(k);
+      td.dataset.r = r; td.dataset.c = c;
+      const param = data.params.includes(k);
+      if (r === data.head - 1) td.classList.add('cols');
+      if (c === 1 && r >= data.head - 1) td.classList.add('name');
+      if (data.formulas[r][c] && (r >= data.head || param)){ td.classList.add('auto'); return; }
+      if (r < data.head && !param){ td.textContent = val; return; }
+      if (param) td.classList.add('param');
+      const list = data.options && data.options[k];
+      const input = document.createElement(list ? 'select' : 'input');
+      if (list) input.append(...[...new Set([val, ...list])].map(x => new Option(x, x)));
+      else input.size = Math.min(Math.max(val.length, 6), 30);
+      input.value = val;
+      input.oninput = () => {
+        input.value === val ? edits.delete(k) : edits.set(k, input.value);
+        td.classList.toggle('dirty', edits.has(k));
+        recalc();
+      };
+      td.append(input);
+    });
+  });
+  recalc(); setupTools(); filter();
+}
+/* ---- Selection, filters, export and print ---- */
+const picked = new Set(), hiddenCols = new Set();
+let pill = 'all';
+const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+const headText = c => clean(data.values[data.head-1][c]);
+const colOf = word => data.values[data.head-1].findIndex(v => v.includes(word));
+const isStaff = r => r >= data.head && (clean(data.values[r][0]) !== '' || clean(data.values[r][1]) !== '');
+const isTotal = row => row[1].includes('ပေါင်း');
+const PILLS = {
+  all:['အားလုံး', () => true],
+  acc:['ခေါင်းစဉ်များ', row => !isTotal(row)],
+  total:['ပေါင်းချုပ်', isTotal],
+  used:['ငွေရှိသော', row => row.slice(2, 10).some(v => /[1-9၁-၉]/.test(v))]
+};
+function setupTools(){
+  $('tools').classList.remove('hidden');
+  const table = $('grid');
+  [...table.rows].forEach((tr, r) => {
+    const td = tr.insertCell(0);
+    td.className = 'sel' + (r === data.head-1 ? ' cols' : '');
+    if (r !== data.head-1 && !isStaff(r)) return;
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    if (r === data.head-1){
+      box.id = 'all';
+      box.title = 'ပြထားသမျှ ရွေးမည်';
+      box.onchange = () => {
+        [...table.rows].forEach((row, i) => {
+          if (!isStaff(i) || row.classList.contains('hidden')) return;
+          box.checked ? picked.add(i) : picked.delete(i);
+          row.cells[0].firstChild.checked = box.checked;
+        });
+        count();
+      };
+    } else {
+      box.checked = picked.has(r);
+      box.onchange = () => { box.checked ? picked.add(r) : picked.delete(r); count(); };
+    }
+    td.append(box);
+  });
+  $('pills').replaceChildren(...Object.entries(PILLS).map(([key, [label]]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pill'; b.textContent = label;
+    b.setAttribute('aria-pressed', key === pill);
+    b.onclick = () => { pill = key; [...$('pills').children].forEach(x => x.setAttribute('aria-pressed', x === b)); filter(); };
+    return b;
+  }));
+  const keep = $('rank').value;
+  $('rank').replaceChildren(new Option('အုပ်စု အားလုံး', ''), ...['01','02','03','04','05','CAP'].map(x => new Option(x, x)));
+  $('rank').value = keep;
+  $('cols').replaceChildren(...data.values[0].map((_, c) => {
+    const label = document.createElement('label'), box = document.createElement('input');
+    box.type = 'checkbox'; box.checked = !hiddenCols.has(c);
+    box.onchange = () => box.checked ? hiddenCols.delete(c) : hiddenCols.add(c);
+    label.append(box, ' ' + (headText(c) || 'Column ' + (c+1)));
+    return label;
+  }));
+}
+function filter(){
+  const q = $('q').value.trim().toLowerCase(), rank = $('rank').value;
+    [...$('grid').rows].forEach((tr, r) => {
+    if (r < data.head) return;
+    const row = data.values[r];
+    const show = (!q || row.join(' ').toLowerCase().includes(q)) && (!rank || clean(row[0]).startsWith(rank))
+      && PILLS[pill][1](row);
+    tr.classList.toggle('hidden', !show);
+    tr.classList.toggle('total', isTotal(row));
+  });
+  count();
+}
+const shown = () => [...$('grid').rows].map((tr, r) => r).filter(r => isStaff(r) && !$('grid').rows[r].classList.contains('hidden'));
+// Ticked rows win; with nothing ticked, everything the filters show is used
+const chosenRows = () => picked.size ? [...picked].filter(isStaff).sort((a,b) => a-b) : shown();
+function count(){ $('count').textContent = picked.size ? `ရွေးထား ${picked.size} ကြောင်း` : `ပြထား ${shown().length} ကြောင်း`; }
+function chosen(){
+  const cols = data.values[0].map((_, c) => c).filter(c => !hiddenCols.has(c));
+  const rows = chosenRows();
+  if (!cols.length || !rows.length){ toast('Row နှင့် Column အနည်းဆုံး တစ်ခု ရွေးပါ', true); return null; }
+  const cell = (r, c) => {
+    const td = $('grid').rows[r].querySelector(`td[data-c="${c}"]`);
+    return td ? (td.querySelector('input,select') ? td.querySelector('input,select').value : td.textContent) : '';
+  };
+  return { title: data.values.slice(0, data.head-1).map(row => clean(row.join(' '))).filter(Boolean).join(' | '), head: cols.map(headText), body: rows.map(r => cols.map(c => cell(r, c))) };
+}
+async function exportExcel(){
+  const d = chosen(); if (!d) return;
+  if (!window.ExcelJS){ toast('Excel library မဖွင့်နိုင်ပါ (အင်တာနက် စစ်ပါ)', true); return; }
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Report', { pageSetup:{ paperSize:9, orientation:$('orient').value, fitToPage:true, fitToWidth:1, fitToHeight:0,
+    printTitlesRow:'3:3', margins:{ left:.3, right:.3, top:.4, bottom:.4, header:.2, footer:.2 } } });
+  ws.addRow([d.title]).font = { bold:true, size:14 };
+  ws.addRow([]);
+  ws.addRow(d.head);
+  d.body.forEach(row => ws.addRow(row.map(v => clean(v) === '-' ? 0 : /^-?([1-9]\d{0,2}(,\d{3})+|[1-9]\d*|0)(\.\d+)?$/.test(v) ? Number(v.replace(/,/g,'')) : v)));
+  ws.eachRow((row, n) => { if (n < 3) return; row.eachCell({ includeEmpty:true }, x => {
+    x.border = { top:{style:'thin'}, left:{style:'thin'}, bottom:{style:'thin'}, right:{style:'thin'} };
+    x.alignment = { vertical:'middle', wrapText:true, horizontal: n === 3 ? 'center' : undefined };
+    if (n === 3) x.font = { bold:true };
+    else if (typeof x.value === 'number') x.numFmt = Number.isInteger(x.value) ? '#,##0;-#,##0;"-"' : '#,##0.00';
+  }); });
+  d.head.forEach((h, i) => ws.getColumn(i+1).width = Math.min(28, Math.max(7, ...d.body.map(row => row[i].length + 3))));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()]));
+  a.download = `Monthly_Report_${new Date().toLocaleDateString('en-CA')}.xlsx`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function printData(){
+  const d = chosen(); if (!d) return;
+  const w = window.open('', '_blank');
+  if (!w){ toast('Pop-up ကို ခွင့်ပြုပြီး ထပ်နှိပ်ပါ', true); return; }
+  const e = v => String(v).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
+  const size = Math.max(6, Math.min(12, Math.round(($('orient').value === 'portrait' ? 100 : 145) / d.head.length)));
+  const tr = (row, tag) => '<tr>' + row.map(v => `<${tag}>${e(v)}</${tag}>`).join('') + '</tr>';
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${e(d.title)}</title><style>@page{size:A4 ${$('orient').value};margin:8mm}
+    body{font:${size}px/1.6 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;color:#000}h3{margin:0 0 6px;text-align:center}
+    table{width:100%;border-collapse:collapse}th,td{border:1px solid #444;padding:2px 3px;overflow-wrap:anywhere}tr{break-inside:avoid}</style>
+    <h3>${e(d.title)}</h3><table><thead>${tr(d.head,'th')}</thead><tbody>${d.body.map(r => tr(r,'td')).join('')}</tbody></table>`);
+  w.document.close(); w.focus(); setTimeout(() => w.print(), 400);
+}
+$('rank').onchange = () => filter();
+$('colBtn').onclick = () => $('cols').classList.toggle('hidden');
+$('xlsx').onclick = exportExcel;
+$('print').onclick = printData;
+$('q').oninput = () => data && filter();
+$('reload').onclick = () => { if (!edits.size || confirm('Save မလုပ်ရသေးသော ပြင်ဆင်ချက်များ ပျက်ပါမည်။ ဆက်လုပ်မလား?')) token ? request({action:'monthlyGet'}) : showLogin(); };
+$('save').onclick = () => request({ action:'monthlySave', changes:[...edits].map(([k,val]) => {
+  const [r,c] = k.split(':').map(Number);
+  return { r, c, val, old:data.values[r][c] };
+}) });
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    token = (await api({ action:'login', password:$('pw').value })).token;
+    $('pw').value = '';
+    if (saved){ saved.token = token; localStorage.setItem(KEY, JSON.stringify(saved)); }
+    else sessionStorage.setItem('salaryToken', token);
+    // Keep unsaved edits after a session timeout
+    if (edits.size){ $('login').classList.add('hidden'); $('wrap').classList.remove('hidden'); }
+    else request({ action:'monthlyGet' });
+  } catch(err){ toast('Sync error: ' + err.message, true); }
+};
+addEventListener('beforeunload', e => { if (edits.size) e.preventDefault(); });
+token ? request({ action:'monthlyGet' }) : showLogin();
+</script>
+</body>
+</html>
