@@ -45,6 +45,12 @@ td.sel{text-align:center}
 tr.total td{font-weight:700;background:var(--auto)}
 tr.total td.name{background:var(--panel)}
 td select{font:inherit;background:var(--panel);color:var(--text)}
+table{border-collapse:separate;border-spacing:0}
+td{border-width:0 1px 1px 0}
+td.frz{position:sticky;z-index:1;background:var(--panel)}
+td.frz.auto{background:linear-gradient(var(--auto),var(--auto)),var(--panel)}
+td.cols.frz{z-index:3;background:#1f3a3d}
+td.frz input{min-width:60px}
 </style>
 </head>
 <body>
@@ -89,6 +95,7 @@ td select{font:inherit;background:var(--panel);color:var(--text)}
 </header>
 <div id="tools" class="hidden">
   <span id="pills"></span>
+  <div id="months" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px"></div>
   <select id="rank" aria-label="အုပ်စု"></select>
   <button id="colBtn" type="button">☑ Columns</button>
   <select id="orient" aria-label="A4"><option value="landscape">A4 Landscape (အလျားလိုက်)</option><option value="portrait">A4 Portrait (ဒေါင်လိုက်)</option></select>
@@ -136,7 +143,7 @@ function trim(){
   let rows = data.values.length;
   while (rows > data.head && data.values[rows-1].every(blank)) rows--;
   let cols = Math.max(2, ...data.values.map(row => row.findLastIndex(v => !blank(v)) + 1));
-  cols = Math.min(cols, 26);
+  cols = Math.min(cols, 90); // room for all 12 months
   rows = Math.min(rows, data.head + 500);
   data.values = data.values.slice(0, rows).map(row => row.slice(0, cols));
   data.formulas = data.formulas.slice(0, rows).map(row => row.slice(0, cols));
@@ -238,7 +245,7 @@ function render(){
       td.dataset.r = r; td.dataset.c = c;
       const param = data.params.includes(k);
       if (r === data.head - 1) td.classList.add('cols');
-      if (c === 1 && r >= data.head - 1) td.classList.add('name');
+      
       if (data.formulas[r][c] && (r >= data.head || param)){ td.classList.add('auto'); return; }
       if (r < data.head && !param){ td.textContent = val; return; }
       if (param) td.classList.add('param');
@@ -255,7 +262,7 @@ function render(){
       td.append(input);
     });
   });
-  recalc(); setupTools(); filter();
+  recalc(); setupTools(); filter(); showMonths();
 }
 /* ---- Selection, filters, export and print ---- */
 const picked = new Set(), hiddenCols = new Set();
@@ -313,6 +320,62 @@ function setupTools(){
     return label;
   }));
 }
+/* ---- Month pills and frozen columns ---- */
+const pickedMonths = new Set();
+function monthList(){
+  const found = [];
+  data.values.slice(0, data.head-1).forEach((row, r) => row.forEach((v, c) => {
+    const m = /(\d{4}-\d{2})\s*\|/.exec(v);
+    if (m) found.push({ key:m[1], label:v.split('(')[0].trim(), c });
+  }));
+  found.sort((a,b) => a.c - b.c);
+  found.forEach((m, i) => m.end = found[i+1] ? found[i+1].c : Math.min(m.c + 6, data.values[0].length));
+  return found;
+}
+// With months picked: the three name columns plus those months
+function colShown(c){
+  if (!pickedMonths.size || c < 3) return true;
+  return monthList().some(m => pickedMonths.has(m.key) && c >= m.c && c < m.end);
+}
+function showMonths(){
+  const list = monthList();
+  const pillFor = (key, label) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pill'; b.textContent = label;
+    b.setAttribute('aria-pressed', key ? pickedMonths.has(key) : !pickedMonths.size);
+    b.onclick = () => {
+      if (!key) pickedMonths.clear();
+      else pickedMonths.has(key) ? pickedMonths.delete(key) : pickedMonths.add(key);
+      showMonths();
+    };
+    return b;
+  };
+  $('months').replaceChildren(pillFor('', 'လအားလုံး'), ...list.map(m => pillFor(m.key, m.label)));
+  const visible = data.values[0].map((_, c) => colShown(c));
+  $('grid').querySelectorAll('td[data-c]').forEach(td => {
+    const c = +td.dataset.c;
+    td.dataset.span ||= td.colSpan;
+    const n = visible.slice(c, c + +td.dataset.span).filter(Boolean).length;
+    td.classList.toggle('hidden', !n);
+    if (n) td.colSpan = n;
+  });
+  freeze();
+}
+function freeze(){
+  const table = $('grid'), count = innerWidth < 700 ? 1 : 3;   // phones: checkbox + Account_ID only
+  table.querySelectorAll('.frz').forEach(td => { td.classList.remove('frz'); td.style.left = ''; });
+  const head = table.rows[data.head-1];
+  const left = [0];
+  let x = head.cells[0].offsetWidth;
+  for (let c = 0; c < count; c++){ left.push(x); x += head.querySelector(`td[data-c="${c}"]`)?.offsetWidth || 0; }
+  [...table.rows].forEach(tr => [...tr.cells].forEach(td => {
+    const c = td.dataset.c === undefined ? -1 : +td.dataset.c;
+    if (c + +(td.dataset.span || 1) > count) return;
+    td.classList.add('frz');
+    td.style.left = left[c+1] + 'px';
+  }));
+}
+addEventListener('resize', () => data && freeze());
 function filter(){
   const q = $('q').value.trim().toLowerCase(), rank = $('rank').value;
     [...$('grid').rows].forEach((tr, r) => {
@@ -330,7 +393,7 @@ const shown = () => [...$('grid').rows].map((tr, r) => r).filter(r => isStaff(r)
 const chosenRows = () => picked.size ? [...picked].filter(isStaff).sort((a,b) => a-b) : shown();
 function count(){ $('count').textContent = picked.size ? `ရွေးထား ${picked.size} ကြောင်း` : `ပြထား ${shown().length} ကြောင်း`; }
 function chosen(){
-  const cols = data.values[0].map((_, c) => c).filter(c => !hiddenCols.has(c));
+  const cols = data.values[0].map((_, c) => c).filter(c => !hiddenCols.has(c) && colShown(c));
   const rows = chosenRows();
   if (!cols.length || !rows.length){ toast('Row နှင့် Column အနည်းဆုံး တစ်ခု ရွေးပါ', true); return null; }
   const cell = (r, c) => {
