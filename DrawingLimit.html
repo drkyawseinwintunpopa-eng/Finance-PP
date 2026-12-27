@@ -22,6 +22,13 @@ section>button{margin:10px 12px}.hidden{display:none!important}
 #login{max-width:340px;margin:12vh auto;display:grid;gap:10px}#msg{padding:10px 14px;border-radius:10px;background:#b3261e;color:#fff}
 #spin{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:9}#spin i{width:44px;height:44px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 18px;border-radius:10px;color:#fff;background:#1e7e45;z-index:10}#toast.err{background:#b3261e}
+/* white work area */
+:root,[data-theme=light],[data-theme=dark]{color-scheme:light;--bg:#fff;--panel:#fff;--line:#d5dae6;--text:#1f2937;--accent:#1a56c4;--ink:#fff;--auto:#f1f4f9;--edit:#fffbe8;--dirty:#ffd7b5}
+section.dl{--c:#1d4ed8;--tint:#eef4ff}section.lc{--c:#c2410c;--tint:#fff3e8}
+section.dl tbody tr:nth-child(even),section.lc tbody tr:nth-child(even){background:var(--tint)}
+section.dl td.auto,section.lc td.auto{background:var(--tint)}section h2{background:var(--tint)}
+section .cards{padding-top:10px}
+td.num,td.num input{text-align:right;font-variant-numeric:tabular-nums}.cards b{text-align:right}
 </style></head><body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#17181b;color:#eee;display:grid;place-items:center">
 <form id="gateForm" style="display:grid;gap:10px;width:min(300px,90vw);font:15px/1.7 'Noto Sans Myanmar',sans-serif">
@@ -55,7 +62,7 @@ section>button{margin:10px 12px}.hidden{display:none!important}
 })();
 </script>
 <header><a class="btn" href="index.html">← Dashboard</a><h1>📒 DL &amp; LC မှတ်တမ်း</h1><input id="q" type="search" placeholder="ရှာရန်..."><button id="conn" type="button">⚙ Web URL</button><button id="reload" type="button">⟳ Reload</button><button id="save" class="main" type="button" disabled>Save / Update</button></header>
-<div id="tools" class="hidden"><span id="pills"></span><select id="orient"><option value="landscape">A4 Landscape</option><option value="portrait">A4 Portrait</option></select><button id="xlsx" type="button">📥 Excel</button><button id="print" type="button">🖨️ Print</button><span>(☑ ရွေးထားသော row များသာ၊ မရွေးလျှင် အားလုံး)</span><span id="colsBox"></span></div>
+<div id="tools" class="hidden"><span id="pills"></span><label><input type="checkbox" id="dec"> ဒဿမ ၃ နေရာ</label><select id="orient"><option value="landscape">A4 Landscape</option><option value="portrait">A4 Portrait</option></select><button id="xlsx" type="button">📥 Excel</button><button id="print" type="button">🖨️ Print</button><span>(☑ ရွေးထားသော row များသာ၊ မရွေးလျှင် အားလုံး)</span><span id="colsBox"></span></div>
 <form id="login" class="hidden"><label for="webUrl">Web App URL</label><input id="webUrl" type="url" required><label for="pw">Server Password</label><input id="pw" type="password" required><button class="main">ဝင်မည်</button></form>
 <p id="msg" class="hidden" role="alert"></p><div id="wrap" class="hidden"></div><div id="spin" class="hidden"><i></i></div><div id="toast" class="hidden" role="alert"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
@@ -158,13 +165,22 @@ function recalc(){
     const stale = x.v === null && (x.changed || touched);
     td.classList.toggle('stale', stale);
     td.title = stale ? 'Save ပြီးမှ update ဖြစ်မည်' : data.formulas[r][c];
-    td.textContent = x.changed && x.v !== null ? x.v.toLocaleString('en-US', {maximumFractionDigits:2}) : data.values[r][c];
+    td.textContent = x.changed && x.v !== null ? fmtNum(x.v) : shown(r, c);
   });
   $('save').disabled = !edits.size;
   $('save').textContent = 'Save / Update' + (edits.size ? ` (${edits.size})` : '');
 }
 
-let sections = [], pill = 'all';
+let sections = [], pill = 'all', three = false;
+try { three = localStorage.getItem('dlDecimals') === '1'; } catch(e){}
+const isMoney = text => /DL|LC ငွေ|စုပေါင်း|ကွာခြား/.test(text);
+const fmtNum = v => v.toLocaleString('en-US', three ? { minimumFractionDigits:3, maximumFractionDigits:3 } : { maximumFractionDigits:2 });
+// With 3 decimals on, use the unrounded sheet value; otherwise show the sheet's own text
+function shown(r, c){
+  const head = sections.filter(x => x.head < r).pop()?.head;
+  const n = data.numbers?.[r]?.[c];
+  return three && head !== undefined && isMoney(data.values[head][c]) && typeof n === 'number' ? fmtNum(n) : data.values[r][c];
+}
 const hiddenCols = new Set(), extra = new Map(), picked = new Set();
 const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();
 const el = (tag, text, cls) => { const x = document.createElement(tag); if (text !== undefined) x.textContent = text; if (cls) x.className = cls; return x; };
@@ -197,7 +213,7 @@ function render(){
   if (parsed.intro[0]) wrap.append(el('div', parsed.intro[0], 'hero'));
   if (parsed.intro.length > 1) wrap.append(el('div', parsed.intro.slice(1).join('\n'), 'note'));
   sections.forEach((sec, n) => {
-    const box = el('section'); box.dataset.n = n;
+    const box = el('section', undefined, /LC/.test(sec.title) ? 'lc' : 'dl'); box.dataset.n = n;
     box.append(el('h2', sec.title), el('div', undefined, 'cards'));
     const table = el('table'), top = table.createTHead().insertRow();
     const all = el('input'); all.type = 'checkbox';
@@ -213,9 +229,10 @@ function render(){
       tick.onchange = () => tick.checked ? picked.add(r) : picked.delete(r);
       tr.insertCell().append(tick);
       sec.cols.forEach(c => {
-        const td = tr.insertCell(), k = r+':'+c, val = data.values[r][c];
+        const td = tr.insertCell(), k = r+':'+c, val = shown(r, c);
+        if (isMoney(label(sec,c))) td.classList.add('num');
         td.dataset.r = r; td.dataset.c = c; td.dataset.col = label(sec,c);
-        if (data.formulas[r][c]){ td.className = 'auto'; return; }
+        if (data.formulas[r][c]){ td.classList.add('auto'); return; }
         if (isTotal(sec, r)){ td.textContent = val; return; }
         const list = data.options[k], input = el(list ? 'select' : 'input');
         if (list) input.append(...[...new Set([val, '', ...list])].map(x => new Option(x, x)));
@@ -264,7 +281,7 @@ function totals(){
     });
     const all = Object.values(sum).reduce((a,b) => a+b, 0);
     $('wrap').querySelector(`section[data-n="${n}"] .cards`).replaceChildren(...[...Object.entries(sum), ['စုစုပေါင်း', all]].map(([k,v]) => {
-      const d = el('div', k); d.append(el('b', v.toLocaleString('en-US'))); return d;
+      const d = el('div', k); d.append(el('b', fmtNum(v))); return d;
     }));
   });
 }
@@ -301,11 +318,11 @@ async function exportExcel(){
   const ws = wb.addWorksheet('DL & LC', { pageSetup:{ paperSize:9, orientation:$('orient').value, fitToPage:true, fitToWidth:1, fitToHeight:0 } });
   list.forEach(s => {
     ws.addRow([s.title]).font = { bold:true, size:13 };
-    [s.head, ...s.body].forEach((row, i) => ws.addRow(row.map(v => /^-?[1-9]\d{0,2}(,\d{3})+$/.test(v) ? Number(v.replace(/,/g,'')) : v)).eachCell({ includeEmpty:true }, x => {
+    [s.head, ...s.body].forEach((row, i) => ws.addRow(row.map(v => /^-?([1-9]\d{0,2}(,\d{3})+|\d+\.\d+)(\.\d+)?$/.test(v) ? Number(v.replace(/,/g,'')) : v)).eachCell({ includeEmpty:true }, x => {
       x.border = { top:{style:'thin'}, left:{style:'thin'}, bottom:{style:'thin'}, right:{style:'thin'} };
       x.alignment = { wrapText:true, vertical:'middle' };
       if (!i){ x.font = { bold:true, color:{argb:'FFFFFFFF'} }; x.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF2F6FD6'} }; }
-      if (typeof x.value === 'number') x.numFmt = '#,##0';
+      if (typeof x.value === 'number'){ x.numFmt = three ? '#,##0.000' : '#,##0'; x.alignment = { horizontal:'right', vertical:'middle' }; }
     }));
     ws.addRow([]);
   });
@@ -320,11 +337,17 @@ function printData(){
   const w = window.open('', '_blank');
   if (!w){ toast('Pop-up ကို ခွင့်ပြုပါ', true); return; }
   const e = v => String(v).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
-  const tr = (row, tag) => '<tr>' + row.map(v => `<${tag}>${e(v)}</${tag}>`).join('') + '</tr>';
+  const tr = (row, tag) => '<tr>' + row.map(v => `<${tag}${/^-?[\d,]+\.\d+$|^-?\d{1,3}(,\d{3})+$/.test(v) ? ' style="text-align:right"' : ''}>${e(v)}</${tag}>`).join('') + '</tr>';
   w.document.write(`<!doctype html><meta charset="utf-8"><title>DL &amp; LC</title><style>@page{size:A4 ${$('orient').value};margin:10mm}body{font:11px/1.7 'Pyidaungsu','Noto Sans Myanmar',sans-serif}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #444;padding:3px 5px}tr{break-inside:avoid}</style>`
     + list.map(s => `<h3>${e(s.title)}</h3><table><thead>${tr(s.head,'th')}</thead><tbody>${s.body.map(r => tr(r,'td')).join('')}</tbody></table>`).join(''));
   w.document.close(); w.focus(); setTimeout(() => w.print(), 400);
 }
+$('dec').checked = three;
+$('dec').onchange = () => {
+  three = $('dec').checked;
+  try { localStorage.setItem('dlDecimals', three ? '1' : '0'); } catch(e){}
+  if (data) render();
+};
 $('xlsx').onclick = exportExcel; $('print').onclick = printData;
 $('q').oninput = () => data && filter();
 $('conn').onclick = showLogin;
