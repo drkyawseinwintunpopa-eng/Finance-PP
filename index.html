@@ -2924,11 +2924,7 @@ $id('cReset').onclick = () => {
   renderCharts();
 };
 $id('themeBtn').addEventListener('click', () => setTimeout(renderCharts, 50));
-$id('dlLcBtn').onclick = () => {
-  switchView('viewForms');
-  openSheetInHub('15_Drawing_Limit', false);
-  $id('dlLcBtn').classList.add('active');
-};
+$id('dlLcBtn').onclick = () => { location.href = 'DrawingLimit.html'; };
 document.querySelectorAll('.nav-btn[data-view], .hero-pill-btn[data-view]').forEach(b => b.addEventListener('click', () => $id('dlLcBtn').classList.remove('active')));
 
 /* ---- Banner clock and calendar ---- */
