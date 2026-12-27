@@ -35,6 +35,11 @@ td.stale{opacity:.5;font-style:italic}
 @keyframes r{to{transform:rotate(1turn)}}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 18px;border-radius:10px;color:#fff;background:#1e7e45;z-index:10;max-width:92vw}
 #toast.err{background:#b3261e}
+#tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+#tools select{font:inherit;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+button.pill[aria-pressed=true]{background:var(--accent);color:var(--ink);font-weight:700}
+#cols{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;max-height:30vh;overflow:auto}
+td.sel{text-align:center}
 </style>
 </head>
 <body>
@@ -45,10 +50,21 @@ td.stale{opacity:.5;font-style:italic}
   <button id="reload" type="button">⟳ Reload</button>
   <button id="save" class="main" type="button" disabled>Save / Update</button>
 </header>
+<div id="tools" class="hidden">
+  <span id="pills"></span>
+  <select id="rank" aria-label="ရာထူး"></select>
+  <button id="colBtn" type="button">☑ Columns</button>
+  <select id="orient" aria-label="A4"><option value="landscape">A4 Landscape (အလျားလိုက်)</option><option value="portrait">A4 Portrait (ဒေါင်လိုက်)</option></select>
+  <button id="xlsx" type="button">📥 Excel</button>
+  <button id="print" type="button">🖨️ Print</button>
+  <span id="count"></span>
+  <div id="cols" class="hidden"></div>
+</div>
 <form id="login" class="hidden"><label for="pw">Server Password</label><input id="pw" type="password" autocomplete="current-password" required><button class="main">ဝင်မည်</button></form>
 <div class="wrap hidden" id="wrap"><table id="grid"></table></div>
 <div id="spin" class="hidden" role="status" aria-label="Loading"><i></i></div>
 <div id="toast" class="hidden" role="alert"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script>
 const KEY = 'popa_budget_hub_v4_5';
 const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw3SyghvwY5Q75X1Vwrtrx0i38H8rFgtJRHHy6Q1DZWgHOQdfrzOcXyeCQsZl0ZGJeg/exec';
@@ -74,7 +90,7 @@ async function api(body){
   } finally { $('spin').className = 'hidden'; }
 }
 function showLogin(){
-  token = ''; $('login').classList.remove('hidden'); $('wrap').classList.add('hidden');
+  token = ''; $('tools').classList.add('hidden'); $('login').classList.remove('hidden'); $('wrap').classList.add('hidden');
 }
 async function request(body){
   try {
@@ -178,15 +194,133 @@ function render(){
       td.append(input);
     });
   });
-  recalc(); filter();
+  recalc(); setupTools(); filter();
+}
+/* ---- Selection, filters, export and print ---- */
+const picked = new Set(), hiddenCols = new Set();
+let pill = 'all';
+const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+const headText = c => clean(data.values[data.head-1][c]);
+const colOf = word => data.values[data.head-1].findIndex(v => v.includes(word));
+const isStaff = r => r >= data.head && clean(data.values[r][colOf('အမည်')]) !== '';
+const PILLS = {
+  all:['အားလုံး', () => true],
+  due:['နှစ်တိုးပြည့်မည်', t => /[A-Z][a-z]{2} \d{4}.*ပြည့်/.test(t) && !t.includes('အများဆုံး')],
+  max:['အများဆုံးပြည့်ပြီး', t => t.includes('အများဆုံး')],
+  notDue:['မကျရောက်', t => t.includes('မကျရောက်')],
+  short:['နှစ်မစုံ', t => t.includes('နှစ်စုံမဟုတ်')]
+};
+function setupTools(){
+  $('tools').classList.remove('hidden');
+  const table = $('grid');
+  [...table.rows].forEach((tr, r) => {
+    const td = tr.insertCell(0);
+    td.className = 'sel' + (r === data.head-1 ? ' cols' : '');
+    if (r !== data.head-1 && !isStaff(r)) return;
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    if (r === data.head-1){
+      box.id = 'all';
+      box.title = 'ပြထားသမျှ ရွေးမည်';
+      box.onchange = () => {
+        [...table.rows].forEach((row, i) => {
+          if (!isStaff(i) || row.classList.contains('hidden')) return;
+          box.checked ? picked.add(i) : picked.delete(i);
+          row.cells[0].firstChild.checked = box.checked;
+        });
+        count();
+      };
+    } else {
+      box.checked = picked.has(r);
+      box.onchange = () => { box.checked ? picked.add(r) : picked.delete(r); count(); };
+    }
+    td.append(box);
+  });
+  $('pills').replaceChildren(...Object.entries(PILLS).map(([key, [label]]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pill'; b.textContent = label;
+    b.setAttribute('aria-pressed', key === pill);
+    b.onclick = () => { pill = key; [...$('pills').children].forEach(x => x.setAttribute('aria-pressed', x === b)); filter(); };
+    return b;
+  }));
+  const rc = colOf('ရာထူး'), keep = $('rank').value;
+  const ranks = [...new Set(data.values.slice(data.head).map(row => clean(row[rc])).filter(Boolean))];
+  $('rank').replaceChildren(new Option('ရာထူး အားလုံး', ''), ...ranks.map(x => new Option(x, x)));
+  $('rank').value = ranks.includes(keep) ? keep : '';
+  $('cols').replaceChildren(...data.values[0].map((_, c) => {
+    const label = document.createElement('label'), box = document.createElement('input');
+    box.type = 'checkbox'; box.checked = !hiddenCols.has(c);
+    box.onchange = () => box.checked ? hiddenCols.delete(c) : hiddenCols.add(c);
+    label.append(box, ' ' + (headText(c) || 'Column ' + (c+1)));
+    return label;
+  }));
 }
 function filter(){
-  const q = $('q').value.trim().toLowerCase();
+  const q = $('q').value.trim().toLowerCase(), rank = $('rank').value;
+  const sc = colOf('Status'), rc = colOf('ရာထူး');
   [...$('grid').rows].forEach((tr, r) => {
-    const text = data.values[r].join(' ').toLowerCase();
-    tr.classList.toggle('hidden', r >= data.head && !!q && !text.includes(q));
+    if (r < data.head) return;
+    const row = data.values[r];
+    const show = (!q || row.join(' ').toLowerCase().includes(q)) && (!rank || clean(row[rc]) === rank)
+      && (pill === 'all' || (sc >= 0 && PILLS[pill][1](row[sc])));
+    tr.classList.toggle('hidden', !show);
   });
+  count();
 }
+const shown = () => [...$('grid').rows].map((tr, r) => r).filter(r => isStaff(r) && !$('grid').rows[r].classList.contains('hidden'));
+// Ticked rows win; with nothing ticked, everything the filters show is used
+const chosenRows = () => picked.size ? [...picked].filter(isStaff).sort((a,b) => a-b) : shown();
+function count(){ $('count').textContent = picked.size ? `ရွေးထား ${picked.size} ဦး` : `ပြထား ${shown().length} ဦး`; }
+function chosen(){
+  const cols = data.values[0].map((_, c) => c).filter(c => !hiddenCols.has(c));
+  const rows = chosenRows();
+  if (!cols.length || !rows.length){ toast('Row နှင့် Column အနည်းဆုံး တစ်ခု ရွေးပါ', true); return null; }
+  const cell = (r, c) => {
+    const td = $('grid').rows[r].querySelector(`td[data-c="${c}"]`);
+    return td ? (td.querySelector('input') ? td.querySelector('input').value : td.textContent) : '';
+  };
+  return { title: clean(data.values[0].find(v => v.trim())), head: cols.map(headText), body: rows.map(r => cols.map(c => cell(r, c))) };
+}
+async function exportExcel(){
+  const d = chosen(); if (!d) return;
+  if (!window.ExcelJS){ toast('Excel library မဖွင့်နိုင်ပါ (အင်တာနက် စစ်ပါ)', true); return; }
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Salary', { pageSetup:{ paperSize:9, orientation:$('orient').value, fitToPage:true, fitToWidth:1, fitToHeight:0,
+    printTitlesRow:'3:3', margins:{ left:.3, right:.3, top:.4, bottom:.4, header:.2, footer:.2 } } });
+  ws.addRow([d.title]).font = { bold:true, size:14 };
+  ws.addRow([]);
+  ws.addRow(d.head);
+  d.body.forEach(row => ws.addRow(row.map(v => /^-?([1-9]\d{0,2}(,\d{3})+|[1-9]\d*|0)(\.\d+)?$/.test(v) ? Number(v.replace(/,/g,'')) : v)));
+  ws.eachRow((row, n) => { if (n < 3) return; row.eachCell({ includeEmpty:true }, x => {
+    x.border = { top:{style:'thin'}, left:{style:'thin'}, bottom:{style:'thin'}, right:{style:'thin'} };
+    x.alignment = { vertical:'middle', wrapText:true, horizontal: n === 3 ? 'center' : undefined };
+    if (n === 3) x.font = { bold:true };
+    else if (typeof x.value === 'number') x.numFmt = Number.isInteger(x.value) ? '#,##0' : '#,##0.00';
+  }); });
+  d.head.forEach((h, i) => ws.getColumn(i+1).width = Math.min(28, Math.max(7, ...d.body.map(row => row[i].length + 3))));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()]));
+  a.download = `Salary_Increment_${new Date().toLocaleDateString('en-CA')}.xlsx`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function printData(){
+  const d = chosen(); if (!d) return;
+  const w = window.open('', '_blank');
+  if (!w){ toast('Pop-up ကို ခွင့်ပြုပြီး ထပ်နှိပ်ပါ', true); return; }
+  const e = v => String(v).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
+  const size = Math.max(6, Math.min(12, Math.round(($('orient').value === 'portrait' ? 100 : 145) / d.head.length)));
+  const tr = (row, tag) => '<tr>' + row.map(v => `<${tag}>${e(v)}</${tag}>`).join('') + '</tr>';
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${e(d.title)}</title><style>@page{size:A4 ${$('orient').value};margin:8mm}
+    body{font:${size}px/1.6 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;color:#000}h3{margin:0 0 6px;text-align:center}
+    table{width:100%;border-collapse:collapse}th,td{border:1px solid #444;padding:2px 3px;overflow-wrap:anywhere}tr{break-inside:avoid}</style>
+    <h3>${e(d.title)}</h3><table><thead>${tr(d.head,'th')}</thead><tbody>${d.body.map(r => tr(r,'td')).join('')}</tbody></table>`);
+  w.document.close(); w.focus(); setTimeout(() => w.print(), 400);
+}
+$('rank').onchange = () => filter();
+$('colBtn').onclick = () => $('cols').classList.toggle('hidden');
+$('xlsx').onclick = exportExcel;
+$('print').onclick = printData;
 $('q').oninput = () => data && filter();
 $('reload').onclick = () => { if (!edits.size || confirm('Save မလုပ်ရသေးသော ပြင်ဆင်ချက်များ ပျက်ပါမည်။ ဆက်လုပ်မလား?')) token ? request({action:'salaryGet'}) : showLogin(); };
 $('save').onclick = () => request({ action:'salarySave', changes:[...edits].map(([k,val]) => {
