@@ -18,6 +18,12 @@ button:disabled{opacity:.5}
 table{border-collapse:collapse;min-width:100%}
 td{border:1px solid var(--line);padding:3px 6px;white-space:nowrap;vertical-align:middle}
 tr.head td{font-weight:700;text-align:center;white-space:pre-line}
+tr:first-child td{background:#1f3a3d;color:#fff;font-size:17px;text-align:left}
+td.cols{position:sticky;top:0;z-index:2;background:#1f3a3d;color:#fff}
+td.name{position:sticky;left:0;z-index:1;background:var(--panel)}
+td.cols.name{z-index:3;background:#1f3a3d}
+td.param{background:rgba(66,133,244,.22)}
+td.dirty.name,td.dirty.param{background:var(--dirty)}
 td input{width:100%;min-width:90px;background:transparent;color:inherit;border:0;font:inherit;padding:4px}
 td.auto{background:var(--auto);text-align:right}
 td.dirty{background:var(--dirty)}
@@ -155,8 +161,12 @@ function render(){
       const td = tr.insertCell();
       if (span.has(k)) [td.rowSpan, td.colSpan] = span.get(k);
       td.dataset.r = r; td.dataset.c = c;
-      if (r < data.head){ td.textContent = val; return; }
-      if (data.formulas[r][c]){ td.className = 'auto'; return; }
+      const param = data.params.includes(k);
+      if (r === data.head - 1) td.classList.add('cols');
+      if (c === 1 && r >= data.head - 1) td.classList.add('name');
+      if (data.formulas[r][c] && (r >= data.head || param)){ td.classList.add('auto'); return; }
+      if (r < data.head && !param){ td.textContent = val; return; }
+      if (param) td.classList.add('param');
       const input = document.createElement('input');
       input.value = val;
       input.size = Math.min(Math.max(val.length, 6), 30);
