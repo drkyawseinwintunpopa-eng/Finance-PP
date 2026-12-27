@@ -3,156 +3,674 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com; frame-src 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com; child-src 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src https://gc.kis.v2.scr.kaspersky-labs.com wss://gc.kis.v2.scr.kaspersky-labs.com 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com; frame-src https://gc.kis.v2.scr.kaspersky-labs.com wss://gc.kis.v2.scr.kaspersky-labs.com 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com; child-src https://gc.kis.v2.scr.kaspersky-labs.com wss://gc.kis.v2.scr.kaspersky-labs.com 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com; form-action 'self'; script-src-elem https://gc.kis.v2.scr.kaspersky-labs.com wss://gc.kis.v2.scr.kaspersky-labs.com 'self' 'unsafe-inline' 'unsafe-eval' data: blob:;style-src-elem https://gc.kis.v2.scr.kaspersky-labs.com wss://gc.kis.v2.scr.kaspersky-labs.com 'self' 'unsafe-inline' 'unsafe-eval' data: blob:;img-src https://gc.kis.v2.scr.kaspersky-labs.com wss://gc.kis.v2.scr.kaspersky-labs.com 'self' 'unsafe-inline' 'unsafe-eval' data: blob:;" />
   <title>ပုပ္ပားတောင်ဥယျာဉ်နှင့် မင်းစုံတောင်ဘေးမဲ့တော — Finance Hub</title>
-  <style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=RzhLH3YimLytHXV2YWoFzkofsxAd8RNw5FFqZIyp5K12o78bCXxT9uajeon0ECvdTbr3AbvlUr67-UkYPpARNvTNzcSSFx6V7rnYbDyKoRV8FHJW7F7jKNBS6FweNrJ8u_lKcB5hGz0KdV6v5j7L0m-NUNjcj_hvKX1ivS7yS7Xd0NiMbjOCldJnj-XnHwmImTSRIHacGulbrL-ICQkpAdTvv1i0wvNXl6A3aAL1mWaszjqIxPlTyLnEnIoaMsf7pdAQqwpOZVLE2sLLOLx2zazOSjAOanbpc_J93xJqfqRRU5G6SqJ0WWpKeTIGXwW4" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBd1pUWmpaR05rWkdGaE1EWmlZMlV5TURBd05qWXpPV0l3T1RJeU0yTmhOREEwWlRaalpEQXdZV1V5T1RrMVpHRVNDeElIRVBqbzFzbmFBaGdCJmZpbGVuYW1lPWluZGV4LXY0Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
     :root{
       color-scheme: dark;
-      /* Google Chrome Dark Theme */
+      --page-zoom: 1;
+
+      /* Google Chrome Dark Theme Core */
       --bg:#202124;
       --panel:#292a2d;
-      --panel2:#35363a;
+      --panel2:#323338;
       --hover:#3c4043;
       --line:#3c4043;
       --line-strong:#5f6368;
       --text:#e8eaed;
-      --muted:#9aa0a6;
+      --text-strong:#f8fafc;
+      --muted:#a6acb3;
       --accent:#8ab4f8;
-      --accent-ink:#202124;
-      --green:#81c995;
-      --blue:#8ab4f8;
-      --purple:#c58af9;
+      --accent-ink:#162030;
+      --shadow:0 10px 28px rgba(0,0,0,.38);
+      --shadow-sm:0 3px 12px rgba(0,0,0,.22);
+
+      /* Harmonious Multi-Color Soft Pastel Palette (Dark Mode Tints) */
+      --green:#81c995;  --green-soft:rgba(129,201,149,.11); --green-soft-2:rgba(129,201,149,.21); --green-bd:rgba(129,201,149,.36);
+      --blue:#8ab4f8;   --blue-soft:rgba(138,180,248,.11);  --blue-soft-2:rgba(138,180,248,.21);  --blue-bd:rgba(138,180,248,.36);
+      --indigo:#a4b8ff; --indigo-soft:rgba(164,184,255,.10);--indigo-soft-2:rgba(164,184,255,.19);--indigo-bd:rgba(164,184,255,.34);
+      --purple:#c58af9; --purple-soft:rgba(197,138,249,.11);--purple-soft-2:rgba(197,138,249,.21);--purple-bd:rgba(197,138,249,.36);
+      --amber:#fdd663;  --amber-soft:rgba(253,214,99,.11);  --amber-soft-2:rgba(253,214,99,.21);  --amber-bd:rgba(253,214,99,.36);
+      --orange:#fcad70; --orange-soft:rgba(252,173,112,.11);--orange-soft-2:rgba(252,173,112,.21);--orange-bd:rgba(252,173,112,.36);
+      --cyan:#78d9ec;   --cyan-soft:rgba(120,217,236,.11);  --cyan-soft-2:rgba(120,217,236,.21);  --cyan-bd:rgba(120,217,236,.36);
+      --rose:#f79bb4;   --rose-soft:rgba(247,155,180,.11);  --rose-soft-2:rgba(247,155,180,.21);  --rose-bd:rgba(247,155,180,.36);
+      --slate:#9aa0a6;  --slate-soft:rgba(154,160,166,.10); --slate-bd:rgba(154,160,166,.26);
       --warn:#fdd663;
       --err:#f28b82;
-      --shadow:0 6px 20px rgba(0,0,0,.45);
+
+      /* Distinct Hero Banner (Dark Mode) */
+      --hero-bg:
+        radial-gradient(circle at 10% 18%, rgba(129,201,149,.25) 0%, transparent 42%),
+        radial-gradient(circle at 50% 0%,  rgba(138,180,248,.25) 0%, transparent 48%),
+        radial-gradient(circle at 88% 22%, rgba(197,138,249,.28) 0%, transparent 44%),
+        radial-gradient(circle at 75% 100%,rgba(253,214,99,.15) 0%, transparent 42%),
+        linear-gradient(125deg, #162235 0%, #1a2a30 36%, #20243b 70%, #2b1f37 100%);
+      --hero-line: rgba(255,255,255,.13);
+      --hero-tile-bg: rgba(18,20,27,.52);
+      --hero-tile-bd: rgba(255,255,255,.15);
+      --hero-dot: rgba(255,255,255,.06);
+      --rainbow-bar: linear-gradient(90deg, #81c995 0%, #78d9ec 24%, #8ab4f8 48%, #c58af9 72%, #f79bb4 86%, #fdd663 100%);
     }
+
     html[data-theme="light"]{
       color-scheme: light;
-      /* Google Chrome Light Theme */
-      --bg:#f1f3f4;
+      /* Google Chrome Light Theme Core */
+      --bg:#f1f3f6;
       --panel:#ffffff;
-      --panel2:#f1f3f4;
-      --hover:#e8eaed;
-      --line:#dadce0;
-      --line-strong:#bdc1c6;
+      --panel2:#f3f5f8;
+      --hover:#e8ecf2;
+      --line:#d8dee6;
+      --line-strong:#bcc5d0;
       --text:#202124;
-      --muted:#5f6368;
+      --text-strong:#111827;
+      --muted:#5a6370;
       --accent:#1a73e8;
       --accent-ink:#ffffff;
-      --green:#188038;
-      --blue:#1a73e8;
-      --purple:#7627bb;
-      --warn:#b06000;
-      --err:#d93025;
-      --shadow:0 4px 16px rgba(60,64,67,.12);
+      --shadow:0 8px 24px rgba(31,41,55,.09);
+      --shadow-sm:0 3px 10px rgba(31,41,55,.06);
+
+      /* Soft Pastel Palette (Light Mode) */
+      --green:#16793c;  --green-soft:#eaf7ee;  --green-soft-2:#d4f0dc;  --green-bd:#9fd8b1;
+      --blue:#155fc9;   --blue-soft:#eaf2fe;   --blue-soft-2:#d3e5fc;   --blue-bd:#9dc2f7;
+      --indigo:#3949ab; --indigo-soft:#edf0fc; --indigo-soft-2:#dae1fa; --indigo-bd:#adb9f0;
+      --purple:#7326b8; --purple-soft:#f4ecfc; --purple-soft-2:#e7d5f9; --purple-bd:#cba8ec;
+      --amber:#9d5800;  --amber-soft:#fef6df;  --amber-soft-2:#fdebb6;  --amber-bd:#f2ce75;
+      --orange:#b34c00; --orange-soft:#fff0e6; --orange-soft-2:#ffdfc8; --orange-bd:#f4bc94;
+      --cyan:#006c82;   --cyan-soft:#e6f7fb;   --cyan-soft-2:#cbeff7;   --cyan-bd:#8ad6e7;
+      --rose:#a61e52;   --rose-soft:#fcedf3;   --rose-soft-2:#f9d6e4;   --rose-bd:#eaa3be;
+      --slate:#4b5563;  --slate-soft:#f1f3f5;  --slate-bd:#cfd5dd;
+      --warn:#a15c00;
+      --err:#c5221f;
+
+      /* Distinct Hero Banner (Light Mode) */
+      --hero-bg:
+        radial-gradient(circle at 10% 18%, rgba(129,201,149,.32) 0%, transparent 42%),
+        radial-gradient(circle at 50% 0%,  rgba(138,180,248,.34) 0%, transparent 48%),
+        radial-gradient(circle at 88% 22%, rgba(197,138,249,.30) 0%, transparent 44%),
+        radial-gradient(circle at 75% 100%,rgba(253,214,99,.25) 0%, transparent 42%),
+        linear-gradient(125deg, #e7f0ff 0%, #e8f7ed 38%, #f2ebfe 72%, #fff6df 100%);
+      --hero-line: rgba(32,33,36,.10);
+      --hero-tile-bg: rgba(255,255,255,.80);
+      --hero-tile-bd: rgba(32,33,36,.12);
+      --hero-dot: rgba(32,33,36,.06);
+      --rainbow-bar: linear-gradient(90deg, #34a853 0%, #12b5cb 24%, #1a73e8 48%, #9334e6 72%, #e52592 86%, #f9ab00 100%);
     }
+
     *{box-sizing:border-box}
-    html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Noto Sans Myanmar",Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-    .app{display:grid;grid-template-columns:285px 1fr;min-height:100vh;width:100%}
-    .app.collapsed{grid-template-columns:72px 1fr}
+    html,body{
+      margin:0;
+      height:100%;
+      font-family:system-ui,-apple-system,"Pyidaungsu","Noto Sans Myanmar","Myanmar Text",Segoe UI,Roboto,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      font-size:15px;
+      line-height:1.58;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* Chrome-like Zoom applied cleanly to appShell while modal stays viewport-centered */
+    .app{
+      zoom:var(--page-zoom, 1);
+      display:grid;
+      grid-template-columns:306px 1fr;
+      min-height:calc(100vh / var(--page-zoom, 1));
+      width:100%;
+    }
+    .app.collapsed{grid-template-columns:76px 1fr}
 
     /* Scrollbars (Chrome style) */
-    ::-webkit-scrollbar{width:8px;height:8px}
+    ::-webkit-scrollbar{width:9px;height:9px}
     ::-webkit-scrollbar-track{background:transparent}
     ::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:999px}
     ::-webkit-scrollbar-thumb:hover{background:var(--muted)}
 
-    /* Sidebar */
-    .sidebar{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden}
-    .side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;border-bottom:1px solid var(--line)}
+    /* ---------------- Sidebar ---------------- */
+    .sidebar{
+      background:var(--panel);
+      border-right:1px solid var(--line);
+      display:flex;
+      flex-direction:column;
+      position:sticky;
+      top:0;
+      height:calc(100vh / var(--page-zoom, 1));
+      overflow:hidden;
+    }
+    .side-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      padding:14px;
+      border-bottom:1px solid var(--line);
+      background:linear-gradient(180deg, var(--blue-soft) 0%, transparent 100%);
+    }
     .logo{display:flex;align-items:center;gap:10px;min-width:0}
-    .logo-badge{width:36px;height:36px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-weight:800;flex:0 0 auto}
+    .logo-badge{
+      width:40px;height:40px;border-radius:12px;
+      background:linear-gradient(135deg,#34a853 0%,#1a73e8 55%,#9334e6 100%);
+      display:grid;place-items:center;
+      color:#fff;font-weight:800;font-size:15px;letter-spacing:.02em;
+      box-shadow:0 4px 12px rgba(26,115,232,.30);
+      flex:0 0 auto;
+    }
     .logo-text{overflow:hidden}
-    .logo-text strong{display:block;font-size:13px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-    .logo-text small{display:block;font-size:11px;color:var(--muted)}
-    .app.collapsed .logo-text,.app.collapsed .nav-label,.app.collapsed .side-section-title,.app.collapsed .side-quick-wrap,.app.collapsed .side-foot small{display:none}
+    .logo-text strong{display:block;font-size:15px;font-weight:800;color:var(--text-strong);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+    .logo-text small{display:block;font-size:12px;font-weight:700;color:var(--cyan)}
+    .app.collapsed .logo-text,
+    .app.collapsed .nav-label,
+    .app.collapsed .side-section-title,
+    .app.collapsed .side-outgoing-list,
+    .app.collapsed .side-quick-wrap,
+    .app.collapsed .side-foot small{display:none}
+    .app.collapsed .nav-btn{justify-content:center;padding:10px 6px}
+
     .nav{padding:10px;overflow-y:auto;flex:1;display:flex;flex-direction:column}
-    .side-section-title{display:flex;justify-content:space-between;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:10px 10px 6px;font-weight:700}
-    .nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text);cursor:pointer;text-align:left;font-size:13px;margin-bottom:3px;flex-shrink:0}
+    .side-section-title{
+      display:flex;justify-content:space-between;align-items:center;
+      font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;
+      color:var(--muted);padding:12px 10px 6px;font-weight:800;
+    }
+    .nav-btn{
+      width:100%;
+      display:flex;align-items:center;gap:10px;
+      padding:8px 10px;border-radius:11px;
+      border:1px solid transparent;
+      background:transparent;color:var(--text);
+      cursor:pointer;text-align:left;
+      font-size:14px;font-weight:600;line-height:1.4;
+      margin-bottom:4px;flex-shrink:0;
+      transition:background .15s ease,border-color .15s ease,transform .12s ease;
+    }
+    .nav-ico{
+      width:30px;height:30px;border-radius:9px;
+      display:grid;place-items:center;font-size:15px;flex:0 0 auto;
+      border:1px solid transparent;
+    }
     .nav-btn:hover{background:var(--hover)}
-    .nav-btn.active{background:color-mix(in srgb,var(--accent) 18%,transparent);border-color:color-mix(in srgb,var(--accent) 50%,transparent);color:var(--accent);font-weight:700}
-    .nav-btn.sub{padding:6px 10px;font-size:12px;color:var(--muted)}
-    .nav-btn.sub:hover{color:var(--text)}
-    .nav-btn.sub.active-sub{background:var(--panel2);border-color:var(--line-strong);color:var(--text);font-weight:600}
+    .nav-btn.active{font-weight:800}
+
+    /* Per-section soft tinted sidebar states */
+    .nav-btn[data-accent="blue"]   .nav-ico{background:var(--blue-soft);  border-color:var(--blue-bd)}
+    .nav-btn[data-accent="green"]  .nav-ico{background:var(--green-soft); border-color:var(--green-bd)}
+    .nav-btn[data-accent="amber"]  .nav-ico{background:var(--amber-soft); border-color:var(--amber-bd)}
+    .nav-btn[data-accent="cyan"]   .nav-ico{background:var(--cyan-soft);  border-color:var(--cyan-bd)}
+    .nav-btn[data-accent="purple"] .nav-ico{background:var(--purple-soft);border-color:var(--purple-bd)}
+    .nav-btn[data-accent="rose"]   .nav-ico{background:var(--rose-soft);  border-color:var(--rose-bd)}
+
+    .nav-btn[data-accent="blue"].active  {background:var(--blue-soft);  border-color:var(--blue-bd);  color:var(--blue);   box-shadow:inset 3px 0 0 var(--blue)}
+    .nav-btn[data-accent="green"].active {background:var(--green-soft); border-color:var(--green-bd); color:var(--green);  box-shadow:inset 3px 0 0 var(--green)}
+    .nav-btn[data-accent="amber"].active {background:var(--amber-soft); border-color:var(--amber-bd); color:var(--amber);  box-shadow:inset 3px 0 0 var(--amber)}
+    .nav-btn[data-accent="cyan"].active  {background:var(--cyan-soft);  border-color:var(--cyan-bd);  color:var(--cyan);   box-shadow:inset 3px 0 0 var(--cyan)}
+    .nav-btn[data-accent="purple"].active{background:var(--purple-soft);border-color:var(--purple-bd);color:var(--purple); box-shadow:inset 3px 0 0 var(--purple)}
+    .nav-btn[data-accent="rose"].active  {background:var(--rose-soft);  border-color:var(--rose-bd);  color:var(--rose);   box-shadow:inset 3px 0 0 var(--rose)}
+
+    .nav-btn.sub{padding:7px 10px;font-size:13.5px;font-weight:500;color:var(--muted)}
+    .nav-btn.sub:hover{color:var(--text-strong);background:var(--hover)}
+    .nav-btn.sub.active-sub{background:var(--cyan-soft);border-color:var(--cyan-bd);color:var(--cyan);font-weight:700}
+
+    /* Dedicated outgoing quick-access sub-items right under ထွက်စာများ */
+    .side-outgoing-list{
+      display:flex;flex-direction:column;gap:3px;
+      margin:2px 0 8px 18px;
+      padding-left:10px;
+      border-left:2px solid var(--amber-bd);
+    }
+    .side-outgoing-list .nav-btn.sub.active-sub{
+      background:var(--amber-soft);border-color:var(--amber-bd);color:var(--amber);font-weight:700;
+    }
+
     .side-quick-wrap{display:flex;flex-direction:column;gap:6px;min-height:120px;flex:1;margin-top:2px}
-    .side-quick-search{width:100%;padding:6px 10px;font-size:12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--text)}
+    .side-quick-search{width:100%;padding:7px 11px;font-size:13px;border-radius:9px;background:var(--bg);border:1px solid var(--cyan-bd);color:var(--text)}
     .side-quick-list{overflow-y:auto;flex:1;padding-right:2px;max-height:360px}
-    .side-foot{padding:10px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+    .side-foot{
+      padding:10px 14px;border-top:1px solid var(--line);
+      font-size:12.5px;color:var(--muted);font-weight:600;
+      background:var(--panel2);
+    }
 
-    /* Main */
+    /* ---------------- Main & Compact Utility Topbar ---------------- */
     .main{display:flex;flex-direction:column;min-width:0}
-    .topbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
-    .top-left h1{margin:0;font-size:16px}
-    .top-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px}
-    .pill{padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-variant-numeric:tabular-nums}
-    .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    button,input,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px}
-    button{cursor:pointer;transition:.15s ease}
-    button:hover{background:var(--hover);border-color:var(--line-strong)}
-    button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
-    button.primary:hover{filter:brightness(1.06)}
-    button.sm{padding:4px 8px;font-size:11.5px;border-radius:8px}
+    .topbar{
+      position:sticky;top:0;z-index:25;
+      display:flex;flex-wrap:wrap;gap:10px;
+      align-items:center;justify-content:space-between;
+      padding:9px 20px;
+      background:color-mix(in srgb, var(--panel) 92%, transparent);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .top-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+    .pill{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:4px 11px;border-radius:999px;
+      background:var(--panel2);border:1px solid var(--line);
+      color:var(--text);font-size:12.5px;font-weight:700;
+      font-variant-numeric:tabular-nums;
+    }
+    .pill.pill-blue{background:var(--blue-soft);border-color:var(--blue-bd);color:var(--blue)}
+    .pill.pill-green{background:var(--green-soft);border-color:var(--green-bd);color:var(--green)}
+    .pill.pill-amber{background:var(--amber-soft);border-color:var(--amber-bd);color:var(--amber)}
+    .pill.pill-purple{background:var(--purple-soft);border-color:var(--purple-bd);color:var(--purple)}
+    .pill.pill-cyan{background:var(--cyan-soft);border-color:var(--cyan-bd);color:var(--cyan)}
+    .pill.pill-rose{background:var(--rose-soft);border-color:var(--rose-bd);color:var(--rose)}
 
-    .content{padding:16px 18px 28px;flex:1}
-    .banner{padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:13px;display:none;word-break:break-word}
+    .status-dot{
+      width:8px;height:8px;border-radius:999px;background:var(--amber);display:inline-block;
+      box-shadow:0 0 0 3px var(--amber-soft-2);
+    }
+    .status-dot.online{background:var(--green);box-shadow:0 0 0 3px var(--green-soft-2)}
+
+    .actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+
+    button,input,select{
+      font:inherit;color:var(--text);
+      background:var(--panel2);border:1px solid var(--line);
+      border-radius:10px;padding:7px 12px;
+      font-size:13.5px;line-height:1.35;
+      transition:background .15s ease,border-color .15s ease,box-shadow .15s ease,transform .12s ease;
+    }
+    input:focus,select:focus{
+      outline:none;border-color:var(--blue);
+      box-shadow:0 0 0 3px var(--blue-soft-2);
+    }
+    button{cursor:pointer;font-weight:600}
+    button:hover:not(:disabled){background:var(--hover);border-color:var(--line-strong)}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    button.primary{
+      background:linear-gradient(135deg,#1a73e8 0%,#5e35b1 100%);
+      color:#fff;border-color:transparent;font-weight:800;
+      box-shadow:0 3px 10px rgba(26,115,232,.30);
+    }
+    button.primary:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+    button.primary-green{
+      background:linear-gradient(135deg,#1e8e3e 0%,#0f766e 100%);
+      color:#fff;border-color:transparent;font-weight:800;
+      box-shadow:0 4px 12px rgba(30,142,62,.30);
+    }
+    button.primary-green:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+    button.sm{padding:5px 10px;font-size:12.5px;border-radius:8px;font-weight:700}
+
+    /* Color-coded compact action buttons inside quick cards */
+    button.btn-preview{background:var(--blue-soft);  border-color:var(--blue-bd);  color:var(--blue)}
+    button.btn-preview:hover:not(:disabled){background:var(--blue-soft-2)}
+    button.btn-edit{background:var(--green-soft); border-color:var(--green-bd); color:var(--green)}
+    button.btn-edit:hover:not(:disabled){background:var(--green-soft-2)}
+    button.btn-xlsx{background:var(--cyan-soft);  border-color:var(--cyan-bd);  color:var(--cyan)}
+    button.btn-xlsx:hover:not(:disabled){background:var(--cyan-soft-2)}
+    button.btn-pdf{background:var(--rose-soft);  border-color:var(--rose-bd);  color:var(--rose)}
+    button.btn-pdf:hover:not(:disabled){background:var(--rose-soft-2)}
+
+    /* Chrome Zoom Pill */
+    .zoom-ctrl{
+      display:inline-flex;align-items:center;
+      background:var(--panel2);border:1px solid var(--line);
+      border-radius:10px;overflow:hidden;
+    }
+    .zoom-ctrl button{border:none;border-radius:0;background:transparent;padding:6px 10px;font-size:14px;font-weight:800}
+    .zoom-ctrl button:hover:not(:disabled){background:var(--hover)}
+    .zoom-ctrl #zoomResetBtn{
+      min-width:56px;text-align:center;font-size:12.5px;font-weight:700;
+      font-variant-numeric:tabular-nums;
+      border-left:1px solid var(--line);border-right:1px solid var(--line);
+      padding:6px 8px;
+    }
+
+    /* ---------------- Top Hero Banner (Clearly Separated Header Zone) ---------------- */
+    .hero-wrap{
+      position:relative;
+      background:var(--hero-bg);
+      border-bottom:1px solid var(--hero-line);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .hero-wrap::before{
+      content:"";position:absolute;inset:0;pointer-events:none;
+      background-image:radial-gradient(var(--hero-dot) 1.25px, transparent 1.25px);
+      background-size:20px 20px;
+      opacity:.85;
+    }
+    .hero-inner{
+      position:relative;z-index:1;
+      padding:22px 24px 18px;
+      display:flex;flex-direction:column;gap:18px;
+    }
+    .hero-top{
+      display:flex;flex-wrap:wrap;gap:18px;
+      align-items:center;justify-content:space-between;
+    }
+    .hero-brand{display:flex;align-items:center;gap:16px;min-width:0;flex:1 1 420px}
+    .hero-emblem{
+      width:64px;height:64px;border-radius:18px;flex:0 0 auto;
+      background:linear-gradient(135deg,#2e9d5b 0%,#1a73e8 52%,#8e44e8 100%);
+      display:grid;place-items:center;
+      color:#fff;box-shadow:0 10px 24px rgba(26,115,232,.34);
+      border:1px solid rgba(255,255,255,.28);
+    }
+    .hero-eyebrow{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:4px 12px;border-radius:999px;
+      background:var(--hero-tile-bg);border:1px solid var(--hero-tile-bd);
+      font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--cyan);
+      margin-bottom:7px;
+    }
+    .hero-title{
+      margin:0;font-size:clamp(20px, 2.35vw, 28px);
+      font-weight:800;line-height:1.38;color:var(--text-strong);
+      letter-spacing:-.01em;
+    }
+    .hero-title .hl-green{color:var(--green)}
+    .hero-title .hl-blue{color:var(--blue)}
+    .hero-subtitle{
+      margin:5px 0 0;font-size:14px;font-weight:600;color:var(--muted);line-height:1.5;
+    }
+
+    /* Live Mini-KPI Tiles inside Hero Banner */
+    .hero-stats{
+      display:grid;grid-template-columns:repeat(4, minmax(100px, 1fr));gap:10px;
+      flex:0 1 auto;
+    }
+    .hero-stat{
+      background:var(--hero-tile-bg);
+      border:1px solid var(--hero-tile-bd);
+      backdrop-filter:blur(8px);
+      border-radius:14px;padding:10px 14px;min-width:110px;
+      display:flex;flex-direction:column;gap:2px;
+      border-top:3px solid var(--slate);
+    }
+    .hero-stat.hs-blue  {border-top-color:var(--blue)}
+    .hero-stat.hs-amber {border-top-color:var(--amber)}
+    .hero-stat.hs-cyan  {border-top-color:var(--cyan)}
+    .hero-stat.hs-purple{border-top-color:var(--purple)}
+    .hero-stat strong{font-size:22px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--text-strong)}
+    .hero-stat.hs-blue   strong{color:var(--blue)}
+    .hero-stat.hs-amber  strong{color:var(--amber)}
+    .hero-stat.hs-cyan   strong{color:var(--cyan)}
+    .hero-stat.hs-purple strong{color:var(--purple)}
+    .hero-stat span{font-size:11.5px;font-weight:700;color:var(--muted)}
+
+    /* Colorful Quick-Jump Strip along bottom of Hero Banner */
+    .hero-nav{
+      display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+      padding-top:12px;border-top:1px solid var(--hero-line);
+    }
+    .hero-pill-btn{
+      display:inline-flex;align-items:center;gap:7px;
+      padding:7px 14px;border-radius:999px;
+      font-size:13.5px;font-weight:700;
+      background:var(--hero-tile-bg);
+      border:1px solid var(--hero-tile-bd);
+      color:var(--text);
+      transition:transform .14s ease,background .15s ease,border-color .15s ease;
+    }
+    .hero-pill-btn:hover{transform:translateY(-1px)}
+    .hero-pill-btn[data-accent="blue"].active  {background:var(--blue-soft-2);  border-color:var(--blue);   color:var(--blue)}
+    .hero-pill-btn[data-accent="green"].active {background:var(--green-soft-2); border-color:var(--green);  color:var(--green)}
+    .hero-pill-btn[data-accent="amber"].active {background:var(--amber-soft-2); border-color:var(--amber);  color:var(--amber)}
+    .hero-pill-btn[data-accent="cyan"].active  {background:var(--cyan-soft-2);  border-color:var(--cyan);   color:var(--cyan)}
+    .hero-pill-btn[data-accent="purple"].active{background:var(--purple-soft-2);border-color:var(--purple); color:var(--purple)}
+    .hero-pill-btn[data-accent="rose"].active  {background:var(--rose-soft-2);  border-color:var(--rose);   color:var(--rose)}
+
+    /* Multi-color Divider Rail clearly separating Hero Banner from Content Area */
+    .hero-accent-rail{height:4px;width:100%;background:var(--rainbow-bar)}
+
+    /* ---------------- Content Area ---------------- */
+    .content{padding:22px 22px 36px;flex:1}
+
+    .banner{
+      padding:11px 15px;border-radius:11px;margin-bottom:16px;
+      font-size:14px;font-weight:700;display:none;word-break:break-word;
+    }
     .banner.show{display:block}
-    .banner.ok{background:color-mix(in srgb,var(--green) 16%,var(--panel));border:1px solid var(--green);color:var(--text)}
-    .banner.warn{background:color-mix(in srgb,var(--warn) 16%,var(--panel));border:1px solid var(--warn);color:var(--text)}
-    .banner.err{background:color-mix(in srgb,var(--err) 16%,var(--panel));border:1px solid var(--err);color:var(--text)}
+    .banner.ok  {background:var(--green-soft);border:1px solid var(--green-bd);color:var(--green)}
+    .banner.warn{background:var(--amber-soft);border:1px solid var(--amber-bd);color:var(--amber)}
+    .banner.err {background:var(--rose-soft); border:1px solid var(--rose-bd); color:var(--err)}
 
-    .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-    .grid-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:10px}
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--shadow);margin-bottom:14px}
-    .card.popa{border-top:3px solid var(--green)}
-    .card.mzt{border-top:3px solid var(--blue)}
-    .card.comb{border-top:3px solid var(--purple)}
-    .row{display:flex;justify-content:space-between;gap:10px;margin:6px 0}
-    .num{font-variant-numeric:tabular-nums;font-weight:600}
-    .bar{height:7px;background:var(--bg);border-radius:999px;overflow:hidden;margin:10px 0}
-    .bar>i{display:block;height:100%;background:var(--accent)}
-    .card.popa .bar>i{background:var(--green)}
-    .card.comb .bar>i{background:var(--purple)}
-    table{width:100%;border-collapse:collapse;margin-top:8px}
-    th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
-    th{color:var(--muted);font-weight:600}
-    tbody tr:hover{background:color-mix(in srgb,var(--hover) 55%,transparent)}
-    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-    label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
-    .badge{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line-strong);color:var(--accent);font-size:12px;font-weight:600}
-    .note-box{padding:10px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line-strong);font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.55}
+    /* Soft-Tinted Section Header Bar (Makes each view immediately distinct) */
+    .sec-head{
+      display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+      padding:14px 18px;border-radius:15px;margin-bottom:16px;
+      border:1px solid var(--line);box-shadow:var(--shadow-sm);
+    }
+    .sec-head-left{display:flex;align-items:center;gap:13px;min-width:0}
+    .sec-icon{
+      width:44px;height:44px;border-radius:13px;
+      display:grid;place-items:center;font-size:21px;flex:0 0 auto;
+    }
+    .sec-head h2{margin:0;font-size:18px;font-weight:800;line-height:1.35;color:var(--text-strong)}
+    .sec-head p{margin:2px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
 
-    .quick-card{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
-    .quick-card:hover{border-color:var(--line-strong)}
-    .quick-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
-    .quick-card-head strong{font-size:13px;word-break:break-word}
-    .quick-card-tag{font-size:10px;padding:2px 6px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-    .quick-actions{display:flex;flex-wrap:wrap;gap:5px}
+    .sec-blue  {background:linear-gradient(120deg, var(--blue-soft) 0%, var(--panel) 82%);  border-color:var(--blue-bd)}
+    .sec-blue  .sec-icon{background:var(--blue-soft-2);  border:1px solid var(--blue-bd)}
+    .sec-green {background:linear-gradient(120deg, var(--green-soft) 0%, var(--panel) 82%); border-color:var(--green-bd)}
+    .sec-green .sec-icon{background:var(--green-soft-2); border:1px solid var(--green-bd)}
+    .sec-amber {background:linear-gradient(120deg, var(--amber-soft) 0%, var(--panel) 82%); border-color:var(--amber-bd)}
+    .sec-amber .sec-icon{background:var(--amber-soft-2); border:1px solid var(--amber-bd)}
+    .sec-cyan  {background:linear-gradient(120deg, var(--cyan-soft) 0%, var(--panel) 82%);  border-color:var(--cyan-bd)}
+    .sec-cyan  .sec-icon{background:var(--cyan-soft-2);  border:1px solid var(--cyan-bd)}
+    .sec-purple{background:linear-gradient(120deg, var(--purple-soft) 0%, var(--panel) 82%);border-color:var(--purple-bd)}
+    .sec-purple .sec-icon{background:var(--purple-soft-2);border:1px solid var(--purple-bd)}
+    .sec-rose  {background:linear-gradient(120deg, var(--rose-soft) 0%, var(--panel) 82%);  border-color:var(--rose-bd)}
+    .sec-rose  .sec-icon{background:var(--rose-soft-2);  border:1px solid var(--rose-bd)}
 
-    .sheet-frame{width:100%;height:68vh;min-height:480px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px}
-    .chip-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:145px;overflow:auto;padding:2px}
-    .chip{padding:5px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;cursor:pointer;color:var(--text)}
-    .chip:hover{background:var(--hover)}
-    .chip.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+    /* Grids & Cards */
+    .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:15px;margin-bottom:16px}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:15px}
+    .grid-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+
+    .card{
+      background:var(--panel);border:1px solid var(--line);
+      border-radius:16px;padding:18px;
+      box-shadow:var(--shadow-sm);margin-bottom:16px;
+    }
+    .card h3{font-size:16.5px;font-weight:800;line-height:1.4;color:var(--text-strong)}
+    .card small{font-size:13.5px}
+
+    /* Soft-Tinted Card Variants */
+    .card.tone-indigo{background:linear-gradient(180deg, var(--indigo-soft) 0%, var(--panel) 115px);border-color:var(--indigo-bd)}
+    .card.tone-cyan  {background:linear-gradient(180deg, var(--cyan-soft) 0%, var(--panel) 115px);  border-color:var(--cyan-bd)}
+    .card.tone-green {background:linear-gradient(180deg, var(--green-soft) 0%, var(--panel) 125px); border-color:var(--green-bd)}
+    .card.tone-amber {background:linear-gradient(180deg, var(--amber-soft) 0%, var(--panel) 125px); border-color:var(--amber-bd)}
+    .card.tone-purple{background:linear-gradient(180deg, var(--purple-soft) 0%, var(--panel) 125px);border-color:var(--purple-bd)}
+    .card.tone-rose  {background:linear-gradient(180deg, var(--rose-soft) 0%, var(--panel) 125px);  border-color:var(--rose-bd)}
+    .card.tone-slate {background:linear-gradient(180deg, var(--slate-soft) 0%, var(--panel) 105px); border-color:var(--slate-bd)}
+
+    /* Distinct Park Summary Cards */
+    .summary-card{
+      margin-bottom:0;border-radius:16px;padding:18px;
+      transition:transform .16s ease,box-shadow .16s ease;
+    }
+    .summary-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+    .summary-card.popa{
+      background:linear-gradient(145deg, var(--green-soft-2) 0%, var(--green-soft) 45%, var(--panel) 100%);
+      border:1px solid var(--green-bd);border-top:4px solid var(--green);
+    }
+    .summary-card.mzt{
+      background:linear-gradient(145deg, var(--blue-soft-2) 0%, var(--blue-soft) 45%, var(--panel) 100%);
+      border:1px solid var(--blue-bd);border-top:4px solid var(--blue);
+    }
+    .summary-card.comb{
+      background:linear-gradient(145deg, var(--purple-soft-2) 0%, var(--purple-soft) 45%, var(--panel) 100%);
+      border:1px solid var(--purple-bd);border-top:4px solid var(--purple);
+    }
+    .sum-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .sum-head-title{display:flex;align-items:center;gap:10px}
+    .sum-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px}
+    .summary-card.popa .sum-ico{background:var(--green-soft-2);border:1px solid var(--green-bd)}
+    .summary-card.mzt  .sum-ico{background:var(--blue-soft-2); border:1px solid var(--blue-bd)}
+    .summary-card.comb .sum-ico{background:var(--purple-soft-2);border:1px solid var(--purple-bd)}
+    .sum-head h3{margin:0;font-size:16px;font-weight:800}
+    .sum-balance-box{
+      padding:10px 12px;border-radius:11px;margin:8px 0 10px;
+      background:color-mix(in srgb, var(--panel) 65%, transparent);
+      border:1px solid var(--line);
+    }
+    .sum-balance-box small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+    .sum-balance-val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
+
+    .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+    .num{font-variant-numeric:tabular-nums;font-weight:700}
+    .bar{height:9px;background:var(--bg);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+    .bar>i{display:block;height:100%;border-radius:999px;transition:width .35s ease}
+    .summary-card.popa .bar>i{background:linear-gradient(90deg,#34a853,#81c995)}
+    .summary-card.mzt  .bar>i{background:linear-gradient(90deg,#1a73e8,#78d9ec)}
+    .summary-card.comb .bar>i{background:linear-gradient(90deg,#8e44e8,#f79bb4)}
+
+    /* Tables */
+    table{width:100%;border-collapse:separate;border-spacing:0;margin-top:10px}
+    th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;line-height:1.45;vertical-align:middle}
+    thead th{
+      font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;
+      color:var(--text-strong);border-bottom:2px solid var(--line-strong);
+    }
+    .card.tone-indigo thead th{background:var(--indigo-soft);border-bottom-color:var(--indigo-bd)}
+    .card.tone-cyan   thead th{background:var(--cyan-soft);  border-bottom-color:var(--cyan-bd)}
+    thead th:first-child{border-top-left-radius:10px}
+    thead th:last-child{border-top-right-radius:10px}
+    tbody tr:hover{background:color-mix(in srgb,var(--hover) 58%,transparent)}
+    tfoot td{
+      font-weight:800;font-size:14.5px;color:var(--text-strong);
+      border-top:2px solid var(--line-strong);border-bottom:none;
+      background:var(--panel2);
+    }
+    .card.tone-indigo tfoot td{background:var(--indigo-soft);border-top-color:var(--indigo-bd)}
+    .card.tone-cyan   tfoot td{background:var(--cyan-soft);  border-top-color:var(--cyan-bd)}
+    .mini-bar-wrap{display:flex;align-items:center;gap:8px;min-width:110px}
+    .mini-bar{flex:1;height:6px;background:var(--bg);border-radius:999px;overflow:hidden}
+    .mini-bar>i{display:block;height:100%;border-radius:999px}
+
+    /* Form */
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
+    label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:700;color:var(--text)}
+    label .opt-hint{font-weight:500;color:var(--muted);font-size:12px}
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:4px 12px;border-radius:999px;
+      background:var(--blue-soft);border:1px solid var(--blue-bd);
+      color:var(--blue);font-size:12.5px;font-weight:800;
+    }
+    .badge.b-green{background:var(--green-soft);border-color:var(--green-bd);color:var(--green)}
+    .badge.b-amber{background:var(--amber-soft);border-color:var(--amber-bd);color:var(--amber)}
+    .badge.b-cyan{background:var(--cyan-soft);border-color:var(--cyan-bd);color:var(--cyan)}
+    .badge.b-purple{background:var(--purple-soft);border-color:var(--purple-bd);color:var(--purple)}
+    .badge.b-rose{background:var(--rose-soft);border-color:var(--rose-bd);color:var(--rose)}
+
+    .note-box{
+      padding:12px 15px;border-radius:11px;
+      background:var(--bg);border:1px dashed var(--line-strong);
+      font-size:13.5px;color:var(--muted);margin-top:14px;line-height:1.6;
+    }
+    .note-box strong{color:var(--text-strong)}
+
+    /* Color-Coded Quick Cards (Sections & Sub-Categories clearly separated by soft tint) */
+    .quick-card{
+      display:flex;flex-direction:column;gap:10px;padding:14px;
+      border-radius:14px;background:var(--panel2);border:1px solid var(--line);
+      transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;
+    }
+    .quick-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+    .quick-card.qc-green {background:linear-gradient(155deg, var(--green-soft) 0%, var(--panel) 100%);  border-color:var(--green-bd); border-left:4px solid var(--green)}
+    .quick-card.qc-blue  {background:linear-gradient(155deg, var(--blue-soft) 0%, var(--panel) 100%);   border-color:var(--blue-bd);  border-left:4px solid var(--blue)}
+    .quick-card.qc-amber {background:linear-gradient(155deg, var(--amber-soft) 0%, var(--panel) 100%);  border-color:var(--amber-bd); border-left:4px solid var(--amber)}
+    .quick-card.qc-orange{background:linear-gradient(155deg, var(--orange-soft) 0%, var(--panel) 100%); border-color:var(--orange-bd);border-left:4px solid var(--orange)}
+    .quick-card.qc-cyan  {background:linear-gradient(155deg, var(--cyan-soft) 0%, var(--panel) 100%);   border-color:var(--cyan-bd);  border-left:4px solid var(--cyan)}
+    .quick-card.qc-rose  {background:linear-gradient(155deg, var(--rose-soft) 0%, var(--panel) 100%);   border-color:var(--rose-bd);  border-left:4px solid var(--rose)}
+    .quick-card.qc-indigo{background:linear-gradient(155deg, var(--indigo-soft) 0%, var(--panel) 100%); border-color:var(--indigo-bd);border-left:4px solid var(--indigo)}
+    .quick-card.qc-purple{background:linear-gradient(155deg, var(--purple-soft) 0%, var(--panel) 100%); border-color:var(--purple-bd);border-left:4px solid var(--purple)}
+    .quick-card.qc-slate {background:linear-gradient(155deg, var(--slate-soft) 0%, var(--panel) 100%);  border-color:var(--slate-bd); border-left:4px solid var(--slate)}
+
+    .quick-card.outgoing-card{padding:20px;border-left-width:5px}
+    .quick-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .quick-card-head strong{font-size:15px;font-weight:800;line-height:1.4;color:var(--text-strong);word-break:break-word}
+    .quick-card.outgoing-card .quick-card-head strong{font-size:17px}
+    .quick-card-sub{font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+    .quick-card-tag{
+      font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;
+      background:var(--panel);border:1px solid var(--line);
+      color:var(--muted);white-space:nowrap;
+    }
+    .qc-green  .quick-card-tag{background:var(--green-soft-2); border-color:var(--green-bd); color:var(--green)}
+    .qc-blue   .quick-card-tag{background:var(--blue-soft-2);  border-color:var(--blue-bd);  color:var(--blue)}
+    .qc-amber  .quick-card-tag{background:var(--amber-soft-2); border-color:var(--amber-bd); color:var(--amber)}
+    .qc-orange .quick-card-tag{background:var(--orange-soft-2);border-color:var(--orange-bd);color:var(--orange)}
+    .qc-cyan   .quick-card-tag{background:var(--cyan-soft-2);  border-color:var(--cyan-bd);  color:var(--cyan)}
+    .qc-rose   .quick-card-tag{background:var(--rose-soft-2);  border-color:var(--rose-bd);  color:var(--rose)}
+    .qc-indigo .quick-card-tag{background:var(--indigo-soft-2);border-color:var(--indigo-bd);color:var(--indigo)}
+    .qc-purple .quick-card-tag{background:var(--purple-soft-2);border-color:var(--purple-bd);color:var(--purple)}
+
+    .quick-actions{display:flex;flex-wrap:wrap;gap:6px}
+
+    /* Filter Chips & Form Chips */
+    .chip-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;max-height:190px;overflow:auto;padding:2px}
+    .chip{
+      padding:6px 12px;border-radius:999px;
+      background:var(--cyan-soft);border:1px solid var(--cyan-bd);
+      font-size:13px;font-weight:700;cursor:pointer;color:var(--text);
+    }
+    .chip:hover{background:var(--cyan-soft-2)}
+    .chip.chip-dl{background:var(--amber-soft);border-color:var(--amber-bd);color:var(--amber)}
+    .chip.chip-dl:hover{background:var(--amber-soft-2)}
+    .chip.active{background:var(--cyan);color:#0f172a;border-color:var(--cyan);font-weight:800;box-shadow:0 2px 8px var(--cyan-soft-2)}
+    .chip.chip-dl.active{background:var(--amber);color:#1f1300;border-color:var(--amber)}
+
+    /* Preview Iframe */
+    .sheet-frame{
+      width:100%;height:calc(68vh / var(--page-zoom, 1));min-height:480px;
+      border:1px solid var(--line-strong);border-radius:12px;
+      background:#fff;margin-top:12px;
+    }
+
+    /* Sub-category legend bar */
+    .legend-bar{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+    .legend-btn{
+      padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700;
+      border:1px solid var(--line);background:var(--panel2);color:var(--text);
+    }
+    .legend-btn.active{box-shadow:0 0 0 2px currentColor}
+    .legend-btn[data-cat="core"]    {background:var(--blue-soft);  border-color:var(--blue-bd);  color:var(--blue)}
+    .legend-btn[data-cat="ledger"]  {background:var(--green-soft); border-color:var(--green-bd); color:var(--green)}
+    .legend-btn[data-cat="analysis"]{background:var(--amber-soft); border-color:var(--amber-bd); color:var(--amber)}
+    .legend-btn[data-cat="staff"]   {background:var(--rose-soft);  border-color:var(--rose-bd);  color:var(--rose)}
+    .legend-btn[data-cat="all"]     {background:var(--purple-soft);border-color:var(--purple-bd);color:var(--purple)}
+
     .hidden{display:none}
 
-    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+    /* Modal */
+    .modal-bg{
+      position:fixed;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(4px);
+      display:none;align-items:center;justify-content:center;padding:16px;z-index:60;
+    }
     .modal-bg.show{display:flex}
-    .modal{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line-strong);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
-    .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+    .modal{
+      width:100%;max-width:520px;background:var(--panel);
+      border:1px solid var(--blue-bd);border-top:4px solid var(--blue);
+      border-radius:16px;padding:22px;box-shadow:var(--shadow);
+    }
+    .modal h3{margin-top:0;font-weight:800;color:var(--text-strong)}
+    .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
 
+    /* Responsive */
+    @media (max-width:1100px){
+      .hero-stats{grid-template-columns:repeat(2, minmax(120px, 1fr));width:100%}
+    }
     @media (max-width:900px){
       .app,.app.collapsed{grid-template-columns:1fr}
       .sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}
       .nav{flex-direction:row;overflow-x:auto;gap:6px;padding:8px}
       .nav-btn{width:auto;white-space:nowrap;margin:0}
-      .side-section-title,.side-quick-wrap,.side-foot{display:none}
+      .side-section-title,.side-outgoing-list,.side-quick-wrap,.side-foot{display:none}
+      .hero-inner{padding:18px 16px 14px}
+      .content{padding:16px 14px 28px}
     }
 
+    /* Print */
     @media print{
-      .sidebar,.topbar,.banner,.no-print,.modal-bg{display:none !important}
-      .app{display:block}
-      .content{padding:0}
-      .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+      .app{zoom:1 !important;display:block;min-height:auto}
+      .sidebar,.topbar,.banner,.hero-nav,.no-print,.modal-bg{display:none !important}
+      .hero-wrap{background:#fff !important;box-shadow:none;border-bottom:2px solid #333}
+      .hero-wrap::before{display:none}
+      .hero-title,.hero-stat strong{color:#111 !important}
+      .content{padding:12px 0}
+      .card,.summary-card{box-shadow:none;border:1px solid #ccc;background:#fff !important;break-inside:avoid}
       .sheet-frame{height:auto;min-height:0}
     }
   </style>
@@ -165,23 +683,46 @@
         <div class="logo-badge">PM</div>
         <div class="logo-text">
           <strong>Popa &amp; MZT Hub</strong>
-          <small>FY 2026–2027</small>
+          <small>FY 2026–2027 · v4.4</small>
         </div>
       </div>
-      <button id="collapseBtn" type="button" title="Toggle Sidebar">☰</button>
+      <button id="collapseBtn" type="button" title="Sidebar ချုံ့/ချဲ့">☰</button>
     </div>
 
     <nav class="nav">
       <div class="side-section-title"><span>ပင်မစာမျက်နှာ</span></div>
-      <button class="nav-btn active" data-view="viewReport" type="button">📊 <span class="nav-label">အစီရင်ခံစာ (Dashboard)</span></button>
-      <button class="nav-btn" data-view="viewEntry" type="button">✍️ <span class="nav-label">မှတ်တမ်းအသစ်</span></button>
-      <button class="nav-btn" data-view="viewForms" type="button">🖨️ <span class="nav-label">Form များ &amp; Print</span></button>
-      <button class="nav-btn" data-view="viewSalary" type="button">💼 <span class="nav-label">လစာ&amp;ဝန်ထမ်း HUB</span></button>
-      <button class="nav-btn" data-view="viewSheets" type="button">🗂️ <span class="nav-label">Sheet Directory (All)</span></button>
+      <button class="nav-btn active" data-view="viewReport" data-accent="blue" type="button">
+        <span class="nav-ico">📊</span>
+        <span class="nav-label">အစီရင်ခံစာ (Dashboard)</span>
+      </button>
+      <button class="nav-btn" data-view="viewEntry" data-accent="green" type="button">
+        <span class="nav-ico">✍️</span>
+        <span class="nav-label">မှတ်တမ်းအသစ်</span>
+      </button>
+
+      <!-- Dedicated ထွက်စာများ quick access directly below မှတ်တမ်းအသစ် -->
+      <button class="nav-btn" data-view="viewOutgoing" data-accent="amber" type="button">
+        <span class="nav-ico">📨</span>
+        <span class="nav-label">ထွက်စာများ</span>
+      </button>
+      <div id="sideOutgoingList" class="side-outgoing-list"></div>
+
+      <button class="nav-btn" data-view="viewForms" data-accent="cyan" type="button">
+        <span class="nav-ico">🖨️</span>
+        <span class="nav-label">Form များ &amp; Print</span>
+      </button>
+      <button class="nav-btn" data-view="viewSalary" data-accent="purple" type="button">
+        <span class="nav-ico">💼</span>
+        <span class="nav-label">လစာ&amp;ဝန်ထမ်း HUB</span>
+      </button>
+      <button class="nav-btn" data-view="viewSheets" data-accent="rose" type="button">
+        <span class="nav-ico">🗂️</span>
+        <span class="nav-label">Sheet Directory (All)</span>
+      </button>
 
       <div class="side-section-title">
         <span>Quick Access (Form- &amp; DL-)</span>
-        <span id="sideQuickCount" class="pill" style="padding:1px 7px;font-size:10px">0</span>
+        <span id="sideQuickCount" class="pill pill-cyan" style="padding:1px 8px;font-size:11px">0</span>
       </div>
       <div class="side-quick-wrap">
         <input type="search" id="sideQuickSearch" class="side-quick-search" placeholder="Form / DL ရှာရန်..." />
@@ -190,46 +731,115 @@
     </nav>
 
     <div class="side-foot">
-      <small id="sideSheetInfo">GIDs loaded: 0</small>
+      <small id="sideSheetInfo">Sheets: 0 · GIDs: 0</small>
     </div>
   </aside>
 
   <div class="main">
+    <!-- Slim Chrome Utility Topbar -->
     <header class="topbar">
-      <div class="top-left">
-        <h1 id="titleText">ပုပ္ပားတောင်ဥယျာဉ်နှင့် မင်းစုံတောင်ဘေးမဲ့တော — Finance Hub</h1>
-        <div class="top-meta">
-          <span class="pill" id="clockDate">—</span>
-          <span class="pill" id="clockTime">—</span>
-          <span class="pill" id="lastSync">Sync: —</span>
-          <span class="pill" id="diagInfo">Records: 0</span>
-        </div>
+      <div class="top-meta">
+        <span class="pill" id="clockDate">—</span>
+        <span class="pill" id="clockTime">—</span>
+        <span class="pill" id="lastSyncWrap"><i class="status-dot" id="syncDot"></i> <span id="lastSync">Sync: —</span></span>
+        <span class="pill pill-blue" id="diagInfo">Records: 0</span>
+        <span class="pill pill-amber hidden" id="pendingBadge">Pending: 0</span>
       </div>
 
       <div class="actions">
+        <div class="zoom-ctrl" role="group" aria-label="Page zoom">
+          <button id="zoomOutBtn" type="button" title="ချုံ့မည် (Ctrl + -)">−</button>
+          <button id="zoomResetBtn" type="button" title="မူလအရွယ်ပြန်ထားမည် (Ctrl + 0)">100%</button>
+          <button id="zoomInBtn" type="button" title="ချဲ့မည် (Ctrl + +)">+</button>
+        </div>
         <button id="themeBtn" type="button">☀️ Light / Dark</button>
         <button id="langBtn" type="button">မြန်မာ | English</button>
         <button id="syncUrlBtn" type="button">⇄ Sync URL</button>
         <button id="refreshBtn" type="button">↻ ပြန်ယူမည်</button>
-        <button id="printBtn" type="button">🖨️ Dashboard Print</button>
+        <button id="printBtn" type="button">🖨️ Print</button>
         <button id="addBtn" class="primary" type="button">+ ထည့်မည်</button>
       </div>
     </header>
 
+    <!-- Prominent Distinct Top Hero Banner -->
+    <section class="hero-wrap" aria-label="Portal Banner">
+      <div class="hero-inner">
+        <div class="hero-top">
+          <div class="hero-brand">
+            <div class="hero-emblem" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 19l6-11 4 7 3-5 5 9H3z"/>
+                <circle cx="17.5" cy="5.5" r="2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="hero-eyebrow" id="heroEyebrow">● FY 2026–2027 · ဘဏ္ဍာရေးနှင့် ဝန်ထမ်းစီမံခန့်ခွဲမှု ဗဟိုဌာန</div>
+              <h1 class="hero-title" id="titleText">
+                <span class="hl-green">ပုပ္ပားတောင်ဥယျာဉ်</span>နှင့် <span class="hl-blue">မင်းစုံတောင်ဘေးမဲ့တော</span>
+              </h1>
+              <p class="hero-subtitle" id="heroSubtitle">ဘတ်ဂျက်ခွဲဝေမှု၊ အသုံးစရိတ်၊ ထွက်စာများ၊ Form &amp; Print နှင့် လစာဝန်ထမ်းရေးရာ — တစ်နေရာတည်းမှ တိုက်ရိုက်စီမံနိုင်သည်</p>
+            </div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat hs-blue">
+              <strong id="heroTotalSheets">0</strong>
+              <span id="hsLblTotal">စုစုပေါင်း Sheets</span>
+            </div>
+            <div class="hero-stat hs-amber">
+              <strong id="heroOutgoingCount">2</strong>
+              <span id="hsLblOutgoing">ထွက်စာများ</span>
+            </div>
+            <div class="hero-stat hs-cyan">
+              <strong id="heroQuickCount">0</strong>
+              <span id="hsLblQuick">Form &amp; DL</span>
+            </div>
+            <div class="hero-stat hs-purple">
+              <strong id="heroHubCount">22</strong>
+              <span id="hsLblHub">လစာ&amp;ဝန်ထမ်း HUB</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-nav no-print">
+          <button class="hero-pill-btn active" data-view="viewReport" data-accent="blue" type="button">📊 Dashboard</button>
+          <button class="hero-pill-btn" data-view="viewEntry" data-accent="green" type="button">✍️ မှတ်တမ်းအသစ်</button>
+          <button class="hero-pill-btn" data-view="viewOutgoing" data-accent="amber" type="button">📨 ထွက်စာများ</button>
+          <button class="hero-pill-btn" data-view="viewForms" data-accent="cyan" type="button">🖨️ Form များ &amp; Print</button>
+          <button class="hero-pill-btn" data-view="viewSalary" data-accent="purple" type="button">💼 လစာ&amp;ဝန်ထမ်း HUB</button>
+          <button class="hero-pill-btn" data-view="viewSheets" data-accent="rose" type="button">🗂️ Sheet Directory</button>
+        </div>
+      </div>
+      <div class="hero-accent-rail"></div>
+    </section>
+
+    <!-- Main Lower Workspace Content -->
     <main class="content">
       <div id="banner" class="banner"></div>
 
       <!-- 1. Dashboard / Report -->
       <section id="viewReport">
+        <div class="sec-head sec-blue">
+          <div class="sec-head-left">
+            <div class="sec-icon">📊</div>
+            <div>
+              <h2 id="dashHeading">ဘဏ္ဍာရေး အကျဉ်းချုပ် အစီရင်ခံစာ</h2>
+              <p id="dashSub">ပုပ္ပားတောင်ဥယျာဉ်၊ မင်းစုံတောင်ဘေးမဲ့တော နှင့် နှစ်ခုပေါင်း ချထားငွေ/သုံးငွေ/ကျန်ငွေ နှိုင်းယှဉ်ချက်</p>
+            </div>
+          </div>
+          <span class="badge">FY 2026–2027</span>
+        </div>
+
         <div class="grid3" id="summaryCards"></div>
 
-        <div class="card">
-          <div class="row" style="align-items:center;flex-wrap:wrap">
-            <h3 style="margin:0">ဘတ်ဂျက်ခေါင်းစဉ်အလိုက် (Account_ID / ခေါင်းစဉ်အမည်)</h3>
+        <!-- Account Table (Soft Indigo Tint) -->
+        <div class="card tone-indigo">
+          <div class="row" style="flex-wrap:wrap;gap:12px">
+            <h3 style="margin:0">🧾 ဘတ်ဂျက်ခေါင်းစဉ်အလိုက် (Account_ID / ခေါင်းစဉ်အမည်)</h3>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
               <select id="parkFilter"></select>
               <input type="search" id="accSearch" placeholder="ခေါင်းစဉ်/ကုဒ် ရှာရန်..." />
-              <label style="flex-direction:row;align-items:center;gap:6px;margin:0">
+              <label style="flex-direction:row;align-items:center;gap:6px;margin:0;font-weight:600;cursor:pointer">
                 <input type="checkbox" id="hideZeroChk" />
                 <span>သုညအတန်းများ ဖျောက်မည်</span>
               </label>
@@ -244,30 +854,48 @@
                 </tr>
               </thead>
               <tbody id="accountBody"></tbody>
+              <tfoot id="accountFoot"></tfoot>
             </table>
           </div>
         </div>
 
-        <div class="card">
-          <h3 style="margin:0">လအလိုက် (Month_Key / Quarter)</h3>
+        <!-- Monthly Table (Soft Cyan/Teal Tint) -->
+        <div class="card tone-cyan">
+          <div class="row" style="flex-wrap:wrap;gap:8px">
+            <h3 style="margin:0">📅 လအလိုက် (Month_Key / Quarter)</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="pill pill-green" style="padding:2px 9px;font-size:11.5px">Q1 (Apr–Jun)</span>
+              <span class="pill pill-blue" style="padding:2px 9px;font-size:11.5px">Q2 (Jul–Sep)</span>
+              <span class="pill pill-amber" style="padding:2px 9px;font-size:11.5px">Q3 (Oct–Dec)</span>
+              <span class="pill pill-purple" style="padding:2px 9px;font-size:11.5px">Q4 (Jan–Mar)</span>
+            </div>
+          </div>
           <div style="overflow:auto">
             <table>
               <thead>
-                <tr><th>Month_Key</th><th>Quarter</th><th>ချထားငွေ</th><th>သုံးငွေ</th></tr>
+                <tr><th>Month_Key</th><th>Quarter</th><th>ချထားငွေ</th><th>သုံးငွေ</th><th>လက်ကျန် (လအလိုက်)</th></tr>
               </thead>
               <tbody id="monthBody"></tbody>
+              <tfoot id="monthFoot"></tfoot>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- 2. Entry Form -->
+      <!-- 2. Entry Form (Soft Emerald Tint) -->
       <section id="viewEntry" class="hidden">
-        <div class="card">
-          <div class="row" style="align-items:center;flex-wrap:wrap;margin-bottom:12px">
-            <h3 style="margin:0">မှတ်တမ်းအသစ် ထည့်သွင်းရန်</h3>
-            <span class="badge" id="targetLedgerBadge">Target Ledger: 04_Exp_Ledger</span>
+        <div class="sec-head sec-green">
+          <div class="sec-head-left">
+            <div class="sec-icon">✍️</div>
+            <div>
+              <h2>မှတ်တမ်းအသစ် ထည့်သွင်းရန်</h2>
+              <p>ရွေးချယ်ထားသော ဥယျာဉ်နှင့် အမျိုးအစားအလိုက် သက်ဆိုင်ရာ Ledger Sheet ထဲ တိုက်ရိုက်သွင်းပေးပါမည်</p>
+            </div>
           </div>
+          <span class="badge b-green" id="targetLedgerBadge">Target Ledger: 04_Exp_Ledger</span>
+        </div>
+
+        <div class="card tone-green">
           <form id="entryForm">
             <div class="form-grid">
               <label>ဥယျာဉ် <select name="park" id="fPark"></select></label>
@@ -281,36 +909,65 @@
               <label>Month_Key (YYYY-MM) <select name="month" id="fMonth"></select></label>
               <label>Alloc_Type <select name="allocType" id="fAllocType"></select></label>
               <label>Account_ID (ခေါင်းစဉ်ရွေးရန်) <select name="accountSelect" id="fAccountSelect"></select></label>
-              <label>Account_ID (ကိုယ်တိုင်ရိုက်ထည့်ရန်) <input type="text" name="account" id="fAccount" required /></label>
-              <label>Amount_MMK (+/- ကျပ်) <input type="number" step="any" name="amount" id="fAmount" required /></label>
-              <label>အမိန့်စာအမှတ် (Order Ref) <input type="text" name="ref" id="fRef" /></label>
-              <label>မှတ်ချက် / မူလ Excel Comment <input type="text" name="note" id="fNote" /></label>
+              <label>Account_ID <span class="opt-hint">(ကိုယ်တိုင်ရိုက်ထည့်ရန်)</span> <input type="text" name="account" id="fAccount" required /></label>
+              <label>Amount_MMK (+/- ကျပ်) <input type="number" step="any" name="amount" id="fAmount" required placeholder="ဥပမာ 250000" /></label>
+              <label>အမိန့်စာအမှတ် (Order Ref) <input type="text" name="ref" id="fRef" placeholder="ရုံးစာအမှတ်..." /></label>
+              <label>မှတ်ချက် / မူလ Excel Comment <input type="text" name="note" id="fNote" placeholder="အကြောင်းအရာ..." /></label>
             </div>
             <div class="modal-actions">
-              <button type="submit" class="primary">သိမ်းဆည်းပြီး Sync လုပ်မည်</button>
+              <button type="reset" id="resetEntryBtn">↺ ပြန်ရှင်းမည်</button>
+              <button type="submit" class="primary-green">💾 သိမ်းဆည်းပြီး Sync လုပ်မည်</button>
             </div>
           </form>
         </div>
       </section>
 
-      <!-- 3. Form များ & Print (Quick Access: all Form- + DL-စာရင်း) -->
-      <section id="viewForms" class="hidden">
-        <div class="card">
-          <div class="row" style="align-items:center;flex-wrap:wrap;gap:10px">
+      <!-- 3. Dedicated ထွက်စာများ Quick Access Section (Soft Warm Amber Tint) -->
+      <section id="viewOutgoing" class="hidden">
+        <div class="sec-head sec-amber">
+          <div class="sec-head-left">
+            <div class="sec-icon">📨</div>
             <div>
-              <h3 style="margin:0">Form များ &amp; Print — Quick Access <span id="formQuickCount" class="badge" style="margin-left:6px">0</span></h3>
-              <small style="color:var(--muted)">Form- နဲ့စတဲ့ sheet အားလုံးနှင့် DL-စာရင်း sheet ကို ဤနေရာတွင် စုစည်းထားပါသည်</small>
+              <h2>ထွက်စာများ (Quick Access)</h2>
+              <p>ဌာနစိတ်ထွက်စာများ (Database) နှင့် လစဉ်ထွက်စာ (Monthly-Database) တို့ကို တစ်နေရာတည်းမှ အလွယ်တကူ စီမံနိုင်ပါသည်</p>
             </div>
+          </div>
+          <span class="badge b-amber" id="outgoingCountBadge">2 Sheets</span>
+        </div>
+
+        <div class="card tone-amber">
+          <div class="grid2" id="outgoingGrid"></div>
+          <div class="note-box">
+            <strong>💡 မှတ်ချက်:</strong> Google Sheet ထဲက မူရင်း tab အမည်များ (<b>Database</b> နှင့် <b>Monthly-Database</b>) ကို ပြောင်းလဲခြင်းမပြုဘဲ Web App ထဲတွင် <b>ဌာနစိတ်ထွက်စာများ</b> နှင့် <b>လစဉ်ထွက်စာ</b> အဖြစ် သီးသန့်အရောင်ဖြင့် ဖော်ပြချိတ်ဆက်ပေးထားပါသည်။
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Form များ & Print (Soft Cyan/Teal Tint) -->
+      <section id="viewForms" class="hidden">
+        <div class="sec-head sec-cyan">
+          <div class="sec-head-left">
+            <div class="sec-icon">🖨️</div>
+            <div>
+              <h2>Form များ &amp; Print — Quick Access</h2>
+              <p>Form- နဲ့စတဲ့ sheet အားလုံး (Cyan) နှင့် DL-စာရင်း sheet (Amber highlight) ကို ဤနေရာတွင် စုစည်းထားပါသည်</p>
+            </div>
+          </div>
+          <span class="badge b-cyan" id="formQuickCount">0</span>
+        </div>
+
+        <div class="card tone-cyan">
+          <div class="row" style="flex-wrap:wrap;gap:10px">
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              <select id="formSelect" style="min-width:250px"></select>
-              <button id="openSheetTabBtn" type="button">↗ Sheets (Edit &amp; Save)</button>
-              <button id="exportXlsxBtn" type="button">⬇ Excel (.xlsx)</button>
-              <button id="exportPdfBtn" class="primary" type="button">🖨️ PDF Print</button>
+              <select id="formSelect" style="min-width:265px"></select>
+              <button id="openSheetTabBtn" class="btn-edit" type="button">↗ Sheets (Edit &amp; Save)</button>
+              <button id="exportXlsxBtn" class="btn-xlsx" type="button">⬇ Excel (.xlsx)</button>
+              <button id="exportPdfBtn" class="btn-pdf" type="button">🖨️ PDF Print</button>
             </div>
           </div>
 
-          <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px">
-            <input type="search" id="formQuickSearch" placeholder="Quick Access Form / DL-စာရင်း ရှာရန်..." style="min-width:260px" />
+          <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px">
+            <input type="search" id="formQuickSearch" placeholder="Quick Access Form / DL-စာရင်း ရှာရန်..." style="min-width:265px" />
             <button id="formViewToggleBtn" type="button" class="sm">⊞ Card View ပြောင်းမည်</button>
           </div>
 
@@ -322,14 +979,14 @@
           </div>
         </div>
 
-        <div class="card">
-          <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px">
+        <div class="card tone-slate">
+          <div class="row" style="flex-wrap:wrap;gap:10px">
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              <span class="badge" id="activeSheetBadge">Active Sheet: —</span>
+              <span class="badge b-cyan" id="activeSheetBadge">Active Sheet: —</span>
               <span class="pill" id="activeGidBadge">GID: —</span>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-              <label style="flex-direction:row;align-items:center;gap:6px;margin:0">
+              <label style="flex-direction:row;align-items:center;gap:6px;margin:0;font-weight:600">
                 <span>Spreadsheet ID:</span>
                 <input type="text" id="sheetIdInput" style="width:230px" placeholder="Sync လုပ်လျှင် auto ဝင်မည်" />
               </label>
@@ -341,61 +998,86 @@
         </div>
       </section>
 
-      <!-- 4. လစာ&ဝန်ထမ်း HUB (Exact 22 Sheets) -->
+      <!-- 5. လစာ&ဝန်ထမ်း HUB (Soft Purple Tint + Color-coded Sub-Categories) -->
       <section id="viewSalary" class="hidden">
-        <div class="card">
-          <div class="row" style="align-items:center;flex-wrap:wrap;gap:10px">
+        <div class="sec-head sec-purple">
+          <div class="sec-head-left">
+            <div class="sec-icon">💼</div>
             <div>
-              <h3 style="margin:0 0 4px">လစာ&amp;ဝန်ထမ်း HUB <span id="hubCountBadge" class="badge" style="margin-left:6px">22</span></h3>
-              <small style="color:var(--muted)">Dashboard, Ledgers, Pivots, Reports, လစာတိုး-နှစ်တိုး, လစာနှုန်းထား နှင့် ဝန်ထမ်းရေးရာ sheet ၂၂ ခုလုံးကို စုစည်းထားပါသည်</small>
+              <h2>လစာ&amp;ဝန်ထမ်း HUB</h2>
+              <p>Dashboard, Ledgers, Pivots, Reports, လစာတိုး-နှစ်တိုး, လစာနှုန်းထား နှင့် ဝန်ထမ်းရေးရာ sheet ၂၂ ခုလုံးကို အရောင်ခွဲ၍ စုစည်းထားပါသည်</p>
+            </div>
+          </div>
+          <span class="badge b-purple" id="hubCountBadge">22</span>
+        </div>
+
+        <div class="card tone-purple">
+          <div class="row" style="flex-wrap:wrap;gap:10px">
+            <div class="legend-bar" style="margin:0" id="hubLegendPills">
+              <button class="legend-btn active" data-cat="all" type="button">အားလုံး (22)</button>
+              <button class="legend-btn" data-cat="core" type="button">● Core &amp; Dashboard (5)</button>
+              <button class="legend-btn" data-cat="ledger" type="button">● Ledgers (4)</button>
+              <button class="legend-btn" data-cat="analysis" type="button">● Pivot &amp; Reports (10)</button>
+              <button class="legend-btn" data-cat="staff" type="button">● လစာ &amp; ဝန်ထမ်း (3)</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <select id="hubCatFilter">
                 <option value="all">အားလုံး (22)</option>
-                <option value="core">Dashboard &amp; Core</option>
-                <option value="ledger">Ledgers</option>
-                <option value="analysis">Pivot / Card / Reports</option>
-                <option value="staff">လစာ &amp; ဝန်ထမ်း</option>
+                <option value="core">Dashboard &amp; Core (5)</option>
+                <option value="ledger">Ledgers (4)</option>
+                <option value="analysis">Pivot / Card / Reports (10)</option>
+                <option value="staff">လစာ &amp; ဝန်ထမ်း (3)</option>
               </select>
               <input type="search" id="hubSearch" placeholder="Sheet အမည် ရှာရန်..." />
             </div>
           </div>
-          <div class="grid-quick" id="salaryQuickGrid" style="margin-top:14px"></div>
+          <div class="grid-quick" id="salaryQuickGrid" style="margin-top:16px"></div>
         </div>
       </section>
 
-      <!-- 5. All Sheets Directory -->
+      <!-- 6. All Sheets Directory (Soft Rose Tint) -->
       <section id="viewSheets" class="hidden">
-        <div class="card">
-          <div class="row" style="align-items:center;flex-wrap:wrap;gap:10px">
-            <h3 style="margin:0">All Sheets Directory</h3>
+        <div class="sec-head sec-rose">
+          <div class="sec-head-left">
+            <div class="sec-icon">🗂️</div>
+            <div>
+              <h2>All Sheets Directory</h2>
+              <p>Workbook ထဲရှိ Sheet အားလုံးကို အုပ်စုအလိုက် အရောင်ခွဲ၍ လျင်မြန်စွာ ရှာဖွေဖွင့်လှစ်နိုင်ပါသည်</p>
+            </div>
+          </div>
+          <span class="badge b-rose" id="allSheetsCountBadge">0</span>
+        </div>
+
+        <div class="card tone-rose">
+          <div class="row" style="flex-wrap:wrap;gap:10px">
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <select id="sheetCatFilter">
                 <option value="all">အားလုံး (All)</option>
+                <option value="outgoing">ထွက်စာများ (Outgoing)</option>
                 <option value="quick_access">Quick Access (Form- &amp; DL-)</option>
                 <option value="hub">လစာ&amp;ဝန်ထမ်း HUB (22)</option>
                 <option value="vehicles">Vehicles &amp; Animals</option>
                 <option value="other">Other Sheets</option>
               </select>
-              <input type="search" id="sheetSearch" placeholder="Sheet အမည် ရှာရန်..." />
+              <input type="search" id="sheetSearch" placeholder="Sheet အမည် ရှာရန်..." style="min-width:250px" />
             </div>
           </div>
-          <div class="grid-quick" id="allSheetsGrid" style="margin-top:12px"></div>
+          <div class="grid-quick" id="allSheetsGrid" style="margin-top:14px"></div>
         </div>
       </section>
     </main>
   </div>
 </div>
 
-<!-- Sync Modal -->
+<!-- Sync Modal (outside appShell so it stays centered regardless of zoom level) -->
 <div id="syncModal" class="modal-bg">
   <div class="modal">
-    <h3 style="margin-top:0">Google Apps Script Sync</h3>
+    <h3>🔄 Google Apps Script Sync</h3>
     <div class="form-grid" style="grid-template-columns:1fr">
       <label>Web App URL (/exec) <input type="url" id="mUrl" /></label>
       <label>Server Password <input type="password" id="mPass" placeholder="Popa@2026" /></label>
     </div>
-    <div id="pendingInfo" style="color:var(--muted);font-size:13px;margin-top:10px">Offline-saved pending entries: 0</div>
+    <div id="pendingInfo" style="color:var(--muted);font-size:13.5px;margin-top:12px;font-weight:600">Offline-saved pending entries: 0</div>
     <div class="modal-actions">
       <button id="cancelModalBtn" type="button">မလုပ်တော့ပါ</button>
       <button id="saveSyncBtn" class="primary" type="button">Save &amp; Sync Now</button>
@@ -405,10 +1087,15 @@
 
 <script>
 const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw3SyghvwY5Q75X1Vwrtrx0i38H8rFgtJRHHy6Q1DZWgHOQdfrzOcXyeCQsZl0ZGJeg/exec';
-const STORAGE_KEY = 'popa_budget_hub_v4_2';
-const LEGACY_KEYS = ['popa_budget_hub_v4_1', 'popa_budget_hub_v4_0'];
+const STORAGE_KEY = 'popa_budget_hub_v4_4';
+const LEGACY_KEYS = ['popa_budget_hub_v4_3', 'popa_budget_hub_v4_2', 'popa_budget_hub_v4_1', 'popa_budget_hub_v4_0'];
+const ZOOM_LEVELS = [50, 67, 75, 80, 90, 100, 110, 125, 133, 150, 175, 200];
 
-// Exact 22 sheets assigned to "လစာ&ဝန်ထမ်း HUB"
+const DEFAULT_OUTGOING = [
+  { sheetName: 'Database',         label: 'ဌာနစိတ်ထွက်စာများ', aliases: ['database'],                            accent: 'amber'  },
+  { sheetName: 'Monthly-Database', label: 'လစဉ်ထွက်စာ',        aliases: ['monthly-database', 'montly-database'], accent: 'orange' }
+];
+
 const HUB_SHEETS = [
   '00_Data_Entry_Dashboard',
   '01_Dashboard',
@@ -477,11 +1164,18 @@ const LEDGER_MAP = {
   popa:{allocation:'03_Alloc_Ledger',expense:'04_Exp_Ledger'},
   minzontaung:{allocation:'10_MZT_Alloc_Ledger',expense:'11_MZT_Exp_Ledger'}
 };
+const QUARTER_PILL_MAP = { Q1:'pill-green', Q2:'pill-blue', Q3:'pill-amber', Q4:'pill-purple' };
 
 const HUB_SET = new Set(HUB_SHEETS.map(s => s.trim()));
-let formViewMode = 'chips'; // 'chips' | 'cards'
+let formViewMode = 'chips';
 let S = loadLocal();
 let lang = 'my';
+
+function clampZoom(val){
+  const n = Number(val);
+  if (!isFinite(n)) return 100;
+  return Math.max(50, Math.min(200, Math.round(n)));
+}
 
 function loadLocal(){
   try{
@@ -498,7 +1192,9 @@ function loadLocal(){
       sheetId: obj.sheetId || '',
       sheetGids: obj.sheetGids && typeof obj.sheetGids === 'object' ? obj.sheetGids : {},
       sheetList: Array.isArray(obj.sheetList) ? obj.sheetList : [],
+      outgoingSheets: Array.isArray(obj.outgoingSheets) ? obj.outgoingSheets : [],
       theme: obj.theme || 'dark',
+      zoom: clampZoom(obj.zoom || 100),
       token: obj.token || '',
       lastSync: obj.lastSync || '',
       pending: Array.isArray(obj.pending) ? obj.pending : [],
@@ -508,7 +1204,7 @@ function loadLocal(){
     };
   }catch(_){
     return {
-      url:DEFAULT_URL, sheetId:'', sheetGids:{}, sheetList:[], theme:'dark', token:'', lastSync:'',
+      url:DEFAULT_URL, sheetId:'', sheetGids:{}, sheetList:[], outgoingSheets:[], theme:'dark', zoom:100, token:'', lastSync:'',
       pending:[], cfg:{fiscalYear:'2026-2027',months:DEFAULT_MONTHS,allocTypes:DEFAULT_ALLOC_TYPES,accounts:DEFAULT_ACCOUNTS},
       report:null, activeSheet:'Form-KBZ-ပုပ္ပား'
     };
@@ -521,9 +1217,56 @@ function esc(str){
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+function applyZoom(){
+  const z = clampZoom(S.zoom);
+  S.zoom = z;
+  document.documentElement.style.setProperty('--page-zoom', String(z / 100));
+  document.getElementById('zoomResetBtn').textContent = z + '%';
+  document.getElementById('zoomOutBtn').disabled = z <= ZOOM_LEVELS[0];
+  document.getElementById('zoomInBtn').disabled = z >= ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
+}
+function setZoom(pct){ S.zoom = clampZoom(pct); saveLocal(); applyZoom(); }
+function stepZoom(dir){
+  const cur = clampZoom(S.zoom);
+  if (dir > 0){
+    const next = ZOOM_LEVELS.find(v => v > cur);
+    setZoom(next !== undefined ? next : ZOOM_LEVELS[ZOOM_LEVELS.length - 1]);
+  } else {
+    const prev = [...ZOOM_LEVELS].reverse().find(v => v < cur);
+    setZoom(prev !== undefined ? prev : ZOOM_LEVELS[0]);
+  }
+}
+
 function getAllSheetNames(){
   if (S.sheetList && S.sheetList.length) return S.sheetList.map(x => x.name);
   return FALLBACK_SHEETS;
+}
+
+function findOutgoingDef(name){
+  const key = String(name || '').trim().toLowerCase();
+  return DEFAULT_OUTGOING.find(item => item.aliases.includes(key)) || null;
+}
+
+function getOutgoingSheets(){
+  const all = getAllSheetNames();
+  return DEFAULT_OUTGOING.map(def => {
+    const fromServer = (S.outgoingSheets || []).find(x =>
+      x && x.name && def.aliases.includes(String(x.name).trim().toLowerCase())
+    );
+    const fromList = all.find(n => def.aliases.includes(String(n).trim().toLowerCase()));
+    const actualName = (fromServer && fromServer.name) || fromList || def.sheetName;
+    return { name: actualName, label: def.label, accent: def.accent };
+  });
+}
+
+function getSheetDisplayName(name){
+  const out = findOutgoingDef(name);
+  return out ? out.label : name;
+}
+
+function formatSheetBadge(name){
+  const out = findOutgoingDef(name);
+  return out ? `${out.label} (${name})` : name;
 }
 
 function isQuickAccessSheet(name){
@@ -536,10 +1279,7 @@ function getQuickAccessSheets(){
   const out = [];
   getAllSheetNames().forEach(n => {
     const key = n.trim();
-    if (isQuickAccessSheet(n) && !seen.has(key)){
-      seen.add(key);
-      out.push(n);
-    }
+    if (isQuickAccessSheet(n) && !seen.has(key)){ seen.add(key); out.push(n); }
   });
   return out;
 }
@@ -562,10 +1302,27 @@ function hubSubCategory(name){
 
 function categorizeSheet(name){
   const s = String(name || '').trim();
+  if (findOutgoingDef(s)) return 'outgoing';
   if (isQuickAccessSheet(s)) return 'quick_access';
   if (HUB_SET.has(s)) return 'hub';
   if (/ယာဉ်|တိရစ္ဆာန်/.test(s)) return 'vehicles';
   return 'other';
+}
+
+function toneForSheet(name){
+  const out = findOutgoingDef(name);
+  if (out) return out.accent === 'orange' ? 'qc-orange' : 'qc-amber';
+  if (/^DL-/i.test(String(name||'').trim())) return 'qc-amber';
+  if (/^Form-/i.test(String(name||'').trim())) return 'qc-cyan';
+  if (HUB_SET.has(String(name||'').trim())){
+    const sub = hubSubCategory(name);
+    if (sub === 'core') return 'qc-blue';
+    if (sub === 'ledger') return 'qc-green';
+    if (sub === 'analysis') return 'qc-amber';
+    return 'qc-rose';
+  }
+  if (/ယာဉ်|တိရစ္ဆာန်/.test(String(name||''))) return 'qc-indigo';
+  return 'qc-slate';
 }
 
 function lookupGid(name){
@@ -604,6 +1361,27 @@ function requireUrls(name){
 function openExternal(url){ window.open(url, '_blank', 'noopener'); }
 
 function applyTheme(){ document.documentElement.setAttribute('data-theme', S.theme || 'dark'); }
+function applyLanguage(){
+  const my = lang === 'my';
+  document.getElementById('heroEyebrow').textContent = my
+    ? '● FY 2026–2027 · ဘဏ္ဍာရေးနှင့် ဝန်ထမ်းစီမံခန့်ခွဲမှု ဗဟိုဌာန'
+    : '● FY 2026–2027 · Unified Finance & Staff Management Hub';
+  document.getElementById('titleText').innerHTML = my
+    ? '<span class="hl-green">ပုပ္ပားတောင်ဥယျာဉ်</span>နှင့် <span class="hl-blue">မင်းစုံတောင်ဘေးမဲ့တော</span>'
+    : '<span class="hl-green">Popa Mountain Park</span> &amp; <span class="hl-blue">Minzontaung Wildlife Sanctuary</span>';
+  document.getElementById('heroSubtitle').textContent = my
+    ? 'ဘတ်ဂျက်ခွဲဝေမှု၊ အသုံးစရိတ်၊ ထွက်စာများ၊ Form & Print နှင့် လစာဝန်ထမ်းရေးရာ — တစ်နေရာတည်းမှ တိုက်ရိုက်စီမံနိုင်သည်'
+    : 'Manage allocations, expenses, outgoing letters, printable forms, and payroll/HR from one unified portal';
+  document.getElementById('hsLblTotal').textContent    = my ? 'စုစုပေါင်း Sheets' : 'Total Sheets';
+  document.getElementById('hsLblOutgoing').textContent = my ? 'ထွက်စာများ' : 'Outgoing';
+  document.getElementById('hsLblQuick').textContent    = my ? 'Form & DL' : 'Form & DL';
+  document.getElementById('hsLblHub').textContent      = my ? 'လစာ&ဝန်ထမ်း HUB' : 'Payroll & HR HUB';
+  document.getElementById('dashHeading').textContent   = my ? 'ဘဏ္ဍာရေး အကျဉ်းချုပ် အစီရင်ခံစာ' : 'Executive Financial Summary';
+  document.getElementById('dashSub').textContent       = my
+    ? 'ပုပ္ပားတောင်ဥယျာဉ်၊ မင်းစုံတောင်ဘေးမဲ့တော နှင့် နှစ်ခုပေါင်း ချထားငွေ/သုံးငွေ/ကျန်ငွေ နှိုင်းယှဉ်ချက်'
+    : 'Live allocation, expenditure, balance, and utilization comparison across both parks';
+}
+
 function updateClock(){
   const now = new Date();
   document.getElementById('clockDate').textContent = '📅 ' + now.toLocaleDateString('en-GB', {weekday:'short',day:'2-digit',month:'short',year:'numeric'});
@@ -619,10 +1397,10 @@ function showBanner(msg, type='ok'){
 }
 
 function switchView(viewId){
-  ['viewReport','viewEntry','viewForms','viewSalary','viewSheets'].forEach(id => {
+  ['viewReport','viewEntry','viewOutgoing','viewForms','viewSalary','viewSheets'].forEach(id => {
     document.getElementById(id).classList.toggle('hidden', id !== viewId);
   });
-  document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
+  document.querySelectorAll('.nav-btn[data-view], .hero-pill-btn[data-view]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.view === viewId);
   });
 }
@@ -636,11 +1414,13 @@ function openSheetInHub(name, goForms=true){
   if (Array.from(sel.options).some(o => o.value === exact)) sel.value = exact;
 
   const urls = buildSheetUrls(exact);
-  document.getElementById('activeSheetBadge').textContent = 'Active Sheet: ' + exact;
+  document.getElementById('activeSheetBadge').textContent = 'Active Sheet: ' + formatSheetBadge(exact);
   document.getElementById('activeGidBadge').textContent = 'GID: ' + (urls && hasGid(urls.gid) ? urls.gid : '— (Sync နှိပ်ပါ)');
 
   document.querySelectorAll('#formChips .chip').forEach(c => c.classList.toggle('active', c.dataset.sheet === exact));
-  document.querySelectorAll('#sideQuickList .nav-btn').forEach(b => b.classList.toggle('active-sub', b.dataset.sheet === exact));
+  document.querySelectorAll('#sideQuickList .nav-btn, #sideOutgoingList .nav-btn').forEach(b => {
+    b.classList.toggle('active-sub', b.dataset.sheet === exact);
+  });
 
   const frame = document.getElementById('sheetFrame');
   if (urls){
@@ -652,19 +1432,25 @@ function openSheetInHub(name, goForms=true){
   if (goForms) switchView('viewForms');
 }
 
-function renderQuickCard(name, tagLabel){
+function renderQuickCard(name, tagLabel, extraClass='', toneOverride=''){
+  const displayTitle = getSheetDisplayName(name);
+  const showRawSub = displayTitle !== name;
   const gid = lookupGid(name);
   const gidText = hasGid(gid) ? ` · #${gid}` : '';
-  return `<div class="quick-card">
+  const toneCls = toneOverride || toneForSheet(name);
+  return `<div class="quick-card ${toneCls} ${extraClass}">
     <div class="quick-card-head">
-      <strong>${esc(name)}</strong>
+      <div>
+        <strong>${esc(displayTitle)}</strong>
+        ${showRawSub ? `<div class="quick-card-sub">Sheet: ${esc(name)}</div>` : ''}
+      </div>
       <span class="quick-card-tag">${esc(tagLabel)}${esc(gidText)}</span>
     </div>
     <div class="quick-actions">
-      <button class="sm" data-act="preview" data-sheet="${esc(name)}" type="button">👁 Preview</button>
-      <button class="sm" data-act="edit" data-sheet="${esc(name)}" type="button">↗ Sheets</button>
-      <button class="sm" data-act="xlsx" data-sheet="${esc(name)}" type="button">⬇ .xlsx</button>
-      <button class="sm" data-act="pdf" data-sheet="${esc(name)}" type="button">🖨 PDF</button>
+      <button class="sm btn-preview" data-act="preview" data-sheet="${esc(name)}" type="button">👁 Preview</button>
+      <button class="sm btn-edit"    data-act="edit"    data-sheet="${esc(name)}" type="button">↗ Sheets</button>
+      <button class="sm btn-xlsx"    data-act="xlsx"    data-sheet="${esc(name)}" type="button">⬇ .xlsx</button>
+      <button class="sm btn-pdf"     data-act="pdf"     data-sheet="${esc(name)}" type="button">🖨 PDF</button>
     </div>
   </div>`;
 }
@@ -684,15 +1470,40 @@ function bindQuickCardActions(container){
   });
 }
 
+function renderSidebarOutgoing(){
+  const list = getOutgoingSheets();
+  const box = document.getElementById('sideOutgoingList');
+  box.innerHTML = list.map(item =>
+    `<button class="nav-btn sub ${item.name === S.activeSheet ? 'active-sub' : ''}" data-sheet="${esc(item.name)}" type="button" title="${esc(item.label + ' (' + item.name + ')')}">✉ <span class="nav-label">${esc(item.label)}</span></button>`
+  ).join('');
+  box.querySelectorAll('button[data-sheet]').forEach(btn => {
+    btn.onclick = () => openSheetInHub(btn.dataset.sheet, true);
+  });
+}
+
+function renderOutgoingSection(){
+  const list = getOutgoingSheets();
+  document.getElementById('outgoingCountBadge').textContent = list.length + ' Sheets';
+  const grid = document.getElementById('outgoingGrid');
+  grid.innerHTML = list.map(item =>
+    renderQuickCard(item.name, item.accent === 'orange' ? 'လစဉ်ထွက်စာ' : 'ဌာနစိတ်ထွက်စာ', 'outgoing-card', item.accent === 'orange' ? 'qc-orange' : 'qc-amber')
+  ).join('');
+  bindQuickCardActions(grid);
+}
+
 function renderSidebarQuickAccess(){
   const q = (document.getElementById('sideQuickSearch').value || '').trim().toLowerCase();
-  const list = getQuickAccessSheets().filter(n => !q || n.toLowerCase().includes(q));
-  document.getElementById('sideQuickCount').textContent = getQuickAccessSheets().length;
+  const allQuick = getQuickAccessSheets();
+  const list = allQuick.filter(n => !q || n.toLowerCase().includes(q));
+  document.getElementById('sideQuickCount').textContent = allQuick.length;
 
   const box = document.getElementById('sideQuickList');
   box.innerHTML = list.length
-    ? list.map(n => `<button class="nav-btn sub ${n === S.activeSheet ? 'active-sub' : ''}" data-sheet="${esc(n)}" type="button" title="${esc(n)}">📄 <span class="nav-label" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span></button>`).join('')
-    : `<div style="padding:8px 10px;font-size:12px;color:var(--muted)">ရှာမတွေ့ပါ</div>`;
+    ? list.map(n => {
+        const icon = /^DL-/i.test(n.trim()) ? '📌' : '📄';
+        return `<button class="nav-btn sub ${n === S.activeSheet ? 'active-sub' : ''}" data-sheet="${esc(n)}" type="button" title="${esc(n)}">${icon} <span class="nav-label" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span></button>`;
+      }).join('')
+    : `<div style="padding:8px 10px;font-size:13px;color:var(--muted)">ရှာမတွေ့ပါ</div>`;
 
   box.querySelectorAll('button[data-sheet]').forEach(btn => {
     btn.onclick = () => openSheetInHub(btn.dataset.sheet, true);
@@ -703,15 +1514,16 @@ function renderFormsQuickAccess(){
   const q = (document.getElementById('formQuickSearch').value || '').trim().toLowerCase();
   const quickAll = getQuickAccessSheets();
   const filtered = quickAll.filter(n => !q || n.toLowerCase().includes(q));
-  document.getElementById('formQuickCount').textContent = quickAll.length;
+  document.getElementById('formQuickCount').textContent = quickAll.length + ' Sheets';
 
   const chipsEl = document.getElementById('formChips');
   const cardsEl = document.getElementById('formCardsGrid');
   const toggleBtn = document.getElementById('formViewToggleBtn');
 
-  chipsEl.innerHTML = filtered.map(n =>
-    `<button class="chip ${n === S.activeSheet ? 'active' : ''}" data-sheet="${esc(n)}" type="button">${esc(n)}</button>`
-  ).join('') || `<span style="color:var(--muted);font-size:12px">ကိုက်ညီသော Form / DL-စာရင်း မရှိပါ</span>`;
+  chipsEl.innerHTML = filtered.map(n => {
+    const isDl = /^DL-/i.test(n.trim());
+    return `<button class="chip ${isDl ? 'chip-dl' : ''} ${n === S.activeSheet ? 'active' : ''}" data-sheet="${esc(n)}" type="button">${isDl ? '📌 ' : ''}${esc(n)}</button>`;
+  }).join('') || `<span style="color:var(--muted);font-size:13px">ကိုက်ညီသော Form / DL-စာရင်း မရှိပါ</span>`;
   chipsEl.querySelectorAll('.chip').forEach(c => c.onclick = () => openSheetInHub(c.dataset.sheet, false));
 
   cardsEl.innerHTML = filtered.map(n => renderQuickCard(n, /^DL-/i.test(n.trim()) ? 'DL' : 'FORM')).join('');
@@ -732,7 +1544,11 @@ function renderHubSection(){
   const hubAll = getHubSheets();
   const cat = document.getElementById('hubCatFilter').value;
   const q = (document.getElementById('hubSearch').value || '').trim().toLowerCase();
-  document.getElementById('hubCountBadge').textContent = hubAll.length;
+  document.getElementById('hubCountBadge').textContent = hubAll.length + ' Sheets';
+
+  document.querySelectorAll('#hubLegendPills .legend-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === cat);
+  });
 
   const tagMap = { core:'CORE', ledger:'LEDGER', analysis:'REPORT', staff:'STAFF' };
   const list = hubAll.filter(n => {
@@ -745,15 +1561,20 @@ function renderHubSection(){
   const grid = document.getElementById('salaryQuickGrid');
   grid.innerHTML = list.length
     ? list.map(n => renderQuickCard(n, tagMap[hubSubCategory(n)])).join('')
-    : `<div style="color:var(--muted);font-size:13px">ကိုက်ညီသော Sheet မရှိပါ</div>`;
+    : `<div style="color:var(--muted);font-size:14px">ကိုက်ညီသော Sheet မရှိပါ</div>`;
   bindQuickCardActions(grid);
 }
 
 function renderAllSheetsDirectory(){
   const cat = document.getElementById('sheetCatFilter').value;
   const q = (document.getElementById('sheetSearch').value || '').trim().toLowerCase();
-  const tagMap = { quick_access:'FORM/DL', hub:'HUB', vehicles:'ASSET', other:'OTHER' };
-  const list = getAllSheetNames().filter(n => (cat === 'all' || categorizeSheet(n) === cat) && (!q || n.toLowerCase().includes(q)));
+  const all = getAllSheetNames();
+  const tagMap = { outgoing:'ထွက်စာ', quick_access:'FORM/DL', hub:'HUB', vehicles:'ASSET', other:'OTHER' };
+  const list = all.filter(n => {
+    const label = getSheetDisplayName(n).toLowerCase();
+    return (cat === 'all' || categorizeSheet(n) === cat) && (!q || n.toLowerCase().includes(q) || label.includes(q));
+  });
+  document.getElementById('allSheetsCountBadge').textContent = list.length + ' / ' + all.length;
   const grid = document.getElementById('allSheetsGrid');
   grid.innerHTML = list.map(n => renderQuickCard(n, tagMap[categorizeSheet(n)])).join('');
   bindQuickCardActions(grid);
@@ -762,15 +1583,20 @@ function renderAllSheetsDirectory(){
 function renderSheetsHub(){
   const all = getAllSheetNames();
   const gidCount = Object.keys(S.sheetGids || {}).length;
-  document.getElementById('sideSheetInfo').textContent = `Sheets: ${all.length} · GIDs: ${gidCount}`;
-
-  // Dropdown: Quick Access (Form- & DL-) first, then လစာ&ဝန်ထမ်း HUB, then others
+  const outgoingList = getOutgoingSheets();
   const quickList = getQuickAccessSheets();
   const hubList = getHubSheets();
   const othersList = all.filter(n => categorizeSheet(n) === 'vehicles' || categorizeSheet(n) === 'other');
 
+  document.getElementById('sideSheetInfo').textContent = `Sheets: ${all.length} · GIDs: ${gidCount}`;
+  document.getElementById('heroTotalSheets').textContent = all.length;
+  document.getElementById('heroOutgoingCount').textContent = outgoingList.length;
+  document.getElementById('heroQuickCount').textContent = quickList.length;
+  document.getElementById('heroHubCount').textContent = hubList.length;
+
   const sel = document.getElementById('formSelect');
   sel.innerHTML = [
+    outgoingList.length ? `<optgroup label="ထွက်စာများ (Outgoing)">${outgoingList.map(x => `<option value="${esc(x.name)}">${esc(x.label)} (${esc(x.name)})</option>`).join('')}</optgroup>` : '',
     quickList.length ? `<optgroup label="Quick Access (Form- & DL-)">${quickList.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>` : '',
     hubList.length ? `<optgroup label="လစာ&ဝန်ထမ်း HUB (22)">${hubList.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>` : '',
     othersList.length ? `<optgroup label="Other Sheets">${othersList.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>` : ''
@@ -782,12 +1608,14 @@ function renderSheetsHub(){
 
   document.getElementById('sheetIdInput').value = S.sheetId || '';
   const urls = buildSheetUrls(exactActive);
-  document.getElementById('activeSheetBadge').textContent = 'Active Sheet: ' + exactActive;
+  document.getElementById('activeSheetBadge').textContent = 'Active Sheet: ' + formatSheetBadge(exactActive);
   document.getElementById('activeGidBadge').textContent = 'GID: ' + (urls && hasGid(urls.gid) ? urls.gid : '— (Sync နှိပ်ပါ)');
   if (urls && !document.getElementById('sheetFrame').src.includes(encodeURIComponent(S.sheetId))) {
     document.getElementById('sheetFrame').src = urls.embed;
   }
 
+  renderSidebarOutgoing();
+  renderOutgoingSection();
   renderSidebarQuickAccess();
   renderFormsQuickAccess();
   renderHubSection();
@@ -816,6 +1644,47 @@ function resolveTitle(id, t){
 }
 function fmt(n){ return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0}); }
 
+function updatePendingBadge(){
+  const n = (S.pending || []).length;
+  const el = document.getElementById('pendingBadge');
+  el.textContent = `Pending: ${n}`;
+  el.classList.toggle('hidden', n === 0);
+}
+
+function updateTargetLedgerBadge(){
+  const park = document.getElementById('fPark').value || 'popa';
+  const kind = document.getElementById('fKind').value || 'expense';
+  const sh = (LEDGER_MAP[park] && LEDGER_MAP[park][kind]) || '04_Exp_Ledger';
+  const badge = document.getElementById('targetLedgerBadge');
+  badge.textContent = 'Target Ledger: ' + sh;
+  badge.className = 'badge ' + (park === 'minzontaung' ? '' : 'b-green');
+}
+
+function populateEntryOptions(){
+  const fPark = document.getElementById('fPark');
+  const prevPark = fPark.value || 'popa';
+  fPark.innerHTML = `<option value="popa">ပုပ္ပားတောင်ဥယျာဉ်</option><option value="minzontaung">မင်းစုံတောင်ဘေးမဲ့တော</option>`;
+  fPark.value = prevPark;
+
+  const fMonth = document.getElementById('fMonth');
+  const prevMonth = fMonth.value;
+  fMonth.innerHTML = DEFAULT_MONTHS.map(m => `<option value="${m.key}">${m.key} (${m.quarter})</option>`).join('');
+  if (prevMonth) fMonth.value = prevMonth;
+
+  const fAlloc = document.getElementById('fAllocType');
+  const prevAlloc = fAlloc.value;
+  fAlloc.innerHTML = DEFAULT_ALLOC_TYPES.map(t => `<option value="${t}">${t}</option>`).join('');
+  if (prevAlloc) fAlloc.value = prevAlloc;
+
+  const accs = Array.from(getAccountLookup().values());
+  const selAcc = document.getElementById('fAccountSelect');
+  const prevAcc = selAcc.value;
+  selAcc.innerHTML = accs.map(a => `<option value="${esc(a.id)}">${esc(a.id)} — ${esc(a.title)}</option>`).join('');
+  if (prevAcc && Array.from(selAcc.options).some(o => o.value === prevAcc)) selAcc.value = prevAcc;
+  if (!document.getElementById('fAccount').value && accs[0]) document.getElementById('fAccount').value = accs[0].id;
+  updateTargetLedgerBadge();
+}
+
 function renderReport(){
   const rep = S.report || {};
   const parks = Array.isArray(rep.parks) && rep.parks.length ? rep.parks : [
@@ -823,20 +1692,37 @@ function renderReport(){
     {key:'minzontaung',labelMy:'မင်းစုံတောင်ဘေးမဲ့တော',labelEn:'Minzontaung Wildlife Sanctuary',allocated:0,spent:0,balance:0,utilization:0,allocCount:0,expCount:0,byAccount:[],byMonth:[]}
   ];
   const combined = rep.combined || {key:'combined',labelMy:'စုစုပေါင်း (နှစ်ခုလုံး)',labelEn:'Combined Total',allocated:0,spent:0,balance:0,utilization:0,allocCount:0,expCount:0,byAccount:[],byMonth:[]};
-  document.getElementById('diagInfo').textContent = `Records: ${(rep.transactions||[]).length}`;
+  const txCount = (rep.transactions||[]).length;
+  document.getElementById('diagInfo').textContent = `Records: ${txCount}`;
   document.getElementById('lastSync').textContent = 'Sync: ' + (S.lastSync || '—');
+  document.getElementById('syncDot').classList.toggle('online', Boolean(S.token && S.lastSync));
+  updatePendingBadge();
 
   document.getElementById('summaryCards').innerHTML = [...parks, combined].map(c => {
     const cls = c.key==='popa'?'popa':(c.key==='minzontaung'?'mzt':'comb');
+    const icon = c.key==='popa'?'🌿':(c.key==='minzontaung'?'⛰️':'💠');
     const balColor = c.key==='popa'?'var(--green)':(c.key==='minzontaung'?'var(--blue)':'var(--purple)');
     const pct = Math.min(100, Math.round((c.utilization||0)*100));
-    return `<div class="card ${cls}">
-      <h3 style="margin:0 0 8px">${lang==='my'?c.labelMy:c.labelEn}</h3>
+    const pillCls = c.key==='popa'?'pill-green':(c.key==='minzontaung'?'pill-blue':'pill-purple');
+    return `<div class="summary-card ${cls}">
+      <div class="sum-head">
+        <div class="sum-head-title">
+          <div class="sum-ico">${icon}</div>
+          <h3>${lang==='my'?c.labelMy:c.labelEn}</h3>
+        </div>
+        <span class="pill ${pillCls}" style="padding:2px 10px;font-size:12px">${pct}%</span>
+      </div>
+      <div class="sum-balance-box">
+        <small>${lang==='my'?'လက်ကျန်ငွေ (Balance MMK)':'Remaining Balance (MMK)'}</small>
+        <div class="sum-balance-val" style="color:${balColor}">${fmt(c.balance)}</div>
+      </div>
       <div class="row"><span>ချထားငွေ</span><span class="num">${fmt(c.allocated)}</span></div>
       <div class="row"><span>သုံးငွေ</span><span class="num">${fmt(c.spent)}</span></div>
-      <div class="row"><span>ကျန်ငွေ</span><span class="num" style="color:${balColor}">${fmt(c.balance)}</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="row" style="color:var(--muted);font-size:12px"><span>အသုံးပြုမှု ${pct}%</span><span>${(c.allocCount||0)+(c.expCount||0)} မှတ်တမ်း</span></div>
+      <div class="row" style="color:var(--muted);font-size:12.5px;margin-bottom:0">
+        <span><strong>${lang==='my'?'အသုံးပြုမှု':'Utilization'}</strong> ${pct}%</span>
+        <span><strong>${(c.allocCount||0)+(c.expCount||0)}</strong> မှတ်တမ်း</span>
+      </div>
     </div>`;
   }).join('');
 
@@ -855,30 +1741,61 @@ function renderReport(){
     return true;
   });
 
-  document.getElementById('accountBody').innerHTML = list.length ? list.map(a => `<tr>
-    <td>${esc(a.id)}</td><td>${esc(resolveTitle(a.id,a.title))}</td><td>${esc(a.fundType||'-')}</td>
-    <td class="num">${fmt(a.allocated)}</td><td class="num">${fmt(a.spent)}</td>
-    <td class="num">${fmt(a.balance)}</td><td class="num">${Math.round((a.utilization||0)*100)}%</td>
-  </tr>`).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">မှတ်တမ်းမရှိပါ</td></tr>`;
+  document.getElementById('accountBody').innerHTML = list.length ? list.map(a => {
+    const pct = Math.min(100, Math.round((a.utilization||0)*100));
+    const isCap = /မတည်/.test(String(a.fundType||''));
+    const fPill = a.fundType ? `<span class="pill ${isCap?'pill-amber':'pill-green'}" style="padding:2px 9px;font-size:11.5px">${esc(a.fundType)}</span>` : '-';
+    const barClr = pct >= 90 ? 'var(--err)' : (pct >= 70 ? 'var(--amber)' : 'var(--blue)');
+    return `<tr>
+      <td><span class="pill pill-blue" style="padding:2px 9px;font-size:12px"><strong>${esc(a.id)}</strong></span></td>
+      <td><strong>${esc(resolveTitle(a.id,a.title))}</strong></td>
+      <td>${fPill}</td>
+      <td class="num">${fmt(a.allocated)}</td>
+      <td class="num">${fmt(a.spent)}</td>
+      <td class="num" style="color:${a.balance<0?'var(--err)':'var(--green)'}">${fmt(a.balance)}</td>
+      <td>
+        <div class="mini-bar-wrap">
+          <div class="mini-bar"><i style="width:${pct}%;background:${barClr}"></i></div>
+          <span class="num" style="min-width:38px;text-align:right;font-size:12.5px">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px">မှတ်တမ်းမရှိပါ</td></tr>`;
+
+  const totA = list.reduce((s,a)=>s+Number(a.allocated||0),0);
+  const totS = list.reduce((s,a)=>s+Number(a.spent||0),0);
+  const totB = totA - totS;
+  const totPct = totA > 0 ? Math.round((totS/totA)*100) : 0;
+  document.getElementById('accountFoot').innerHTML = list.length ? `<tr>
+    <td colspan="3">စုစုပေါင်း (Total — ${list.length} ခေါင်းစဉ်)</td>
+    <td class="num">${fmt(totA)}</td>
+    <td class="num">${fmt(totS)}</td>
+    <td class="num" style="color:${totB<0?'var(--err)':'var(--green)'}">${fmt(totB)}</td>
+    <td class="num">${totPct}%</td>
+  </tr>` : '';
 
   const months = (active.byMonth&&active.byMonth.length)?active.byMonth:DEFAULT_MONTHS.map(m=>({...m,allocated:0,spent:0}));
-  document.getElementById('monthBody').innerHTML = months.map(m => `<tr>
-    <td>${esc(m.key)} ${esc(m.label||'')}</td><td>${esc(m.quarter||'')}</td><td class="num">${fmt(m.allocated)}</td><td class="num">${fmt(m.spent)}</td>
-  </tr>`).join('');
+  document.getElementById('monthBody').innerHTML = months.map(m => {
+    const qCls = QUARTER_PILL_MAP[m.quarter] || 'pill-blue';
+    const bal = Number(m.allocated||0) - Number(m.spent||0);
+    return `<tr>
+      <td><strong>${esc(m.key)}</strong> <span style="color:var(--muted);font-weight:600">${esc(m.label||'')}</span></td>
+      <td><span class="pill ${qCls}" style="padding:2px 10px;font-size:11.5px">${esc(m.quarter||'')}</span></td>
+      <td class="num">${fmt(m.allocated)}</td>
+      <td class="num">${fmt(m.spent)}</td>
+      <td class="num" style="color:${bal<0?'var(--err)':'var(--cyan)'}">${fmt(bal)}</td>
+    </tr>`;
+  }).join('');
 
-  // Entry options
-  const fPark = document.getElementById('fPark');
-  const curFP = fPark.value || 'popa';
-  fPark.innerHTML = `<option value="popa">ပုပ္ပားတောင်ဥယျာဉ်</option><option value="minzontaung">မင်းစုံတောင်ဘေးမဲ့တော</option>`;
-  fPark.value = curFP;
-  document.getElementById('fMonth').innerHTML = DEFAULT_MONTHS.map(m=>`<option value="${m.key}">${m.key} (${m.quarter})</option>`).join('');
-  document.getElementById('fAllocType').innerHTML = DEFAULT_ALLOC_TYPES.map(t=>`<option value="${t}">${t}</option>`).join('');
-  const accs = Array.from(getAccountLookup().values());
-  const selAcc = document.getElementById('fAccountSelect');
-  selAcc.innerHTML = accs.map(a=>`<option value="${esc(a.id)}">${esc(a.id)} — ${esc(a.title)}</option>`).join('');
-  if (!document.getElementById('fAccount').value && accs[0]) document.getElementById('fAccount').value = accs[0].id;
-  const sh = (LEDGER_MAP[fPark.value]&&LEDGER_MAP[fPark.value][document.getElementById('fKind').value]) || '04_Exp_Ledger';
-  document.getElementById('targetLedgerBadge').textContent = 'Target Ledger: ' + sh;
+  const mTotA = months.reduce((s,m)=>s+Number(m.allocated||0),0);
+  const mTotS = months.reduce((s,m)=>s+Number(m.spent||0),0);
+  const mTotB = mTotA - mTotS;
+  document.getElementById('monthFoot').innerHTML = `<tr>
+    <td colspan="2">နှစ်စဉ်စုစုပေါင်း (FY Total)</td>
+    <td class="num">${fmt(mTotA)}</td>
+    <td class="num">${fmt(mTotS)}</td>
+    <td class="num" style="color:${mTotB<0?'var(--err)':'var(--cyan)'}">${fmt(mTotB)}</td>
+  </tr>`;
 }
 
 async function apiPost(payload){
@@ -896,6 +1813,7 @@ async function fetchGidsOnly(){
     if (data.sheetId) S.sheetId = data.sheetId;
     if (data.sheetGids) S.sheetGids = data.sheetGids;
     if (Array.isArray(data.sheetList)) S.sheetList = data.sheetList;
+    if (Array.isArray(data.outgoingSheets)) S.outgoingSheets = data.outgoingSheets;
     saveLocal();
     renderSheetsHub();
     showBanner(`Sheet GIDs ${Object.keys(S.sheetGids).length} ခု Update လုပ်ပြီးပါပြီ။`);
@@ -921,10 +1839,12 @@ async function syncNow(password){
       if (data.config.sheetId) S.sheetId = data.config.sheetId;
       if (data.config.sheetGids) S.sheetGids = data.config.sheetGids;
       if (Array.isArray(data.config.sheetList)) S.sheetList = data.config.sheetList;
+      if (Array.isArray(data.config.outgoingSheets)) S.outgoingSheets = data.config.outgoingSheets;
     }
     S.report = data.report || data;
     S.lastSync = new Date().toLocaleString();
     saveLocal();
+    populateEntryOptions();
     renderReport();
     renderSheetsHub();
     const gCount = Object.keys(S.sheetGids || {}).length;
@@ -944,9 +1864,9 @@ function openModal(){
 function closeModal(){ document.getElementById('syncModal').classList.remove('show'); }
 
 document.getElementById('collapseBtn').onclick = () => document.getElementById('appShell').classList.toggle('collapsed');
-document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.onclick = () => switchView(b.dataset.view));
+document.querySelectorAll('.nav-btn[data-view], .hero-pill-btn[data-view]').forEach(b => b.onclick = () => switchView(b.dataset.view));
 document.getElementById('themeBtn').onclick = () => { S.theme = S.theme==='dark'?'light':'dark'; saveLocal(); applyTheme(); };
-document.getElementById('langBtn').onclick = () => { lang = lang==='my'?'en':'my'; renderReport(); };
+document.getElementById('langBtn').onclick = () => { lang = lang==='my'?'en':'my'; applyLanguage(); renderReport(); };
 document.getElementById('syncUrlBtn').onclick = openModal;
 document.getElementById('cancelModalBtn').onclick = closeModal;
 document.getElementById('saveSyncBtn').onclick = async () => {
@@ -958,6 +1878,20 @@ document.getElementById('refreshBtn').onclick = () => syncNow('');
 document.getElementById('reloadGidsBtn').onclick = fetchGidsOnly;
 document.getElementById('addBtn').onclick = () => switchView('viewEntry');
 document.getElementById('printBtn').onclick = () => window.print();
+
+document.getElementById('zoomOutBtn').onclick = () => stepZoom(-1);
+document.getElementById('zoomInBtn').onclick = () => stepZoom(1);
+document.getElementById('zoomResetBtn').onclick = () => setZoom(100);
+window.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd'){
+    e.preventDefault(); stepZoom(1);
+  } else if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract'){
+    e.preventDefault(); stepZoom(-1);
+  } else if (e.key === '0' || e.code === 'Numpad0'){
+    e.preventDefault(); setZoom(100);
+  }
+});
 
 document.getElementById('openSheetTabBtn').onclick = () => {
   const urls = requireUrls(S.activeSheet); if (urls) openExternal(urls.edit);
@@ -986,14 +1920,23 @@ document.getElementById('formViewToggleBtn').onclick = () => {
 };
 document.getElementById('hubCatFilter').onchange = renderHubSection;
 document.getElementById('hubSearch').oninput = renderHubSection;
+document.querySelectorAll('#hubLegendPills .legend-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.getElementById('hubCatFilter').value = btn.dataset.cat;
+    renderHubSection();
+  };
+});
 document.getElementById('sheetCatFilter').onchange = renderAllSheetsDirectory;
 document.getElementById('sheetSearch').oninput = renderAllSheetsDirectory;
 document.getElementById('parkFilter').onchange = renderReport;
 document.getElementById('hideZeroChk').onchange = renderReport;
 document.getElementById('accSearch').oninput = renderReport;
-document.getElementById('fPark').onchange = renderReport;
-document.getElementById('fKind').onchange = renderReport;
+document.getElementById('fPark').onchange = updateTargetLedgerBadge;
+document.getElementById('fKind').onchange = updateTargetLedgerBadge;
 document.getElementById('fAccountSelect').onchange = e => { document.getElementById('fAccount').value = e.target.value; };
+document.getElementById('resetEntryBtn').onclick = () => {
+  setTimeout(() => { document.getElementById('fDate').valueAsDate = new Date(); updateTargetLedgerBadge(); }, 10);
+};
 
 document.getElementById('entryForm').onsubmit = async e => {
   e.preventDefault();
@@ -1003,22 +1946,26 @@ document.getElementById('entryForm').onsubmit = async e => {
     date:document.getElementById('fDate').value, month:document.getElementById('fMonth').value,
     allocType:document.getElementById('fAllocType').value, account:document.getElementById('fAccount').value.trim(),
     amount:Number(document.getElementById('fAmount').value), ref:document.getElementById('fRef').value.trim(),
-    note:document.getElementById('fNote').value.trim(), source:'Web App v4.2'
+    note:document.getElementById('fNote').value.trim(), source:'Web App v4.4'
   };
   try{
     if (!S.token) throw new Error('Not signed in');
     const r = await apiPost({action:'addEntry',token:S.token,...payload});
     if (!r.ok) throw new Error(r.error||'Save failed');
     e.target.reset(); document.getElementById('fDate').valueAsDate = new Date();
+    updateTargetLedgerBadge();
     showBanner(`သိမ်းဆည်းပြီးပါပြီ (${r.sheet} Row ${r.row})။`);
     await syncNow('');
   }catch(err){
-    S.pending.push(payload); saveLocal();
+    S.pending.push(payload); saveLocal(); updatePendingBadge();
     showBanner('Offline queue ထဲ သိမ်းလိုက်ပါပြီ — '+err.message, 'err');
   }
 };
 
 applyTheme();
+applyZoom();
+applyLanguage();
+populateEntryOptions();
 document.getElementById('fDate').valueAsDate = new Date();
 renderReport();
 renderSheetsHub();
