@@ -1,62 +1,28 @@
 <!doctype html>
-<html lang="my" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="my" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DL &amp; LC မှတ်တမ်း</title>
 <style>
-:root{--bg:#202124;--panel:#292a2d;--line:#5f6368;--text:#e8eaed;--accent:#8ab4f8;--ink:#162030;--auto:rgba(129,201,149,.14);--dirty:rgba(253,214,99,.25)}
-[data-theme=light]{--bg:#f3f5f8;--panel:#fff;--line:#cbd2dc;--text:#1f2937;--accent:#1a56c4;--ink:#fff;--auto:#e9f6ec;--dirty:#fdebb6}
-*{box-sizing:border-box}
-body{margin:0;padding:12px;background:var(--bg);color:var(--text);font:14px/1.7 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',system-ui,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-h1{font-size:18px;margin:0;flex:1 1 220px;color:#d9a520}
-a.btn,button,#q,#pw{font:inherit;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-decoration:none}
-button.main{background:var(--accent);color:var(--ink);font-weight:700}
-button:disabled{opacity:.5}
-.wrap{overflow:auto;max-height:78vh;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;min-width:100%}
-td{border:1px solid var(--line);padding:3px 6px;white-space:nowrap;vertical-align:middle}
-tr.head td{font-weight:700;text-align:center;white-space:pre-line}
-tr:first-child td{background:#1f3a3d;color:#fff;font-size:17px;text-align:left}
-td.cols{position:sticky;top:0;z-index:2;background:#1f3a3d;color:#fff}
-td.name{position:sticky;left:0;z-index:1;background:var(--panel)}
-td.cols.name{z-index:3;background:#1f3a3d}
-td.param{background:rgba(66,133,244,.22)}
-td.dirty.name,td.dirty.param{background:var(--dirty)}
-td input{width:100%;min-width:90px;background:transparent;color:inherit;border:0;font:inherit;padding:4px}
-td.auto{background:var(--auto);text-align:right}
-td.dirty{background:var(--dirty)}
-td.stale{opacity:.5;font-style:italic}
-.hidden{display:none!important}
-#webUrl{font:inherit;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
-#login{max-width:340px;margin:15vh auto;display:grid;gap:10px}
-#msg{padding:12px 16px;border-radius:12px;background:#b3261e;color:#fff}
-#spin{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:9}
-#spin i{width:44px;height:44px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite}
-@keyframes r{to{transform:rotate(1turn)}}
-#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 18px;border-radius:10px;color:#fff;background:#1e7e45;z-index:10;max-width:92vw}
-#toast.err{background:#b3261e}
-#tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
-#tools select{font:inherit;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
-button.pill[aria-pressed=true]{background:var(--accent);color:var(--ink);font-weight:700}
-#cols{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;max-height:30vh;overflow:auto}
-td.sel{text-align:center}
-tr.total td{font-weight:700;background:var(--auto)}
-tr.total td.name{background:var(--panel)}
-td select{font:inherit;background:var(--panel);color:var(--text)}
-table{border-collapse:separate;border-spacing:0}
-td{border-width:0 1px 1px 0}
-td.frz{position:sticky;z-index:1;background:var(--panel)}
-td.frz.auto{background:linear-gradient(var(--auto),var(--auto)),var(--panel)}
-td.cols.frz{z-index:3;background:#1f3a3d}
-/* widths depend on the column only, so re-positioning never resizes the table */
-td[data-c="0"] input,td[data-c="1"] input{min-width:80px}
-td[data-c="2"] input{min-width:190px}
-tr:not(.head) td.frz{background:linear-gradient(var(--auto),var(--auto)),var(--panel)}
-</style>
-</head>
-<body>
+:root{--bg:#17181d;--panel:#24262d;--line:#474b57;--text:#eceef2;--accent:#8ab4f8;--ink:#162030;--auto:rgba(138,180,248,.13);--edit:rgba(253,214,99,.12);--dirty:rgba(255,138,76,.4)}
+[data-theme=light]{--bg:#f2f4fb;--panel:#fff;--line:#d5dae6;--text:#1f2937;--accent:#1a56c4;--ink:#fff;--auto:#eaf1ff;--edit:#fffbe8;--dirty:#ffd7b5}
+*{box-sizing:border-box}body{margin:0;padding:14px;background:var(--bg);color:var(--text);font:14px/1.8 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',system-ui,sans-serif}
+header,#tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}h1{flex:1;font-size:19px;margin:0;color:#d9a520}
+a.btn,button,select,#q,#pw,#webUrl{font:inherit;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-decoration:none}
+button{cursor:pointer}button.main,button[aria-pressed=true]{background:var(--accent);color:var(--ink);font-weight:700}button:disabled{opacity:.5}
+.hero{padding:14px 18px;border-radius:16px;color:#fff;background:linear-gradient(110deg,#0f5e54,#1e4fa3 60%,#6a3fb5);font-size:16px;font-weight:700}
+.note{margin:10px 0;padding:8px 14px;border-left:4px solid #e6a700;background:var(--edit);border-radius:8px;white-space:pre-line}
+section{--c:#2f6fd6;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;margin:14px 0;overflow:hidden}
+section:nth-of-type(even){--c:#14905f}section h2{margin:0;padding:8px 14px;font-size:16px;color:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:0 12px 10px}
+.cards div{border-radius:12px;padding:6px 12px;color:#fff;background:#2f6fd6}.cards b{display:block;font-size:17px}
+.cards div:nth-child(2){background:#0d8f7f}.cards div:nth-child(3){background:#c2660c}.cards div:nth-child(4){background:#8a45b8}.cards div:nth-child(5){background:#b8325a}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th{background:var(--c);color:#fff;padding:7px;white-space:pre-line}
+td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:center}td input,td select{width:100%;min-width:105px;font:inherit;color:inherit;background:var(--edit);border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+td select option{background:var(--panel)}td.auto{background:var(--auto);font-weight:700}td.dirty input,td.dirty select{background:var(--dirty)}td.stale{opacity:.5;font-style:italic}
+section>button{margin:10px 12px}.hidden{display:none!important}
+#login{max-width:340px;margin:12vh auto;display:grid;gap:10px}#msg{padding:10px 14px;border-radius:10px;background:#b3261e;color:#fff}
+#spin{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:9}#spin i{width:44px;height:44px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 18px;border-radius:10px;color:#fff;background:#1e7e45;z-index:10}#toast.err{background:#b3261e}
+</style></head><body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#17181b;color:#eee;display:grid;place-items:center">
 <form id="gateForm" style="display:grid;gap:10px;width:min(300px,90vw);font:15px/1.7 'Noto Sans Myanmar',sans-serif">
 <b id="gateTitle"></b><input id="gatePin" type="password" minlength="4" required autocomplete="off" style="padding:9px;font:inherit">
@@ -88,30 +54,10 @@ tr:not(.head) td.frz{background:linear-gradient(var(--auto),var(--auto)),var(--p
   };
 })();
 </script>
-<header>
-  <a class="btn" href="index.html">← Dashboard</a>
-  <h1>📒 DL &amp; LC မှတ်တမ်း</h1>
-  <input id="q" type="search" placeholder="ရှာရန်..." aria-label="Search">
-  <button id="conn" type="button">⚙ Web URL</button>
-  <button id="reload" type="button">⟳ Reload</button>
-  <button id="save" class="main" type="button" disabled>Save / Update</button>
-</header>
-<div id="tools" class="hidden">
-  <span id="pills"></span>
-  <div id="months" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px"></div>
-  <select id="rank" aria-label="အုပ်စု"></select>
-  <button id="colBtn" type="button">☑ Columns</button>
-  <select id="orient" aria-label="A4"><option value="landscape">A4 Landscape (အလျားလိုက်)</option><option value="portrait">A4 Portrait (ဒေါင်လိုက်)</option></select>
-  <button id="xlsx" type="button">📥 Excel</button>
-  <button id="print" type="button">🖨️ Print</button>
-  <span id="count"></span>
-  <div id="cols" class="hidden"></div>
-</div>
-<form id="login" class="hidden"><label for="webUrl">Web App URL</label><input id="webUrl" type="url" required><label for="pw">Server Password</label><input id="pw" type="password" autocomplete="current-password" required><button class="main">ဝင်မည်</button></form>
-<p id="msg" class="hidden" role="alert"></p>
-<div class="wrap hidden" id="wrap"><table id="grid"></table></div>
-<div id="spin" class="hidden" role="status" aria-label="Loading"><i></i></div>
-<div id="toast" class="hidden" role="alert"></div>
+<header><a class="btn" href="index.html">← Dashboard</a><h1>📒 DL &amp; LC မှတ်တမ်း</h1><input id="q" type="search" placeholder="ရှာရန်..."><button id="conn" type="button">⚙ Web URL</button><button id="reload" type="button">⟳ Reload</button><button id="save" class="main" type="button" disabled>Save / Update</button></header>
+<div id="tools" class="hidden"><span id="pills"></span><select id="orient"><option value="landscape">A4 Landscape</option><option value="portrait">A4 Portrait</option></select><button id="xlsx" type="button">📥 Excel</button><button id="print" type="button">🖨️ Print</button><span>(☑ ရွေးထားသော row များသာ၊ မရွေးလျှင် အားလုံး)</span><span id="colsBox"></span></div>
+<form id="login" class="hidden"><label for="webUrl">Web App URL</label><input id="webUrl" type="url" required><label for="pw">Server Password</label><input id="pw" type="password" required><button class="main">ဝင်မည်</button></form>
+<p id="msg" class="hidden" role="alert"></p><div id="wrap" class="hidden"></div><div id="spin" class="hidden"><i></i></div><div id="toast" class="hidden" role="alert"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script>
 const KEY = 'popa_budget_hub_v4_5';
@@ -141,22 +87,11 @@ function showLogin(){
   $('webUrl').value = url;
   token = ''; $('tools').classList.add('hidden'); $('login').classList.remove('hidden'); $('wrap').classList.add('hidden');
 }
-function trim(){
-  const blank = v => !String(v).trim();
-  let rows = data.values.length;
-  while (rows > data.head && data.values[rows-1].every(blank)) rows--;
-  let cols = Math.max(2, ...data.values.map(row => row.findLastIndex(v => !blank(v)) + 1));
-  cols = Math.min(cols, 90); // room for all 12 months
-  rows = Math.min(rows, data.head + 500);
-  data.values = data.values.slice(0, rows).map(row => row.slice(0, cols));
-  data.formulas = data.formulas.slice(0, rows).map(row => row.slice(0, cols));
-  data.merges = data.merges.filter(m => m[0] < rows && m[1] < cols).map(([r,c,h,w]) => [r, c, Math.min(h, rows-r), Math.min(w, cols-c)]);
-}
 async function request(body){
   $('msg').className = 'hidden';
   try {
     data = await api({ ...body, token });
-    trim(); edits.clear(); render();
+    edits.clear(); render();
     if (body.action === 'dlSave') toast('Saved successfully ✓');
   } catch(e){
     if (e.code === 'AUTH') showLogin();
@@ -229,229 +164,170 @@ function recalc(){
   $('save').textContent = 'Save / Update' + (edits.size ? ` (${edits.size})` : '');
 }
 
-function render(){
-  $('login').classList.add('hidden'); $('wrap').classList.remove('hidden');
-  const span = new Map(), skip = new Set();
-  data.merges.forEach(([r,c,h,w]) => {
-    for (let i = r; i < r + h; i++) for (let j = c; j < c + w; j++) skip.add(i + ':' + j);
-    skip.delete(r + ':' + c); span.set(r + ':' + c, [h,w]);
-  });
-  const table = $('grid'); table.textContent = '';
-  data.values.forEach((row, r) => {
-    const tr = table.insertRow();
-    if (r < data.head) tr.className = 'head';
-    row.forEach((val, c) => {
-      const k = r + ':' + c;
-      if (skip.has(k)) return;
-      const td = tr.insertCell();
-      if (span.has(k)) [td.rowSpan, td.colSpan] = span.get(k);
-      td.dataset.r = r; td.dataset.c = c;
-      const param = data.params.includes(k);
-      if (r === data.head - 1) td.classList.add('cols');
-      
-      if (data.formulas[r][c] && (r >= data.head || param)){ td.classList.add('auto'); return; }
-      if (r < data.head && !param){ td.textContent = val; return; }
-      if (param) td.classList.add('param');
-      const list = data.options && data.options[k];
-      const input = document.createElement(list ? 'select' : 'input');
-      if (list) input.append(...[...new Set([val, ...list])].map(x => new Option(x, x)));
-      else input.size = Math.min(Math.max(val.length, 6), 30);
-      input.value = val;
-      input.oninput = () => {
-        input.value === val ? edits.delete(k) : edits.set(k, input.value);
-        td.classList.toggle('dirty', edits.has(k));
-        recalc();
-      };
-      td.append(input);
-    });
-  });
-  recalc(); setupTools(); filter(); showMonths();
-}
-/* ---- Selection, filters, export and print ---- */
-const picked = new Set(), hiddenCols = new Set();
-let pill = 'all';
+let sections = [], pill = 'all';
+const hiddenCols = new Set(), extra = new Map(), picked = new Set();
 const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();
-const headText = c => clean(data.values[data.head-1][c]);
-const colOf = word => data.values[data.head-1].findIndex(v => v.includes(word));
-const isStaff = r => r >= data.head && data.values[r].some(v => clean(v) !== '');
-const isTotal = row => row.some(v => v.includes('ပေါင်း'));
-const PILLS = {
-  all:['အားလုံး', () => true],
-  acc:['ခေါင်းစဉ်များ', row => !isTotal(row)],
-  total:['ပေါင်းချုပ်', isTotal],
-  used:['ငွေရှိသော', row => row.slice(1).some(v => /[1-9၁-၉]/.test(v))]
-};
-function setupTools(){
-  $('tools').classList.remove('hidden');
-  const table = $('grid');
-  [...table.rows].forEach((tr, r) => {
-    const td = tr.insertCell(0);
-    td.className = 'sel' + (r === data.head-1 ? ' cols' : '');
-    if (r !== data.head-1 && !isStaff(r)) return;
-    const box = document.createElement('input');
-    box.type = 'checkbox';
-    if (r === data.head-1){
-      box.id = 'all';
-      box.title = 'ပြထားသမျှ ရွေးမည်';
-      box.onchange = () => {
-        [...table.rows].forEach((row, i) => {
-          if (!isStaff(i) || row.classList.contains('hidden')) return;
-          box.checked ? picked.add(i) : picked.delete(i);
-          row.cells[0].firstChild.checked = box.checked;
-        });
-        count();
-      };
-    } else {
-      box.checked = picked.has(r);
-      box.onchange = () => { box.checked ? picked.add(r) : picked.delete(r); count(); };
+const el = (tag, text, cls) => { const x = document.createElement(tag); if (text !== undefined) x.textContent = text; if (cls) x.className = cls; return x; };
+const valueAt = (r, c) => edits.has(r+':'+c) ? edits.get(r+':'+c) : data.values[r][c];
+
+// "(က) ..." starts a section; the row holding ရက်စွဲ is its heading; rows below are entries
+function parse(){
+  const out = { intro:[], sections:[] };
+  let sec = null;
+  data.values.forEach((row, r) => {
+    const texts = row.map(clean).filter(Boolean);
+    if (/^\([ကခဂဃင]\)/.test(texts[0] || '')) out.sections.push(sec = { title:texts.join(' '), r, cols:[], rows:[] });
+    else if (!sec){ if (texts.length) out.intro.push(texts.join(' ')); }
+    else if (!sec.cols.length && texts.includes('ရက်စွဲ')){ sec.head = r; sec.cols = row.map((v,c) => clean(v) ? c : -1).filter(c => c >= 0); }
+    else if (sec.cols.length){
+      const usable = sec.cols.some(c => clean(row[c]) || data.formulas[r][c] || data.options[r+':'+c]);
+      if (usable) sec.rows.push(r);
     }
-    td.append(box);
   });
-  $('pills').replaceChildren(...Object.entries(PILLS).map(([key, [label]]) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'pill'; b.textContent = label;
-    b.setAttribute('aria-pressed', key === pill);
-    b.onclick = () => { pill = key; [...$('pills').children].forEach(x => x.setAttribute('aria-pressed', x === b)); filter(); };
-    return b;
-  }));
-  $('rank').classList.add('hidden');
-  $('cols').replaceChildren(...data.values[0].map((_, c) => {
-    const label = document.createElement('label'), box = document.createElement('input');
-    box.type = 'checkbox'; box.checked = !hiddenCols.has(c);
-    box.onchange = () => box.checked ? hiddenCols.delete(c) : hiddenCols.add(c);
-    label.append(box, ' ' + (headText(c) || 'Column ' + (c+1)));
-    return label;
-  }));
+  return out;
 }
-/* ---- Month pills and frozen columns ---- */
-const pickedMonths = new Set();
-function monthList(){
-  const found = [];
-  data.values.slice(0, data.head-1).forEach((row, r) => row.forEach((v, c) => {
-    const m = /(\d{4}-\d{2})\s*\|/.exec(v);
-    if (m) found.push({ key:m[1], label:v.split('(')[0].trim(), c });
-  }));
-  found.sort((a,b) => a.c - b.c);
-  found.forEach((m, i) => m.end = found[i+1] ? found[i+1].c : Math.min(m.c + 6, data.values[0].length));
-  return found;
-}
-// With months picked: the three name columns plus those months
-function colShown(c){
-  if (!pickedMonths.size || c < 3) return true;
-  return monthList().some(m => pickedMonths.has(m.key) && c >= m.c && c < m.end);
-}
-function showMonths(){
-  const list = monthList();
-  $('months').classList.toggle('hidden', !list.length);
-  const pillFor = (key, label) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'pill'; b.textContent = label;
-    b.setAttribute('aria-pressed', key ? pickedMonths.has(key) : !pickedMonths.size);
-    b.onclick = () => {
-      if (!key) pickedMonths.clear();
-      else pickedMonths.has(key) ? pickedMonths.delete(key) : pickedMonths.add(key);
-      showMonths();
+const isTotal = (sec, r) => clean(data.values[r][sec.cols[0]]).includes('ပေါင်း');
+const isEmpty = (sec, r) => sec.cols.every(c => data.formulas[r][c] || !clean(valueAt(r,c)));
+const label = (sec, c) => clean(data.values[sec.head][c]);
+
+function render(){
+  $('login').classList.add('hidden'); $('wrap').classList.remove('hidden'); $('tools').classList.remove('hidden');
+  const parsed = parse(); sections = parsed.sections;
+  const wrap = $('wrap'); wrap.replaceChildren();
+  if (parsed.intro[0]) wrap.append(el('div', parsed.intro[0], 'hero'));
+  if (parsed.intro.length > 1) wrap.append(el('div', parsed.intro.slice(1).join('\n'), 'note'));
+  sections.forEach((sec, n) => {
+    const box = el('section'); box.dataset.n = n;
+    box.append(el('h2', sec.title), el('div', undefined, 'cards'));
+    const table = el('table'), top = table.createTHead().insertRow();
+    const all = el('input'); all.type = 'checkbox';
+    const th = el('th'); th.append(all); top.append(th);
+    sec.cols.forEach(c => { const h = el('th', label(sec,c)); h.dataset.col = label(sec,c); top.append(h); });
+    const body = table.createTBody();
+    let spare = 1 + (extra.get(n) || 0);
+    sec.rows.forEach(r => {
+      const tr = body.insertRow(); tr.dataset.r = r;
+      // show filled rows, plus one empty row ready for a new entry
+      if (isEmpty(sec, r) && !isTotal(sec, r) && spare-- <= 0) tr.dataset.spare = '1';
+      const tick = el('input'); tick.type = 'checkbox'; tick.checked = picked.has(r);
+      tick.onchange = () => tick.checked ? picked.add(r) : picked.delete(r);
+      tr.insertCell().append(tick);
+      sec.cols.forEach(c => {
+        const td = tr.insertCell(), k = r+':'+c, val = data.values[r][c];
+        td.dataset.r = r; td.dataset.c = c; td.dataset.col = label(sec,c);
+        if (data.formulas[r][c]){ td.className = 'auto'; return; }
+        if (isTotal(sec, r)){ td.textContent = val; return; }
+        const list = data.options[k], input = el(list ? 'select' : 'input');
+        if (list) input.append(...[...new Set([val, '', ...list])].map(x => new Option(x, x)));
+        else input.placeholder = label(sec,c).includes('ရက်စွဲ') ? 'dd-mm-yyyy' : '';
+        input.value = edits.has(k) ? edits.get(k) : val;
+        input.setAttribute('aria-label', label(sec,c));
+        input.oninput = () => {
+          input.value === val ? edits.delete(k) : edits.set(k, input.value);
+          td.classList.toggle('dirty', edits.has(k));
+          recalc(); totals();
+        };
+        td.append(input);
+      });
+    });
+    all.onchange = () => [...body.rows].filter(tr => !tr.classList.contains('hidden')).forEach(tr => { const t = tr.querySelector('input[type=checkbox]'); t.checked = all.checked; t.onchange(); });
+    const scroll = el('div', undefined, 'scroll'); scroll.append(table);
+    const add = el('button', '＋ စာအသစ် ထည့်ရန်'); add.type = 'button';
+    add.onclick = () => {
+      if (!body.querySelector('[data-spare]')){ toast('Sheet တွင် row အလွတ် မရှိတော့ပါ။ Google Sheet တွင် row ထည့်ပြီး Reload လုပ်ပါ။', true); return; }
+      extra.set(n, (extra.get(n) || 0) + 1); body.querySelector('[data-spare]').removeAttribute('data-spare'); filter();
     };
-    return b;
-  };
-  $('months').replaceChildren(pillFor('', 'လအားလုံး'), ...list.map(m => pillFor(m.key, m.label)));
-  const visible = data.values[0].map((_, c) => colShown(c));
-  $('grid').querySelectorAll('td[data-c]').forEach(td => {
-    const c = +td.dataset.c;
-    td.dataset.span ||= td.colSpan;
-    const n = visible.slice(c, c + +td.dataset.span).filter(Boolean).length;
-    td.classList.toggle('hidden', !n);
-    if (n) td.colSpan = n;
+    box.append(scroll, add); wrap.append(box);
   });
-  freeze();
-}
-function freeze(){
-  const table = $('grid'), count = innerWidth < 700 ? 1 : 3;   // phones: checkbox + Account_ID only
-  table.querySelectorAll('.frz').forEach(td => { td.classList.remove('frz'); td.style.left = ''; });
-  const head = table.rows[data.head-1];
-  const left = [0];
-  const width = td => td ? td.getBoundingClientRect().width : 0;
-  let x = width(head.cells[0]);
-  for (let c = 0; c < count; c++){ left.push(x); x += width(head.querySelector(`td[data-c="${c}"]`)); }
-  [...table.rows].forEach(tr => [...tr.cells].forEach(td => {
-    const c = td.dataset.c === undefined ? -1 : +td.dataset.c;
-    if (c + +(td.dataset.span || 1) > count) return;
-    td.classList.add('frz');
-    td.style.left = left[c+1] + 'px';
+  const names = [...new Set(sections.flatMap(s => s.cols.map(c => label(s,c))))];
+  $('colsBox').replaceChildren(...names.map(x => {
+    const l = el('label'), b = el('input'); b.type = 'checkbox'; b.checked = !hiddenCols.has(x);
+    b.onchange = () => { b.checked ? hiddenCols.delete(x) : hiddenCols.add(x); filter(); };
+    l.append(b, ' ' + x + '  '); return l;
   }));
+  $('pills').replaceChildren(...[['all','အားလုံး'], ...sections.map((s,i) => [String(i), s.title])].map(([k,t]) => {
+    const b = el('button', t); b.type = 'button'; b.dataset.k = k;
+    b.onclick = () => { pill = k; filter(); };
+    return b;
+  }));
+  recalc(); totals(); filter();
 }
-addEventListener('resize', () => data && freeze());
-if (window.ResizeObserver) new ResizeObserver(() => data && $('grid').rows.length && freeze()).observe($('grid'));
-document.fonts?.ready.then(() => data && freeze());
-function filter(){
-  const q = $('q').value.trim().toLowerCase(), rank = $('rank').value;
-    [...$('grid').rows].forEach((tr, r) => {
-    if (r < data.head) return;
-    const row = data.values[r];
-    const show = (!q || row.join(' ').toLowerCase().includes(q)) && (!rank || clean(row[0]).startsWith(rank))
-      && PILLS[pill][1](row);
-    tr.classList.toggle('hidden', !show);
-    tr.classList.toggle('total', isTotal(row));
+// Live totals by quarter, including unsaved entries
+function totals(){
+  sections.forEach((sec, n) => {
+    const money = sec.cols.find(c => /ထပ်တိုး|LC ငွေ/.test(label(sec,c))), qc = sec.cols.find(c => /Quarter/i.test(label(sec,c)) && !label(sec,c).includes('စုပေါင်း'));
+    if (money === undefined || qc === undefined) return;
+    const sum = { Q1:0, Q2:0, Q3:0, Q4:0 };
+    sec.rows.filter(r => !isTotal(sec,r)).forEach(r => {
+      const q = clean(valueAt(r,qc)), v = toNum(valueAt(r,money));
+      if (q in sum && Number.isFinite(v)) sum[q] += v;
+    });
+    const all = Object.values(sum).reduce((a,b) => a+b, 0);
+    $('wrap').querySelector(`section[data-n="${n}"] .cards`).replaceChildren(...[...Object.entries(sum), ['စုစုပေါင်း', all]].map(([k,v]) => {
+      const d = el('div', k); d.append(el('b', v.toLocaleString('en-US'))); return d;
+    }));
   });
-  if (data.head) requestAnimationFrame(freeze);
-  count();
 }
-const shown = () => [...$('grid').rows].map((tr, r) => r).filter(r => isStaff(r) && !$('grid').rows[r].classList.contains('hidden'));
-// Ticked rows win; with nothing ticked, everything the filters show is used
-const chosenRows = () => picked.size ? [...picked].filter(isStaff).sort((a,b) => a-b) : shown();
-function count(){ $('count').textContent = picked.size ? `ရွေးထား ${picked.size} ကြောင်း` : `ပြထား ${shown().length} ကြောင်း`; }
+function filter(){
+  const q = $('q').value.trim().toLowerCase();
+  $('wrap').querySelectorAll('section').forEach(box => {
+    box.classList.toggle('hidden', pill !== 'all' && box.dataset.n !== pill);
+    box.querySelectorAll('tbody tr').forEach(tr => {
+      const text = data.values[tr.dataset.r].join(' ').toLowerCase();
+      tr.classList.toggle('hidden', q ? !text.includes(q) : !!tr.dataset.spare);
+    });
+    box.querySelectorAll('[data-col]').forEach(x => x.classList.toggle('hidden', hiddenCols.has(x.dataset.col)));
+  });
+  [...$('pills').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === pill));
+}
 function chosen(){
-  const cols = data.values[0].map((_, c) => c).filter(c => !hiddenCols.has(c) && colShown(c));
-  const rows = chosenRows();
-  if (!cols.length || !rows.length){ toast('Row နှင့် Column အနည်းဆုံး တစ်ခု ရွေးပါ', true); return null; }
-  const cell = (r, c) => {
-    const td = $('grid').rows[r].querySelector(`td[data-c="${c}"]`);
-    return td ? (td.querySelector('input,select') ? td.querySelector('input,select').value : td.textContent) : '';
-  };
-  return { title: data.values.slice(0, data.head-1).map(row => clean(row.join(' '))).filter(Boolean).join(' | '), head: cols.map(headText), body: rows.map(r => cols.map(c => cell(r, c))) };
+  const out = [];
+  $('wrap').querySelectorAll('section:not(.hidden)').forEach(box => {
+    const sec = sections[box.dataset.n], cols = sec.cols.filter(c => !hiddenCols.has(label(sec,c)));
+    const rows = sec.rows.filter(r => picked.size ? picked.has(r) : !isEmpty(sec,r));
+    if (!cols.length || !rows.length) return;
+    out.push({ title:sec.title, head:cols.map(c => label(sec,c)), body:rows.map(r => cols.map(c => {
+      const td = box.querySelector(`td[data-r="${r}"][data-c="${c}"]`), inp = td.querySelector('input,select');
+      return inp ? inp.value : td.textContent;
+    })) });
+  });
+  if (!out.length) toast('ထုတ်ရန် ဒေတာ မရွေးရသေးပါ', true);
+  return out;
 }
 async function exportExcel(){
-  const d = chosen(); if (!d) return;
-  if (!window.ExcelJS){ toast('Excel library မဖွင့်နိုင်ပါ (အင်တာနက် စစ်ပါ)', true); return; }
+  const list = chosen(); if (!list.length) return;
+  if (!window.ExcelJS){ toast('Excel library မဖွင့်နိုင်ပါ', true); return; }
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet('Drawing Limit', { pageSetup:{ paperSize:9, orientation:$('orient').value, fitToPage:true, fitToWidth:1, fitToHeight:0,
-    printTitlesRow:'3:3', margins:{ left:.3, right:.3, top:.4, bottom:.4, header:.2, footer:.2 } } });
-  ws.addRow([d.title]).font = { bold:true, size:14 };
-  ws.addRow([]);
-  ws.addRow(d.head);
-  d.body.forEach(row => ws.addRow(row.map(v => clean(v) === '-' ? 0 : /^-?([1-9]\d{0,2}(,\d{3})+|[1-9]\d*|0)(\.\d+)?$/.test(v) ? Number(v.replace(/,/g,'')) : v)));
-  ws.eachRow((row, n) => { if (n < 3) return; row.eachCell({ includeEmpty:true }, x => {
-    x.border = { top:{style:'thin'}, left:{style:'thin'}, bottom:{style:'thin'}, right:{style:'thin'} };
-    x.alignment = { vertical:'middle', wrapText:true, horizontal: n === 3 ? 'center' : undefined };
-    if (n === 3) x.font = { bold:true };
-    else if (typeof x.value === 'number') x.numFmt = Number.isInteger(x.value) ? '#,##0;-#,##0;"-"' : '#,##0.00';
-  }); });
-  d.head.forEach((h, i) => ws.getColumn(i+1).width = Math.min(28, Math.max(7, ...d.body.map(row => row[i].length + 3))));
-  const a = document.createElement('a');
+  const ws = wb.addWorksheet('DL & LC', { pageSetup:{ paperSize:9, orientation:$('orient').value, fitToPage:true, fitToWidth:1, fitToHeight:0 } });
+  list.forEach(s => {
+    ws.addRow([s.title]).font = { bold:true, size:13 };
+    [s.head, ...s.body].forEach((row, i) => ws.addRow(row.map(v => /^-?[1-9]\d{0,2}(,\d{3})+$/.test(v) ? Number(v.replace(/,/g,'')) : v)).eachCell({ includeEmpty:true }, x => {
+      x.border = { top:{style:'thin'}, left:{style:'thin'}, bottom:{style:'thin'}, right:{style:'thin'} };
+      x.alignment = { wrapText:true, vertical:'middle' };
+      if (!i){ x.font = { bold:true, color:{argb:'FFFFFFFF'} }; x.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF2F6FD6'} }; }
+      if (typeof x.value === 'number') x.numFmt = '#,##0';
+    }));
+    ws.addRow([]);
+  });
+  for (let i = 1; i <= 8; i++) ws.getColumn(i).width = i === 8 ? 30 : 18;
+  const a = el('a');
   a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()]));
-  a.download = `Drawing_Limit_${new Date().toLocaleDateString('en-CA')}.xlsx`;
+  a.download = `DL_LC_${new Date().toLocaleDateString('en-CA')}.xlsx`;
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function printData(){
-  const d = chosen(); if (!d) return;
+  const list = chosen(); if (!list.length) return;
   const w = window.open('', '_blank');
-  if (!w){ toast('Pop-up ကို ခွင့်ပြုပြီး ထပ်နှိပ်ပါ', true); return; }
+  if (!w){ toast('Pop-up ကို ခွင့်ပြုပါ', true); return; }
   const e = v => String(v).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
-  const size = Math.max(6, Math.min(12, Math.round(($('orient').value === 'portrait' ? 100 : 145) / d.head.length)));
   const tr = (row, tag) => '<tr>' + row.map(v => `<${tag}>${e(v)}</${tag}>`).join('') + '</tr>';
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>${e(d.title)}</title><style>@page{size:A4 ${$('orient').value};margin:8mm}
-    body{font:${size}px/1.6 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;color:#000}h3{margin:0 0 6px;text-align:center}
-    table{width:100%;border-collapse:collapse}th,td{border:1px solid #444;padding:2px 3px;overflow-wrap:anywhere}tr{break-inside:avoid}</style>
-    <h3>${e(d.title)}</h3><table><thead>${tr(d.head,'th')}</thead><tbody>${d.body.map(r => tr(r,'td')).join('')}</tbody></table>`);
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>DL &amp; LC</title><style>@page{size:A4 ${$('orient').value};margin:10mm}body{font:11px/1.7 'Pyidaungsu','Noto Sans Myanmar',sans-serif}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #444;padding:3px 5px}tr{break-inside:avoid}</style>`
+    + list.map(s => `<h3>${e(s.title)}</h3><table><thead>${tr(s.head,'th')}</thead><tbody>${s.body.map(r => tr(r,'td')).join('')}</tbody></table>`).join(''));
   w.document.close(); w.focus(); setTimeout(() => w.print(), 400);
 }
-$('rank').onchange = () => filter();
-$('colBtn').onclick = () => $('cols').classList.toggle('hidden');
-$('xlsx').onclick = exportExcel;
-$('print').onclick = printData;
-$('conn').onclick = showLogin;
+$('xlsx').onclick = exportExcel; $('print').onclick = printData;
 $('q').oninput = () => data && filter();
+$('conn').onclick = showLogin;
 $('reload').onclick = () => { if (!edits.size || confirm('Save မလုပ်ရသေးသော ပြင်ဆင်ချက်များ ပျက်ပါမည်။ ဆက်လုပ်မလား?')) token ? request({action:'dlGet'}) : showLogin(); };
 $('save').onclick = () => request({ action:'dlSave', changes:[...edits].map(([k,val]) => {
   const [r,c] = k.split(':').map(Number);
