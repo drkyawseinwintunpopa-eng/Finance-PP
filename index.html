@@ -803,11 +803,24 @@
       .tbl-scroll.tall{max-height:none !important;overflow:visible !important}
       .filter-hint,.af-clear,.seg-toggle,#toggleAllMonthsBtn{display:none !important}
     }
-  .chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+  #chartCard label{display:flex;align-items:center;gap:6px;font-size:13px}#chartCard select{max-width:220px}
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
 .chart-grid>div{min-width:0}.chart-box{position:relative;height:380px}
 #viewManage label{display:flex;align-items:center;gap:6px;font-size:13px}
 #editModal .modal{max-height:90vh;overflow:auto}
 #editModal label{display:block;margin-top:8px}#editModal input,#editModal select{width:100%}
+.hero-time{display:flex;align-items:center;gap:26px;margin-left:auto;flex-wrap:wrap;justify-content:center;color:var(--text-strong)}
+#heroClock{width:148px;height:148px;flex:none}
+#heroClock .face{fill:none;stroke:var(--cyan);stroke-width:2}
+#heroClock line{stroke:currentColor;stroke-linecap:round}
+#heroClock text{fill:currentColor;font-size:10px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+#heroCal{width:210px;background:transparent;text-align:center;font-size:11.5px;font-variant-numeric:tabular-nums}
+#heroCal .cal-title{font-size:13.5px;font-weight:800;margin-bottom:4px}
+#heroCal .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;gap:1px}
+#heroCal .cal-grid span{width:22px;height:20px;line-height:20px;border-radius:50%}
+#heroCal .dow{color:var(--muted);font-weight:700}
+#heroCal .sun{color:var(--rose)}
+#heroCal .today{box-shadow:0 0 0 2px var(--amber);color:var(--amber);font-weight:800}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
@@ -924,7 +937,11 @@
             </div>
           </div>
 
-          <div class="hero-stats">
+          <div class="hero-time no-print">
+<svg id="heroClock" viewBox="-60 -60 120 120" role="img" aria-label="Clock"></svg>
+<div id="heroCal"></div>
+</div>
+<div class="hero-stats" style="display:none">
             <div class="hero-stat hs-blue">
               <strong id="heroTotalSheets">0</strong>
               <span id="hsLblTotal">စုစုပေါင်း Sheets</span>
@@ -976,11 +993,23 @@
         <div class="grid3" id="summaryCards"></div>
 
         <div class="card tone-indigo" id="chartCard">
-          <h3 style="margin-top:0">📈 ချထားငွေ သုံးငွေ ဇယားကွက်ပုံ</h3>
+          <div class="dash-head"><h3 style="margin:0">📈 ချထားငွေ သုံးငွေ ဇယားကွက်ပုံ</h3>
+            <button type="button" class="sm no-print" id="chartToggle" aria-controls="chartPanel"></button></div>
+          <div id="chartPanel">
+          <div class="dash-controls no-print">
+            <label>ဥယျာဉ်<select id="cPark"><option value="popa">ပုပ္ပား</option><option value="minzontaung">မင်းစုံတောင်</option><option value="combined">နှစ်ခုပေါင်း</option></select></label>
+            <label>ခေါင်းစဉ်<select id="cAccount"></select></label>
+            <label>ရန်ပုံငွေ<select id="cFund"><option value="">အားလုံး</option><option value="သာမန်">သာမန်</option><option value="မတည်">မတည်</option></select></label>
+            <label>ကာလ<select id="cPeriod"><option value="">နှစ်စဉ်</option><option value="Q1">Q1 (Apr–Jun)</option><option value="Q2">Q2 (Jul–Sep)</option><option value="Q3">Q3 (Oct–Dec)</option><option value="Q4">Q4 (Jan–Mar)</option><option value="2026-04">2026-04</option><option value="2026-05">2026-05</option><option value="2026-06">2026-06</option><option value="2026-07">2026-07</option><option value="2026-08">2026-08</option><option value="2026-09">2026-09</option><option value="2026-10">2026-10</option><option value="2026-11">2026-11</option><option value="2026-12">2026-12</option><option value="2027-01">2027-01</option><option value="2027-02">2027-02</option><option value="2027-03">2027-03</option></select></label>
+            <label>Bar ပြပုံ<select id="cGroup"><option value="account">ခေါင်းစဉ်အလိုက်</option><option value="month">လအလိုက်</option><option value="quarter">သုံးလပတ်အလိုက်</option></select></label>
+            <label><input type="checkbox" id="cCum"> April မှ စုပေါင်း</label>
+            <button type="button" class="sm" id="cReset">Reset</button>
+          </div>
           <div id="chartMsg" class="filter-hint"></div>
           <div class="chart-grid">
-            <div><h4>သုံးငွေ ခွဲခြမ်းချက်</h4><div class="chart-box"><canvas id="pieChart"></canvas></div></div>
+            <div><h4 id="pieTitle"></h4><div class="chart-box"><canvas id="pieChart"></canvas></div></div>
             <div><h4>ချထားငွေ နှင့် သုံးငွေ</h4><div class="chart-box"><canvas id="barChart"></canvas></div></div>
+          </div>
           </div>
         </div>
 
@@ -2650,36 +2679,79 @@ document.getElementById('entryForm').onsubmit = async e => {
 
 /* ---- Charts ---- */
 let pieChart, barChart;
+let chartOpen = true;
+try { chartOpen = localStorage.getItem('chartOpen') !== '0'; } catch(e){}
+const Q_MONTHS = { Q1:['2026-04','2026-05','2026-06'], Q2:['2026-07','2026-08','2026-09'], Q3:['2026-10','2026-11','2026-12'], Q4:['2027-01','2027-02','2027-03'] };
+const ALL_MONTHS = Object.values(Q_MONTHS).flat();
 function renderCharts(){
-  const msg = document.getElementById('chartMsg');
+  const el = id => document.getElementById(id);
+  el('chartPanel').classList.toggle('hidden', !chartOpen);
+  el('chartToggle').textContent = chartOpen ? '▲ ပိတ်မည် (Close)' : '▼ ဖွင့်မည် (Open)';
+  el('chartToggle').setAttribute('aria-expanded', chartOpen);
+  if (!chartOpen) return;
+
+  const all = (S.report && S.report.transactions) || [];
+  const titles = {};
+  ((S.cfg && S.cfg.accounts) || []).forEach(a => titles[a.id] = a.title);
+  all.forEach(t => { if (t.account && !titles[t.account]) titles[t.account] = t.title; });
+  const name = id => id + ' ' + (titles[id] || '');
+  const keep = el('cAccount').value;
+  el('cAccount').innerHTML = '<option value="">အားလုံး</option>' + Object.keys(titles).sort().map(id => `<option value="${esc(id)}">${esc(name(id))}</option>`).join('');
+  el('cAccount').value = titles[keep] !== undefined ? keep : '';
+
+  const msg = el('chartMsg');
   if (!window.Chart){ msg.textContent = 'ဇယားကွက်ပုံ မဖွင့်နိုင်ပါ (အင်တာနက် စစ်ပါ)'; return; }
-  const { active } = getReportContext();
-  const rows = ((active && active.byAccount) || []).filter(a => a.allocated || a.spent);
-  const spent = rows.filter(a => a.spent > 0).sort((a,b) => b.spent - a.spent);
-  const total = spent.reduce((s,a) => s + a.spent, 0);
-  msg.textContent = rows.length ? (active.labelMy || '') + ' — နှစ်စဉ်စုစုပေါင်း' : 'ဒေတာ မရှိသေးပါ';
-  const color = getComputedStyle(document.body).color;
-  const font = { family: "'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif", size: 12 };
-  const name = a => a.id + ' ' + a.title;
-  const pct = (n,d) => d ? (n / d * 100).toFixed(1) + '%' : '—';
-  const palette = spent.map((a,i) => `hsl(${(i*137)%360} 65% 58%)`);
-  Chart.defaults.color = color;
-  Chart.defaults.font = font;
+
+  const park = el('cPark').value, acc = el('cAccount').value, fund = el('cFund').value;
+  const period = el('cPeriod').value, group = el('cGroup').value, cum = el('cCum').checked;
+  const span = !period ? ALL_MONTHS : (Q_MONTHS[period] || [period]);
+  const months = cum ? ALL_MONTHS.slice(0, ALL_MONTHS.indexOf(span[span.length-1]) + 1) : span;
+  const base = all.filter(t => (park === 'combined' || t.park === park) && (!acc || t.account === acc) && (!fund || t.fundType === fund));
+  const rows = base.filter(t => !period && !cum ? true : months.includes(t.month));
+  const sum = (list, kind) => list.reduce((s,t) => s + (t.kind === kind ? t.amount : 0), 0);
+  const pct = (n,d) => d > 0 ? (n / d * 100).toFixed(1) + '%' : '—';
+  const al = sum(rows,'allocation'), sp = sum(rows,'expense');
+  msg.textContent = rows.length ? `ချထားငွေ ${fmt(al)} · သုံးငွေ ${fmt(sp)} · ကျန်ငွေ ${fmt(al-sp)} MMK · အသုံးပြုမှု ${pct(sp,al)}` : 'ရွေးထားသော filter အတွက် ဒေတာ မရှိပါ';
+
+  // Donut: share by budget title, or spent against remaining when one title is chosen
+  let pie;
+  if (acc){
+    pie = [['သုံးငွေ', Math.max(sp,0)], ['ကျန်ငွေ', Math.max(al - sp, 0)]];
+  } else {
+    pie = [...new Set(rows.map(t => t.account))].map(id => [name(id), sum(rows.filter(t => t.account === id),'expense')])
+      .filter(x => x[1] > 0).sort((a,b) => b[1] - a[1]);
+  }
+  el('pieTitle').textContent = acc ? 'သုံးပြီး / ကျန်ငွေ' : 'သုံးငွေ ခွဲခြမ်းချက်';
+  const total = pie.reduce((s,x) => s + x[1], 0);
+
+  let buckets;
+  if (group === 'account'){
+    buckets = [...new Set(rows.map(t => t.account))].sort().map(id => ({ label:id, full:name(id), list:rows.filter(t => t.account === id) }));
+  } else {
+    const keys = group === 'month' ? span.map(m => [m, [m]]) : Object.entries(Q_MONTHS).filter(([,ms]) => ms.some(m => span.includes(m))).map(([q,ms]) => [q, ms.filter(m => span.includes(m))]);
+    buckets = keys.map(([label, ms]) => ({ label, full:label,
+      list: base.filter(t => cum ? (ALL_MONTHS.includes(t.month) && t.month <= ms[ms.length-1]) : ms.includes(t.month)) }));
+  }
+  const data = k => buckets.map(b => sum(b.list, k));
+  const allocData = data('allocation');
+
+  Chart.defaults.color = getComputedStyle(document.body).color;
+  Chart.defaults.font = { family:"'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif", size:12 };
   if (pieChart) pieChart.destroy();
   if (barChart) barChart.destroy();
-  pieChart = new Chart(document.getElementById('pieChart'), { type:'doughnut',
-    data:{ labels: spent.map(name), datasets:[{ data: spent.map(a => a.spent), backgroundColor: palette }] },
+  pieChart = new Chart(el('pieChart'), { type:'doughnut',
+    data:{ labels: pie.map(x => x[0]), datasets:[{ data: pie.map(x => x[1]), backgroundColor: pie.map((x,i) => `hsl(${(35+i*137)%360} 65% 58%)`) }] },
     options:{ maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' },
       tooltip:{ callbacks:{ label: c => ` ${fmt(c.raw)} MMK (${pct(c.raw,total)})` } } } } });
-  barChart = new Chart(document.getElementById('barChart'), { type:'bar',
-    data:{ labels: rows.map(a => a.id), datasets:[
-      { label:'ချထားငွေ', data: rows.map(a => a.allocated), backgroundColor:'#5b8def' },
-      { label:'သုံးငွေ', data: rows.map(a => a.spent), backgroundColor:'#f59e0b' }] },
+  barChart = new Chart(el('barChart'), { type:'bar',
+    data:{ labels: buckets.map(b => b.label), datasets:[
+      { label:'ချထားငွေ', data: allocData, backgroundColor:'#5b8def' },
+      { label:'သုံးငွေ', data: data('expense'), backgroundColor:'#f59e0b' }] },
     options:{ maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
       scales:{ y:{ ticks:{ callback: v => Intl.NumberFormat('en',{notation:'compact'}).format(v) } } },
       plugins:{ tooltip:{ callbacks:{
-        title: c => name(rows[c[0].dataIndex]),
-        label: c => ` ${c.dataset.label}: ${fmt(c.raw)} MMK` + (c.datasetIndex ? ` (ချထားငွေ၏ ${pct(c.raw, rows[c.dataIndex].allocated)})` : '') } } } } });
+        title: c => buckets[c[0].dataIndex].full,
+        label: c => ` ${c.dataset.label}: ${fmt(c.raw)} MMK` + (c.datasetIndex ? ` (ချထားငွေ၏ ${pct(c.raw, allocData[c.dataIndex])})` : '') } } } } });
 }
 
 /* ---- Quick Easy Fix ---- */
@@ -2744,7 +2816,19 @@ $id('edForm').onsubmit = async e => {
   if (ok) $id('editModal').classList.remove('show');
 };
 ['mgQ','mgPark','mgKind','mgFrom','mgTo','mgMin','mgMax'].forEach(id => $id(id).addEventListener('input', renderManage));
-$id('parkFilter').addEventListener('change', renderCharts);
+$id('parkFilter').addEventListener('change', e => { $id('cPark').value = e.target.value; renderCharts(); });
+['cPark','cAccount','cFund','cPeriod','cGroup','cCum'].forEach(id => $id(id).addEventListener('change', renderCharts));
+$id('chartToggle').onclick = () => {
+  chartOpen = !chartOpen;
+  try { localStorage.setItem('chartOpen', chartOpen ? '1' : '0'); } catch(e){}
+  renderCharts();
+};
+$id('cReset').onclick = () => {
+  $id('cPark').value = $id('parkFilter').value || 'popa';
+  ['cAccount','cFund','cPeriod'].forEach(id => $id(id).value = '');
+  $id('cGroup').value = 'account'; $id('cCum').checked = false;
+  renderCharts();
+};
 $id('themeBtn').addEventListener('click', () => setTimeout(renderCharts, 50));
 $id('dlLcBtn').onclick = () => {
   switchView('viewForms');
@@ -2752,6 +2836,42 @@ $id('dlLcBtn').onclick = () => {
   $id('dlLcBtn').classList.add('active');
 };
 document.querySelectorAll('.nav-btn[data-view], .hero-pill-btn[data-view]').forEach(b => b.addEventListener('click', () => $id('dlLcBtn').classList.remove('active')));
+
+/* ---- Banner clock and calendar ---- */
+(function(){
+  const svg = document.getElementById('heroClock'), cal = document.getElementById('heroCal');
+  const at = (deg, r) => [Math.sin(deg * Math.PI / 180) * r, -Math.cos(deg * Math.PI / 180) * r];
+  let marks = '<circle class="face" r="57"/>';
+  for (let i = 0; i < 60; i++){
+    const [a,b] = at(i*6, 54), [c,d] = at(i*6, i % 5 ? 52 : 49);
+    marks += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke-width="${i % 5 ? .6 : 1.6}"/>`;
+  }
+  for (let n = 1; n <= 12; n++){ const [x,y] = at(n*30, 41); marks += `<text x="${x}" y="${y}">${n}</text>`; }
+  svg.innerHTML = marks +
+    '<line id="hH" y1="6" y2="-25" stroke-width="4.5"/><line id="hM" y1="8" y2="-36" stroke-width="3"/>' +
+    '<line id="hS" y1="11" y2="-47" stroke-width="1.2" style="stroke:var(--rose)"/><circle r="3.2" fill="var(--amber)"/>';
+  let shown = '';
+  function calendar(now){
+    const y = now.getFullYear(), m = now.getMonth(), loc = lang === 'my' ? 'my-MM' : 'en-US';
+    const dows = lang === 'my' ? ['နွေ','လာ','ဂါ','ဟူး','တေး','ကြာ','နေ'] : ['Su','Mo','Tu','We','Th','Fr','Sa'];
+    let cells = dows.map((d,i) => `<span class="dow${i ? '' : ' sun'}">${d}</span>`).join('');
+    const first = new Date(y, m, 1).getDay(), days = new Date(y, m+1, 0).getDate();
+    cells += '<span></span>'.repeat(first);
+    for (let d = 1; d <= days; d++){
+      const cls = d === now.getDate() ? 'today' : ((first + d - 1) % 7 === 0 ? 'sun' : '');
+      cells += `<span class="${cls}"${cls === 'today' ? ' aria-current="date"' : ''}>${d}</span>`;
+    }
+    cal.innerHTML = `<div class="cal-title">${now.toLocaleDateString(loc,{month:'long',year:'numeric'})}</div><div class="cal-grid">${cells}</div>`;
+  }
+  function tick(){
+    const now = new Date(), s = now.getSeconds(), m = now.getMinutes() + s/60, h = now.getHours() % 12 + m/60;
+    [['hH', h*30], ['hM', m*6], ['hS', s*6]].forEach(([id,deg]) => document.getElementById(id).setAttribute('transform', `rotate(${deg})`));
+    const key = now.toDateString() + lang;
+    if (key !== shown){ shown = key; calendar(now); }
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
 
 applyTheme();
 applyZoom();
