@@ -29,6 +29,7 @@ td.auto{background:var(--auto);text-align:right}
 td.dirty{background:var(--dirty)}
 td.stale{opacity:.5;font-style:italic}
 .hidden{display:none!important}
+#webUrl{font:inherit;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 #login{max-width:340px;margin:15vh auto;display:grid;gap:10px}
 #spin{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:9}
 #spin i{width:44px;height:44px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite}
@@ -43,10 +44,42 @@ td.sel{text-align:center}
 </style>
 </head>
 <body>
+<div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#17181b;color:#eee;display:grid;place-items:center">
+<form id="gateForm" style="display:grid;gap:10px;width:min(300px,90vw);font:15px/1.7 'Noto Sans Myanmar',sans-serif">
+<b id="gateTitle"></b><input id="gatePin" type="password" minlength="4" required autocomplete="off" style="padding:9px;font:inherit">
+<button style="padding:9px;font:inherit;cursor:pointer">ဝင်မည်</button><small id="gateMsg" style="color:#ff9d9d"></small>
+<a href="#" id="gateReset" style="color:#8ab4f8;font-size:12px">Passcode မေ့နေသည်</a></form></div>
+<script>
+/* Offline screen lock, shared by all pages. The server password still protects the sheet data. */
+(function(){
+  const gate = document.getElementById('gate'), el = id => document.getElementById(id);
+  const hash = s => String([...('popa:' + s)].reduce((h,ch) => Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0, 2166136261));
+  if (sessionStorage.getItem('popaOpen') === '1'){ gate.remove(); return; }
+  const saved = localStorage.getItem('popaPin');
+  el('gateTitle').textContent = saved ? 'Passcode ထည့်ပါ' : 'Passcode အသစ် သတ်မှတ်ပါ (အနည်းဆုံး ၄ လုံး)';
+  el('gateReset').style.display = saved ? '' : 'none';
+  el('gateForm').onsubmit = e => {
+    e.preventDefault();
+    const h = hash(el('gatePin').value);
+    if (saved && h !== saved){ el('gateMsg').textContent = 'Passcode မှားနေပါသည်'; return; }
+    localStorage.setItem('popaPin', h);
+    sessionStorage.setItem('popaOpen', '1');
+    gate.remove();
+  };
+  el('gateReset').onclick = e => {
+    e.preventDefault();
+    if (!confirm('Passcode နှင့် ဤ browser ရှိ login၊ သိမ်းထားသော ဒေတာကို ဖျက်မည်။ ဆက်လုပ်မလား?')) return;
+    ['popaPin','popa_budget_hub_v4_5'].forEach(k => localStorage.removeItem(k));
+    sessionStorage.clear();
+    location.reload();
+  };
+})();
+</script>
 <header>
   <a class="btn" href="index.html">← Dashboard</a>
   <h1>💼 လစာတိုး-နှစ်တိုး</h1>
   <input id="q" type="search" placeholder="ရှာရန်..." aria-label="Search">
+  <button id="conn" type="button">⚙ Web URL</button>
   <button id="reload" type="button">⟳ Reload</button>
   <button id="save" class="main" type="button" disabled>Save / Update</button>
 </header>
@@ -60,7 +93,7 @@ td.sel{text-align:center}
   <span id="count"></span>
   <div id="cols" class="hidden"></div>
 </div>
-<form id="login" class="hidden"><label for="pw">Server Password</label><input id="pw" type="password" autocomplete="current-password" required><button class="main">ဝင်မည်</button></form>
+<form id="login" class="hidden"><label for="webUrl">Web App URL</label><input id="webUrl" type="url" required><label for="pw">Server Password</label><input id="pw" type="password" autocomplete="current-password" required><button class="main">ဝင်မည်</button></form>
 <div class="wrap hidden" id="wrap"><table id="grid"></table></div>
 <div id="spin" class="hidden" role="status" aria-label="Loading"><i></i></div>
 <div id="toast" class="hidden" role="alert"></div>
@@ -71,7 +104,7 @@ const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw3SyghvwY5Q75X1Vwr
 const $ = id => document.getElementById(id);
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
-const url = (saved && saved.url) || DEFAULT_URL;
+let url = localStorage.getItem('popaUrl') || (saved && saved.url) || DEFAULT_URL;
 let token = (saved && saved.token) || sessionStorage.getItem('salaryToken') || '';
 document.documentElement.dataset.theme = (saved && saved.theme) || 'dark';
 let data = null, edits = new Map();
@@ -90,15 +123,19 @@ async function api(body){
   } finally { $('spin').className = 'hidden'; }
 }
 function showLogin(){
+  $('webUrl').value = url;
   token = ''; $('tools').classList.add('hidden'); $('login').classList.remove('hidden'); $('wrap').classList.add('hidden');
 }
 function trim(){
   const blank = v => !String(v).trim();
   let rows = data.values.length;
   while (rows > data.head && data.values[rows-1].every(blank)) rows--;
-  const cols = Math.max(2, ...data.values.map(row => row.findLastIndex(v => !blank(v)) + 1));
+  let cols = Math.max(2, ...data.values.map(row => row.findLastIndex(v => !blank(v)) + 1));
+  cols = Math.min(cols, 17); // salary columns A to Q
+  rows = Math.min(rows, data.head + 300);
   data.values = data.values.slice(0, rows).map(row => row.slice(0, cols));
   data.formulas = data.formulas.slice(0, rows).map(row => row.slice(0, cols));
+  data.merges = data.merges.filter(m => m[0] < rows && m[1] < cols).map(([r,c,h,w]) => [r, c, Math.min(h, rows-r), Math.min(w, cols-c)]);
 }
 async function request(body){
   try {
@@ -144,7 +181,7 @@ function calc(r, c, seen = new Set(), memo = new Map()){
   let js = f.slice(1).toUpperCase().replace(/\$/g, '')
     .replace(/\b([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?\b/g, (m, a, b, c2, d) => {
       const out = [];
-      for (let row = b - 1; row <= (d || b) - 1; row++)
+      for (let row = b - 1; row <= Math.min((d || b) - 1, data.values.length - 1); row++)
         for (let col = colIndex(a); col <= colIndex(c2 || a); col++) out.push('(' + get(row, col) + ')');
       return out.join(',');
     });
@@ -333,6 +370,7 @@ $('rank').onchange = () => filter();
 $('colBtn').onclick = () => $('cols').classList.toggle('hidden');
 $('xlsx').onclick = exportExcel;
 $('print').onclick = printData;
+$('conn').onclick = showLogin;
 $('q').oninput = () => data && filter();
 $('reload').onclick = () => { if (!edits.size || confirm('Save မလုပ်ရသေးသော ပြင်ဆင်ချက်များ ပျက်ပါမည်။ ဆက်လုပ်မလား?')) token ? request({action:'salaryGet'}) : showLogin(); };
 $('save').onclick = () => request({ action:'salarySave', changes:[...edits].map(([k,val]) => {
@@ -341,9 +379,12 @@ $('save').onclick = () => request({ action:'salarySave', changes:[...edits].map(
 }) });
 $('login').onsubmit = async e => {
   e.preventDefault();
+  url = $('webUrl').value.trim();
   try {
     token = (await api({ action:'login', password:$('pw').value })).token;
     $('pw').value = '';
+    localStorage.setItem('popaUrl', url);
+    if (saved) saved.url = url;
     if (saved){ saved.token = token; localStorage.setItem(KEY, JSON.stringify(saved)); }
     else sessionStorage.setItem('salaryToken', token);
     // Keep unsaved edits after a session timeout

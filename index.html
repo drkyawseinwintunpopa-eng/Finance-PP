@@ -829,6 +829,37 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap">
 </head>
 <body>
+<div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#17181b;color:#eee;display:grid;place-items:center">
+<form id="gateForm" style="display:grid;gap:10px;width:min(300px,90vw);font:15px/1.7 'Noto Sans Myanmar',sans-serif">
+<b id="gateTitle"></b><input id="gatePin" type="password" minlength="4" required autocomplete="off" style="padding:9px;font:inherit">
+<button style="padding:9px;font:inherit;cursor:pointer">ဝင်မည်</button><small id="gateMsg" style="color:#ff9d9d"></small>
+<a href="#" id="gateReset" style="color:#8ab4f8;font-size:12px">Passcode မေ့နေသည်</a></form></div>
+<script>
+/* Offline screen lock, shared by all pages. The server password still protects the sheet data. */
+(function(){
+  const gate = document.getElementById('gate'), el = id => document.getElementById(id);
+  const hash = s => String([...('popa:' + s)].reduce((h,ch) => Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0, 2166136261));
+  if (sessionStorage.getItem('popaOpen') === '1'){ gate.remove(); return; }
+  const saved = localStorage.getItem('popaPin');
+  el('gateTitle').textContent = saved ? 'Passcode ထည့်ပါ' : 'Passcode အသစ် သတ်မှတ်ပါ (အနည်းဆုံး ၄ လုံး)';
+  el('gateReset').style.display = saved ? '' : 'none';
+  el('gateForm').onsubmit = e => {
+    e.preventDefault();
+    const h = hash(el('gatePin').value);
+    if (saved && h !== saved){ el('gateMsg').textContent = 'Passcode မှားနေပါသည်'; return; }
+    localStorage.setItem('popaPin', h);
+    sessionStorage.setItem('popaOpen', '1');
+    gate.remove();
+  };
+  el('gateReset').onclick = e => {
+    e.preventDefault();
+    if (!confirm('Passcode နှင့် ဤ browser ရှိ login၊ သိမ်းထားသော ဒေတာကို ဖျက်မည်။ ဆက်လုပ်မလား?')) return;
+    ['popaPin','popa_budget_hub_v4_5'].forEach(k => localStorage.removeItem(k));
+    sessionStorage.clear();
+    location.reload();
+  };
+})();
+</script>
 <div class="app" id="appShell">
   <aside class="sidebar">
     <div class="side-head">
