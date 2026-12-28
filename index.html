@@ -3097,6 +3097,13 @@ $id('pdList').onclick = e => {
 
 applyTheme();
 applyZoom();
+setTimeout(() => {
+  const m = /^#(view|sheet)=(.+)$/.exec(location.hash);
+  if (!m) return;
+  const value = decodeURIComponent(m[2]);
+  if (m[1] === 'view' && document.getElementById(value)) switchView(value);
+  if (m[1] === 'sheet'){ switchView('viewForms'); openSheetInHub(value, false); }
+}, 0);
 applyLanguage();
 populateEntryOptions();
 document.getElementById('fDate').valueAsDate = new Date();
