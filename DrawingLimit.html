@@ -33,6 +33,19 @@ td.num,td.num input{text-align:right;font-variant-numeric:tabular-nums}.cards b{
 body,button,input,select,th,td,a.btn{font-family:'Pyidaungsu','Myanmar Text',sans-serif!important}
 td.num,td.num input{text-align:right!important;font-variant-numeric:tabular-nums}
 td.mid,td.mid input,td.mid select{text-align:center!important;text-align-last:center}
+#tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--line);margin-bottom:10px}
+#tabs button{border-radius:12px 12px 0 0;border-bottom:0;background:#f6f7fa;color:#4b5563}
+#tabs button[aria-pressed=true]{background:#dfe9fb;color:#1e3a6e;font-weight:700}
+.hero{background:linear-gradient(110deg,#dff1ec,#e3ecfb 60%,#eee7f8);color:#24405f}
+.note{border-left-color:#e8cf8a;background:#fdf9ec}
+section.dl{--c:#8aa9dd;--tint:#f4f7fd}section.lc{--c:#e3b38f;--tint:#fdf7f2}
+section h2{color:#34435e}section th{background:var(--tint);color:#2f3b52;border-bottom:3px solid var(--c)}
+.cards div,.cards div:nth-child(n){color:#2f3b52;background:#e4edfb;text-align:center;padding:10px}
+.cards div:nth-child(2){background:#def1ec}.cards div:nth-child(3){background:#fbeedc}.cards div:nth-child(4){background:#eee6f7}.cards div:nth-child(5){background:#f9e4ea}
+.cards b{text-align:center;font-size:28px;line-height:1.6}
+button.main,button[aria-pressed=true]{background:#5b7fc4;color:#fff}
+section h2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+section h2 select{font-size:13px;margin-left:auto}
 </style></head><body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#17181b;color:#eee;display:grid;place-items:center">
 <form id="gateForm" style="display:grid;gap:10px;width:min(300px,90vw);font:15px/1.7 'Noto Sans Myanmar',sans-serif">
@@ -66,8 +79,9 @@ td.mid,td.mid input,td.mid select{text-align:center!important;text-align-last:ce
 })();
 </script>
 <header><a class="btn" href="index.html">← Dashboard</a><h1>📒 DL &amp; LC မှတ်တမ်း</h1><input id="q" type="search" placeholder="ရှာရန်..."><button id="conn" type="button">⚙ Web URL</button><button id="reload" type="button">⟳ Reload</button><button id="save" class="main" type="button" disabled>Save / Update</button></header>
-<div id="tools" class="hidden"><span id="pills"></span><label><input type="checkbox" id="dec"> ဒဿမ ၃ နေရာ</label><select id="orient"><option value="landscape">A4 Landscape</option><option value="portrait">A4 Portrait</option></select><button id="xlsx" type="button">📥 Excel</button><button id="print" type="button">🖨️ Print</button><span>(☑ ရွေးထားသော row များသာ၊ မရွေးလျှင် အားလုံး)</span><span id="colsBox"></span></div>
+<div id="tools" class="hidden"><select id="orient"><option value="landscape">A4 Landscape</option><option value="portrait">A4 Portrait</option></select><button id="xlsx" type="button">📥 Excel</button><button id="print" type="button">🖨️ Print</button><span>(☑ ရွေးထားသော row များသာ၊ မရွေးလျှင် အားလုံး)</span><span id="colsBox"></span></div>
 <form id="login" class="hidden"><label for="webUrl">Web App URL</label><input id="webUrl" type="url" required><label for="pw">Server Password</label><input id="pw" type="password" required><button class="main">ဝင်မည်</button></form>
+<nav id="tabs" role="tablist"></nav>
 <p id="msg" class="hidden" role="alert"></p><div id="wrap" class="hidden"></div><div id="spin" class="hidden"><i></i></div><div id="toast" class="hidden" role="alert"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script>
@@ -96,7 +110,7 @@ async function api(body){
 }
 function showLogin(){
   $('webUrl').value = url;
-  token = ''; $('tools').classList.add('hidden'); $('login').classList.remove('hidden'); $('wrap').classList.add('hidden');
+  token = ''; $('tools').classList.add('hidden'); $('tabs').replaceChildren(); $('login').classList.remove('hidden'); $('wrap').classList.add('hidden');
 }
 async function request(body){
   $('msg').className = 'hidden';
@@ -169,21 +183,23 @@ function recalc(){
     const stale = x.v === null && (x.changed || touched);
     td.classList.toggle('stale', stale);
     td.title = stale ? 'Save ပြီးမှ update ဖြစ်မည်' : data.formulas[r][c];
-    td.textContent = x.changed && x.v !== null ? fmtNum(x.v) : shown(r, c);
+    td.textContent = x.changed && x.v !== null ? fmtNum(x.v, placesAt(r)) : shown(r, c);
   });
   $('save').disabled = !edits.size;
   $('save').textContent = 'Save / Update' + (edits.size ? ` (${edits.size})` : '');
 }
 
-let sections = [], pill = 'all', three = false;
-try { three = localStorage.getItem('dlDecimals') === '1'; } catch(e){}
+let sections = [], pill = '0', byTable = {}; // decimal places per table; 0 = as the sheet shows it
+try { byTable = JSON.parse(localStorage.getItem('dlTableDecimals')) || {}; } catch(e){}
+const sectionOf = r => sections.reduce((found, x, i) => x.head < r ? i : found, -1);
+const placesAt = r => byTable[sectionOf(r)] || 0;
 const isMoney = text => /DL|LC ငွေ|စုပေါင်း|ကွာခြား/.test(text);
-const fmtNum = v => v.toLocaleString('en-US', three ? { minimumFractionDigits:3, maximumFractionDigits:3 } : { maximumFractionDigits:2 });
+const fmtNum = (v, places) => v.toLocaleString('en-US', places ? { minimumFractionDigits:places, maximumFractionDigits:places } : { maximumFractionDigits:2 });
 // With 3 decimals on, use the unrounded sheet value; otherwise show the sheet's own text
 function shown(r, c){
   const head = sections.filter(x => x.head < r).pop()?.head;
   const n = data.numbers?.[r]?.[c];
-  return three && head !== undefined && isMoney(data.values[head][c]) && typeof n === 'number' ? fmtNum(n) : data.values[r][c];
+  return placesAt(r) && head !== undefined && isMoney(data.values[head][c]) && typeof n === 'number' ? fmtNum(n, placesAt(r)) : data.values[r][c];
 }
 const hiddenCols = new Set(), extra = new Map(), picked = new Set();
 const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();
@@ -191,6 +207,12 @@ const el = (tag, text, cls) => { const x = document.createElement(tag); if (text
 const valueAt = (r, c) => edits.has(r+':'+c) ? edits.get(r+':'+c) : data.values[r][c];
 
 // "(က) ..." starts a section; the row holding ရက်စွဲ is its heading; rows below are entries
+// Sheet dates are day-month-year; the calendar needs year-month-day
+const toIso = v => {
+  const m = /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/.exec(String(v).trim().replace(/[၀-၉]/g, d => '၀၁၂၃၄၅၆၇၈၉'.indexOf(d)));
+  return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : '';
+};
+const toDmy = v => v ? v.split('-').reverse().join('-') : '';
 function parse(){
   const out = { intro:[], sections:[] };
   let sec = null;
@@ -198,7 +220,7 @@ function parse(){
     const texts = row.map(clean).filter(Boolean);
     if (/^\([ကခဂဃင]\)/.test(texts[0] || '')) out.sections.push(sec = { title:texts.join(' '), r, cols:[], rows:[] });
     else if (!sec){ if (texts.length) out.intro.push(texts.join(' ')); }
-    else if (!sec.cols.length && texts.includes('ရက်စွဲ')){ sec.head = r; sec.cols = row.map((v,c) => clean(v) ? c : -1).filter(c => c >= 0); }
+    else if (!sec.cols.length && texts.length > 1){ sec.head = r; sec.cols = row.map((v,c) => clean(v) ? c : -1).filter(c => c >= 0); }
     else if (sec.cols.length){
       const usable = sec.cols.some(c => clean(row[c]) || data.formulas[r][c] || data.options[r+':'+c]);
       if (usable) sec.rows.push(r);
@@ -215,10 +237,21 @@ function render(){
   const parsed = parse(); sections = parsed.sections;
   const wrap = $('wrap'); wrap.replaceChildren();
   if (parsed.intro[0]) wrap.append(el('div', parsed.intro[0], 'hero'));
+  
   if (parsed.intro.length > 1) wrap.append(el('div', parsed.intro.slice(1).join('\n'), 'note'));
   sections.forEach((sec, n) => {
     const box = el('section', undefined, /LC/.test(sec.title) ? 'lc' : 'dl'); box.dataset.n = n;
-    box.append(el('h2', sec.title), el('div', undefined, 'cards'));
+    const title = el('h2'), dec = el('select');
+    dec.setAttribute('aria-label', 'ဒဿမ နေရာ');
+    dec.append(new Option('ဒဿမ: Sheet အတိုင်း', 0), new Option('ဒဿမ ၂ နေရာ', 2), new Option('ဒဿမ ၃ နေရာ', 3));
+    dec.value = byTable[n] || 0;
+    dec.onchange = () => {
+      byTable[n] = +dec.value;
+      try { localStorage.setItem('dlTableDecimals', JSON.stringify(byTable)); } catch(e){}
+      render();
+    };
+    title.append(el('span', sec.title), dec);
+    box.append(title, el('div', undefined, 'cards'));
     const table = el('table'), top = table.createTHead().insertRow();
     const all = el('input'); all.type = 'checkbox';
     const th = el('th'); th.append(all); top.append(th);
@@ -241,12 +274,15 @@ function render(){
         if (data.formulas[r][c]){ td.classList.add('auto'); return; }
         if (isTotal(sec, r)){ td.textContent = val; return; }
         const list = data.options[k], input = el(list ? 'select' : 'input');
+        const isDate = !list && label(sec,c).includes('ရက်စွဲ') && (!val || toIso(val) !== '');
+        if (isDate){ input.type = 'date'; input.onclick = () => { try { input.showPicker(); } catch(e){} }; }
         if (list) input.append(...[...new Set([val, '', ...list])].map(x => new Option(x, x)));
         else input.placeholder = label(sec,c).includes('ရက်စွဲ') ? 'dd-mm-yyyy' : '';
-        input.value = edits.has(k) ? edits.get(k) : val;
+        input.value = isDate ? toIso(edits.has(k) ? edits.get(k) : val) : (edits.has(k) ? edits.get(k) : val);
         input.setAttribute('aria-label', label(sec,c));
         input.oninput = () => {
-          input.value === val ? edits.delete(k) : edits.set(k, input.value);
+          const v = isDate ? toDmy(input.value) : input.value;
+          (isDate ? toIso(v) === toIso(val) : v === val) ? edits.delete(k) : edits.set(k, v);
           td.classList.toggle('dirty', edits.has(k));
           recalc(); totals();
         };
@@ -262,13 +298,8 @@ function render(){
     };
     box.append(scroll, add); wrap.append(box);
   });
-  const names = [...new Set(sections.flatMap(s => s.cols.map(c => label(s,c))))];
-  $('colsBox').replaceChildren(...names.map(x => {
-    const l = el('label'), b = el('input'); b.type = 'checkbox'; b.checked = !hiddenCols.has(x);
-    b.onchange = () => { b.checked ? hiddenCols.delete(x) : hiddenCols.add(x); filter(); };
-    l.append(b, ' ' + x + '  '); return l;
-  }));
-  $('pills').replaceChildren(...[['all','အားလုံး'], ...sections.map((s,i) => [String(i), s.title])].map(([k,t]) => {
+  if (!sections[pill]) pill = '0';
+  $('tabs').replaceChildren(...sections.map((s,i) => [String(i), s.title]).map(([k,t]) => {
     const b = el('button', t); b.type = 'button'; b.dataset.k = k;
     b.onclick = () => { pill = k; filter(); };
     return b;
@@ -287,31 +318,42 @@ function totals(){
     });
     const all = Object.values(sum).reduce((a,b) => a+b, 0);
     $('wrap').querySelector(`section[data-n="${n}"] .cards`).replaceChildren(...[...Object.entries(sum), ['စုစုပေါင်း', all]].map(([k,v]) => {
-      const d = el('div', k); d.append(el('b', fmtNum(v))); return d;
+      const d = el('div', k); d.append(el('b', fmtNum(v, byTable[n] || 0))); return d;
     }));
   });
 }
+// Column choices belong to the open tab only
+function columnPicker(){
+  const sec = sections[pill];
+  $('colsBox').replaceChildren(...(sec ? sec.cols : []).map(c => {
+    const l = el('label'), b = el('input'), key = pill + ':' + label(sec,c);
+    b.type = 'checkbox'; b.checked = !hiddenCols.has(key);
+    b.onchange = () => { b.checked ? hiddenCols.delete(key) : hiddenCols.add(key); filter(); };
+    l.append(b, ' ' + label(sec,c) + '  '); return l;
+  }));
+}
 function filter(){
+  columnPicker();
   const q = $('q').value.trim().toLowerCase();
   $('wrap').querySelectorAll('section').forEach(box => {
-    box.classList.toggle('hidden', pill !== 'all' && box.dataset.n !== pill);
+    box.classList.toggle('hidden', box.dataset.n !== pill);
     box.querySelectorAll('tbody tr').forEach(tr => {
       const text = data.values[tr.dataset.r].join(' ').toLowerCase();
       tr.classList.toggle('hidden', q ? !text.includes(q) : !!tr.dataset.spare);
     });
-    box.querySelectorAll('[data-col]').forEach(x => x.classList.toggle('hidden', hiddenCols.has(x.dataset.col)));
+    box.querySelectorAll('[data-col]').forEach(x => x.classList.toggle('hidden', hiddenCols.has(box.dataset.n + ':' + x.dataset.col)));
   });
-  [...$('pills').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === pill));
+  [...$('tabs').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === pill));
 }
 function chosen(){
   const out = [];
   $('wrap').querySelectorAll('section:not(.hidden)').forEach(box => {
-    const sec = sections[box.dataset.n], cols = sec.cols.filter(c => !hiddenCols.has(label(sec,c)));
+    const sec = sections[box.dataset.n], cols = sec.cols.filter(c => !hiddenCols.has(box.dataset.n + ':' + label(sec,c)));
     const rows = sec.rows.filter(r => picked.size ? picked.has(r) : !isEmpty(sec,r));
     if (!cols.length || !rows.length) return;
     out.push({ title:sec.title, head:cols.map(c => label(sec,c)), body:rows.map(r => cols.map(c => {
       const td = box.querySelector(`td[data-r="${r}"][data-c="${c}"]`), inp = td.querySelector('input,select');
-      return inp ? inp.value : td.textContent;
+      return inp ? (inp.type === 'date' ? toDmy(inp.value) : inp.value) : td.textContent;
     })) });
   });
   if (!out.length) toast('ထုတ်ရန် ဒေတာ မရွေးရသေးပါ', true);
@@ -329,7 +371,7 @@ async function exportExcel(){
       x.alignment = { wrapText:true, vertical:'middle' };
       x.font = { name:'Pyidaungsu' };
       if (!i){ x.font = { name:'Pyidaungsu', bold:true, color:{argb:'FFFFFFFF'} }; x.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF2F6FD6'} }; }
-      if (typeof x.value === 'number'){ x.numFmt = three ? '#,##0.000' : '#,##0'; x.alignment = { horizontal:'right', vertical:'middle' }; }
+      if (typeof x.value === 'number'){ const places = byTable[pill] || 0; x.numFmt = places ? '#,##0.' + '0'.repeat(places) : '#,##0'; x.alignment = { horizontal:'right', vertical:'middle' }; }
     }));
     ws.addRow([]);
   });
@@ -349,12 +391,6 @@ function printData(){
     + list.map(s => `<h3>${e(s.title)}</h3><table><thead>${tr(s.head,'th')}</thead><tbody>${s.body.map(r => tr(r,'td')).join('')}</tbody></table>`).join(''));
   w.document.close(); w.focus(); w.document.fonts.ready.then(() => setTimeout(() => w.print(), 400));
 }
-$('dec').checked = three;
-$('dec').onchange = () => {
-  three = $('dec').checked;
-  try { localStorage.setItem('dlDecimals', three ? '1' : '0'); } catch(e){}
-  if (data) render();
-};
 $('xlsx').onclick = exportExcel; $('print').onclick = printData;
 $('q').oninput = () => data && filter();
 $('conn').onclick = showLogin;
