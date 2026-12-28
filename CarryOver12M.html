@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>၁၂ လစာတွက်ချက်မှု</title>
-<style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=jNxBENJSqL626VlcjJZoc4err2Ajr20LUra8yrCHLrtQxZm85udJJhQmMLYPOGFTa1Lb42GwYC_kUO3h3H6dFuXFcbr3wfu6uL8EkHnV6ww_o0RQ2RRIfIs_wJFFstpsw4N6Z4ipWKWej8sWLpIcDGlNgKFC3hoaYlvInYi2hBHCv_ZyTgPZr44SHn44sDCLrhgwE-mhBk8h8XB_fZoBFqkbzjbMBQi0eI7dSUcnW9oNOSHA_aRFNWhJnlpzp2ubk3Y9xicDyiwBvIjsGhpiqJq7VWkKGECcWpumMTJcsvuNgWzmDjqq4Lyta65iaW-cP47jqzXyFyZI3o-Mb-74HQ" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBeVptUmpOV1poTTJJME1tUTVNR0ZpTURBd05qWXpZV1V5WkdFeVlqTTJPREEwWVRRMU1qbG1PRE14TVdRNVpEZ1NDeElIRVBqbzFzbmFBaGdCJmZpbGVuYW1lPUNhcnJ5T3ZlcjEyTS12Mi5odG1sJm9waT0xMDMxMzUwNTA"/><style>
 :root{--bg:#202124;--panel:#292a2d;--line:#5f6368;--text:#e8eaed;--accent:#8ab4f8;--ink:#162030;--auto:rgba(129,201,149,.14);--dirty:rgba(253,214,99,.25)}
 [data-theme=light]{--bg:#f3f5f8;--panel:#fff;--line:#cbd2dc;--text:#1f2937;--accent:#1a56c4;--ink:#fff;--auto:#e9f6ec;--dirty:#fdebb6}
 *{box-sizing:border-box}
@@ -456,7 +456,18 @@ function setupTools(){
     return b;
   }));
   $('rank').classList.add('hidden');
-  $('cols').replaceChildren(...data.values[0].map((_, c) => {
+  renderColsPicker();
+}
+function activeCols(){
+  const months = monthList();
+  return data.values[0].map((_, c) => c).filter(c => {
+    if (c < 3 || !pickedMonths.size) return true;
+    return months.some(m => pickedMonths.has(m.key) && c >= m.c && c < m.end);
+  });
+}
+function renderColsPicker(){
+  const cols = activeCols();
+  $('cols').replaceChildren(...cols.map(c => {
     const label = document.createElement('label'), box = document.createElement('input');
     box.type = 'checkbox'; box.checked = !hiddenCols.has(c);
     box.onchange = () => { box.checked ? hiddenCols.delete(c) : hiddenCols.add(c); showMonths(); };
@@ -499,6 +510,7 @@ function showMonths(){
     return b;
   };
   $('months').replaceChildren(pillFor('', 'လအားလုံး'), ...list.map((m, i) => pillFor(m.key, m.label, i)));
+  renderColsPicker();
 
   const visible = data.values[0].map((_, c) => colShown(c));
   const colMonth = data.values[0].map((_, c) => list.findIndex(m => c >= m.c && c < m.end));
