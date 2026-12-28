@@ -101,6 +101,16 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
 .banner #heroCal .today{box-shadow:0 0 0 1.5px var(--amber)}
 @media(max-width:700px){.banner .bn-pills{grid-column:1/-1}.banner .hero-time{grid-column:1/-1;grid-row:3;justify-content:center}}
 </style>
+<style>
+.topbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;font-size:12px;font-weight:700}
+.topbar>span:not(.tb-gap):not(.tb-zoom),.topbar>button,.topbar>a,.tb-zoom{border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);padding:1px 11px;line-height:2;text-decoration:none;font:inherit;line-height:2}
+.topbar>#tbRec{color:var(--accent)}.tb-gap{flex:1}
+.tb-zoom{display:flex;gap:10px;align-items:center}.tb-zoom button{border:0;background:none;color:inherit;font:inherit;padding:0 4px}
+.topbar>a{background:linear-gradient(100deg,#1d6fe0,#5b3fb5);color:#fff;border:0}
+#conn,#reload{display:none!important}
+@media print{.topbar{display:none}}
+</style>
+<style>#undoBtn:disabled,#redoBtn:disabled{opacity:.4;cursor:default}</style>
 </head>
 <body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#17181b;color:#eee;display:grid;place-items:center">
@@ -137,6 +147,12 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
 <div class="shell"><aside id="side"><div class="brand"><b>PM</b><div>Popa &amp; MZT Hub<small id="brandFy"></small></div></div><nav><a class="nav " href="index.html#view=viewReport"><span>📊</span>အစီရင်ခံစာ (Dashboard)</a><a class="nav " href="index.html#view=viewEntry"><span>✍️</span>မှတ်တမ်းအသစ်</a><a class="nav " href="index.html#view=viewManage"><span>🛠️</span>Quick Easy Fix (ပြင်/ဖျက်)</a><a class="nav " href="DrawingLimit.html"><span>📒</span>DL &amp; LC မှတ်တမ်း</a><a class="nav " href="salary-increment.html"><span>💼</span>ဝန်ထမ်း-လစာ</a><a class="nav " href="MonthlyReport.html"><span>🧾</span>ဘဏ္ဍာရေးလချုပ်</a><a class="nav on" href="CarryOver12M.html"><span>📆</span>၁၂ လစာတွက်ချက်မှု</a><a class="nav " href="index.html#view=viewOutgoing"><span>✉️</span>ထွက်စာများ</a><a class="nav " href="index.html#view=viewForms"><span>🖨️</span>Form များ &amp; Print</a><a class="nav " href="index.html#view=viewSalary"><span>💼</span>လစာ&amp;ဝန်ထမ်း HUB</a><a class="nav " href="index.html#view=viewSheets"><span>🗂️</span>Sheet Directory (All)</a></nav>
 <div class="qa"><div>Quick Access (Form- &amp; DL-) <b id="qaCount">0</b></div><input id="qaQ" type="search" placeholder="Form / DL ရှာရန်..."><div id="qaList"></div></div><footer id="sideFoot"></footer></aside>
 <main><button type="button" id="menuBtn" aria-label="Menu">☰</button>
+<div class="topbar">
+<span id="tbDate"></span><span id="tbTime"></span><span id="tbSync">● Sync: —</span><span id="tbRec"></span>
+<span class="tb-gap"></span>
+<span class="tb-zoom"><button type="button" id="tbOut" aria-label="Zoom out">−</button><b id="tbZoom">100%</b><button type="button" id="tbIn" aria-label="Zoom in">+</button></span>
+<button type="button" id="tbTheme">🌞 Light / Dark</button><button type="button" id="tbLang">မြန်မာ | English</button><button type="button" id="tbUrl">⇄ Sync URL</button><button type="button" id="undoBtn" title="Undo (Ctrl+Z)">↶ Undo</button><button type="button" id="redoBtn" title="Redo (Ctrl+Y)">↷ Redo</button><button type="button" id="tbRefresh">↻ Refresh</button><button type="button" id="tbPrint">🖨️ Print</button><a href="index.html#view=viewEntry">+ ထည့်မည်</a>
+</div>
 <div class="banner"><div class="bn-top"><div class="bn-ico">🏔️</div><div><span id="bnFy"></span><h1>၁၂ လစာတွက်ချက်မှု</h1></div>
 <div class="hero-time"><svg id="heroClock" viewBox="-60 -60 120 120" role="img" aria-label="Clock"></svg><div id="heroCal"></div></div></div><div class="bn-pills"><a href="index.html#view=viewReport">📊 Dashboard</a><a href="index.html#view=viewEntry">✍️ မှတ်တမ်းအသစ်</a><a href="index.html#view=viewOutgoing">✉️ ထွက်စာများ</a><a href="index.html#view=viewForms">🖨️ Form များ &amp; Print</a><a href="index.html#view=viewSalary">💼 လစာ&amp;ဝန်ထမ်း HUB</a><a href="index.html#view=viewSheets">🗂️ Sheet Directory</a></div></div>
 <header>
@@ -525,7 +541,7 @@ $('login').onsubmit = async e => {
   } catch(err){ toast('Sync error: ' + err.message, true); }
 };
 /* ---- Side panel and banner, as on the dashboard ---- */
-const lang = 'my', S = { report: saved && saved.report };
+let lang = 'my', S = { report: saved && saved.report };
 const fyStart = new Date().getMonth() >= 3 ? new Date().getFullYear() : new Date().getFullYear() - 1;
 $('bnFy').textContent = `${fyStart}-${fyStart+1} ဘဏ္ဍာနှစ်`;
 $('brandFy').textContent = `FY ${fyStart}-${fyStart+1}`;
@@ -592,6 +608,97 @@ function updateFyLabel(){} // banner label is set once above
 })();
 addEventListener('beforeunload', e => { if (edits.size) e.preventDefault(); });
 token ? request({ action:'carryGet' }) : showLogin();
+</script>
+<script>
+/* ---- Top line, as on the dashboard ---- */
+(function(){
+  let synced = null, zoom = 100;
+  try { zoom = +localStorage.getItem('popaPageZoom') || 100; } catch(e){}
+  const set = (id, text) => $(id).textContent = text;
+  const applyZoom = () => { document.querySelector('main').style.zoom = zoom / 100; set('tbZoom', zoom + '%'); };
+  const step = d => { zoom = Math.min(160, Math.max(70, zoom + d)); try { localStorage.setItem('popaPageZoom', zoom); } catch(e){} applyZoom(); };
+  function tick(){
+    const now = new Date();
+    set('tbDate', '📅 ' + now.toLocaleDateString(lang === 'my' ? 'my-MM' : 'en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric'}));
+    set('tbTime', '🕘 ' + now.toLocaleTimeString('en-US'));
+    if (data && data !== synced){ synced = data; set('tbSync', '🟢 Sync: ' + now.toLocaleString('en-US')); }
+  }
+  set('tbRec', 'Records: ' + ((saved && saved.report && saved.report.transactions) || []).length);
+  $('tbOut').onclick = () => step(-10);
+  $('tbIn').onclick = () => step(10);
+  $('tbUrl').onclick = () => showLogin();
+  $('tbPrint').onclick = () => $('print').click();
+  // Reloading the page fetches the sheet again
+  $('tbRefresh').onclick = () => {
+    if (edits.size && !confirm('Save မလုပ်ရသေးသော ပြင်ဆင်ချက်များ ပျက်ပါမည်။ ဆက်လုပ်မလား?')) return;
+    edits.clear(); location.reload();
+  };
+  $('tbLang').onclick = () => {
+    lang = lang === 'my' ? 'en' : 'my';
+    set('bnFy', lang === 'my' ? `${fyStart}-${fyStart+1} ဘဏ္ဍာနှစ်` : `FY ${fyStart}-${fyStart+1}`);
+    tick();
+  };
+  const theme = $('tbTheme');
+  if (theme) theme.onclick = () => { const h = document.documentElement; h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark'; };
+  applyZoom(); tick(); setInterval(tick, 1000);
+})();
+</script>
+<script>
+/* ---- Undo / Redo for typed and picked values ---- */
+(function(){
+  const undo = [], redo = [], before = new WeakMap();
+  const undoBtn = document.getElementById('undoBtn'), redoBtn = document.getElementById('redoBtn');
+  let applying = false;
+  // How to find the same box again, even after the table is redrawn
+  function address(x){
+    if (!x.matches || !x.matches('input,select,textarea') || /checkbox|radio|password|search|file/.test(x.type)) return '';
+    const td = x.closest('td[data-r]');
+    if (td) return `td[data-r="${td.dataset.r}"][data-c="${td.dataset.c}"] input, td[data-r="${td.dataset.r}"][data-c="${td.dataset.c}"] select`;
+    if (x.dataset.k && x.closest('#pdList')) return `#pdList [data-i="${x.dataset.i}"][data-k="${x.dataset.k}"]`;
+    return x.id && x.closest('#entryForm, #edForm') ? '#' + x.id : '';
+  }
+  const refresh = () => { undoBtn.disabled = !undo.length; redoBtn.disabled = !redo.length; };
+  const remember = e => { if (address(e.target) && !before.has(e.target)) before.set(e.target, e.target.value); };
+  document.addEventListener('focusin', remember, true);
+  document.addEventListener('pointerdown', remember, true);
+  document.addEventListener('change', e => {
+    const x = e.target, where = address(x);
+    if (applying || !where) return;
+    const old = before.has(x) ? before.get(x) : x.defaultValue || '';
+    if (old !== x.value){ undo.push({ where, from: old, to: x.value }); redo.length = 0; refresh(); }
+    before.set(x, x.value);
+  }, true);
+  function move(source, target, key){
+    // finish the box being typed in first, so that it can be undone too
+    if (document.activeElement && address(document.activeElement)) document.activeElement.blur();
+    const step = source.pop();
+    if (!step) return;
+    const x = document.querySelector(step.where);
+    if (x){
+      applying = true;
+      x.value = step[key];
+      before.set(x, x.value);
+      x.dispatchEvent(new Event('input', { bubbles:true }));
+      x.dispatchEvent(new Event('change', { bubbles:true }));
+      applying = false;
+      target.push(step);
+    }
+    refresh();
+  }
+  const doUndo = () => move(undo, redo, 'from'), doRedo = () => move(redo, undo, 'to');
+  undoBtn.onclick = doUndo;
+  redoBtn.onclick = doRedo;
+  // Ctrl+Z / Ctrl+Y. Inside a text box the browser's own typing undo is left alone
+  document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.target.matches('input:not([type=checkbox]),textarea')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey){ e.preventDefault(); doUndo(); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)){ e.preventDefault(); doRedo(); }
+  });
+  // a submitted or cleared entry form starts a fresh history
+  document.addEventListener('reset', () => { undo.length = redo.length = 0; refresh(); }, true);
+  refresh();
+})();
 </script>
 </body>
 </html>

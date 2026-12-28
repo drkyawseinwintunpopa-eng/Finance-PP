@@ -827,6 +827,7 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap">
+<style>#undoBtn:disabled,#redoBtn:disabled{opacity:.4;cursor:default}</style>
 </head>
 <body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#17181b;color:#eee;display:grid;place-items:center">
@@ -955,7 +956,7 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
         <button id="themeBtn" type="button">☀️ Light / Dark</button>
         <button id="langBtn" type="button">မြန်မာ | English</button>
         <button id="syncUrlBtn" type="button">⇄ Sync URL</button>
-        <button id="refreshBtn" type="button">↻ ပြန်ယူမည်</button>
+        <button type="button" id="undoBtn" title="Undo (Ctrl+Z)">↶ Undo</button><button type="button" id="redoBtn" title="Redo (Ctrl+Y)">↷ Redo</button><button id="refreshBtn" type="button">↻ Refresh</button>
         <button id="printBtn" type="button">🖨️ Print</button>
         <button id="addBtn" class="primary" type="button">+ ထည့်မည်</button>
       </div>
@@ -1624,7 +1625,7 @@ function buildSheetUrls(name){
 function requireUrls(name){
   const urls = buildSheetUrls(name);
   if (!urls){
-    showBanner('Spreadsheet ID မရှိသေးပါ — "↻ ပြန်ယူမည်" (သို့မဟုတ်) Spreadsheet ID ထည့်ပြီး Save ID နှိပ်ပါ။', 'warn');
+    showBanner('Spreadsheet ID မရှိသေးပါ — "↻ Refresh" (သို့မဟုတ်) Spreadsheet ID ထည့်ပြီး Save ID နှိပ်ပါ။', 'warn');
     return null;
   }
   return urls;
@@ -1712,7 +1713,7 @@ function openSheetInHub(name, goForms=true){
     if (frame.src !== urls.embed) frame.src = urls.embed;
   } else {
     frame.src = 'about:blank';
-    showBanner('Tab preview ပြရန် "↻ ပြန်ယူမည်" နှိပ်ပြီး Sheet ID & GID များ အရင်ယူပါ။', 'warn');
+    showBanner('Tab preview ပြရန် "↻ Refresh" နှိပ်ပြီး Sheet ID & GID များ အရင်ယူပါ။', 'warn');
   }
   if (goForms) switchView('viewForms');
 }
@@ -2277,7 +2278,7 @@ function renderAccountSection(){
   if (accViewMode === 'account'){
     let rows;
     if (accPeriodFilter !== 'all' && !txReady){
-      document.getElementById('accountBody').innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--amber);padding:20px;font-weight:700">${my ? 'လအလိုက်/သုံးလပတ်အလိုက် Filter လုပ်ရန် "↻ ပြန်ယူမည်" ကိုနှိပ်ပြီး Google Sheet နှင့် Sync လုပ်ပေးပါ။' : 'Click "↻ Refresh" to sync transaction records for Month/Quarter filtering.'}</td></tr>`;
+      document.getElementById('accountBody').innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--amber);padding:20px;font-weight:700">${my ? 'လအလိုက်/သုံးလပတ်အလိုက် Filter လုပ်ရန် "↻ Refresh" ကိုနှိပ်ပြီး Google Sheet နှင့် Sync လုပ်ပေးပါ။' : 'Click "↻ Refresh" to sync transaction records for Month/Quarter filtering.'}</td></tr>`;
       document.getElementById('accountFoot').innerHTML = '';
       return;
     }
@@ -2308,7 +2309,7 @@ function renderAccountSection(){
 
   // --- Mode 2: By Month (Month groups containing Account sub-rows!) ---
   if (!txReady){
-    document.getElementById('accountBody').innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--amber);padding:20px;font-weight:700">${my ? 'လအလိုက် × ခေါင်းစဉ်အလိုက် အသေးစိတ်ကြည့်ရန် "↻ ပြန်ယူမည်" ကိုနှိပ်ပြီး Google Sheet နှင့် Sync လုပ်ပေးပါ။' : 'Click "↻ Refresh" to sync transaction records for monthly × account breakdown.'}</td></tr>`;
+    document.getElementById('accountBody').innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--amber);padding:20px;font-weight:700">${my ? 'လအလိုက် × ခေါင်းစဉ်အလိုက် အသေးစိတ်ကြည့်ရန် "↻ Refresh" ကိုနှိပ်ပြီး Google Sheet နှင့် Sync လုပ်ပေးပါ။' : 'Click "↻ Refresh" to sync transaction records for monthly × account breakdown.'}</td></tr>`;
     document.getElementById('accountFoot').innerHTML = '';
     return;
   }
@@ -2426,7 +2427,7 @@ function renderMonthSection(){
   }
 
   if (monthAccountFilter !== 'all' && !txReady){
-    document.getElementById('monthBody').innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--amber);padding:20px;font-weight:700">${my ? 'ခေါင်းစဉ်အလိုက် လစဉ်စာရင်းကြည့်ရန် "↻ ပြန်ယူမည်" ကိုနှိပ်ပြီး Sync လုပ်ပေးပါ။' : 'Click "↻ Refresh" to sync transactions for account-filtered monthly view.'}</td></tr>`;
+    document.getElementById('monthBody').innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--amber);padding:20px;font-weight:700">${my ? 'ခေါင်းစဉ်အလိုက် လစဉ်စာရင်းကြည့်ရန် "↻ Refresh" ကိုနှိပ်ပြီး Sync လုပ်ပေးပါ။' : 'Click "↻ Refresh" to sync transactions for account-filtered monthly view.'}</td></tr>`;
     document.getElementById('monthFoot').innerHTML = '';
     return;
   }
@@ -2608,7 +2609,9 @@ document.getElementById('saveSyncBtn').onclick = async () => {
   const p = document.getElementById('mPass').value;
   saveLocal(); closeModal(); await syncNow(p);
 };
-document.getElementById('refreshBtn').onclick = () => syncNow('');
+// Refresh: reload the page, then sync with the sheet
+document.getElementById('refreshBtn').onclick = () => { sessionStorage.setItem('popaRefresh', '1'); location.reload(); };
+if (sessionStorage.getItem('popaRefresh')){ sessionStorage.removeItem('popaRefresh'); setTimeout(() => syncNow(''), 0); }
 document.getElementById('reloadGidsBtn').onclick = fetchGidsOnly;
 document.getElementById('addBtn').onclick = () => switchView('viewEntry');
 document.getElementById('printBtn').onclick = () => window.print();
@@ -3110,6 +3113,63 @@ document.getElementById('fDate').valueAsDate = new Date();
 renderReport();
 renderSheetsHub();
 if (S.token) syncNow('');
+</script>
+<script>
+/* ---- Undo / Redo for typed and picked values ---- */
+(function(){
+  const undo = [], redo = [], before = new WeakMap();
+  const undoBtn = document.getElementById('undoBtn'), redoBtn = document.getElementById('redoBtn');
+  let applying = false;
+  // How to find the same box again, even after the table is redrawn
+  function address(x){
+    if (!x.matches || !x.matches('input,select,textarea') || /checkbox|radio|password|search|file/.test(x.type)) return '';
+    const td = x.closest('td[data-r]');
+    if (td) return `td[data-r="${td.dataset.r}"][data-c="${td.dataset.c}"] input, td[data-r="${td.dataset.r}"][data-c="${td.dataset.c}"] select`;
+    if (x.dataset.k && x.closest('#pdList')) return `#pdList [data-i="${x.dataset.i}"][data-k="${x.dataset.k}"]`;
+    return x.id && x.closest('#entryForm, #edForm') ? '#' + x.id : '';
+  }
+  const refresh = () => { undoBtn.disabled = !undo.length; redoBtn.disabled = !redo.length; };
+  const remember = e => { if (address(e.target) && !before.has(e.target)) before.set(e.target, e.target.value); };
+  document.addEventListener('focusin', remember, true);
+  document.addEventListener('pointerdown', remember, true);
+  document.addEventListener('change', e => {
+    const x = e.target, where = address(x);
+    if (applying || !where) return;
+    const old = before.has(x) ? before.get(x) : x.defaultValue || '';
+    if (old !== x.value){ undo.push({ where, from: old, to: x.value }); redo.length = 0; refresh(); }
+    before.set(x, x.value);
+  }, true);
+  function move(source, target, key){
+    // finish the box being typed in first, so that it can be undone too
+    if (document.activeElement && address(document.activeElement)) document.activeElement.blur();
+    const step = source.pop();
+    if (!step) return;
+    const x = document.querySelector(step.where);
+    if (x){
+      applying = true;
+      x.value = step[key];
+      before.set(x, x.value);
+      x.dispatchEvent(new Event('input', { bubbles:true }));
+      x.dispatchEvent(new Event('change', { bubbles:true }));
+      applying = false;
+      target.push(step);
+    }
+    refresh();
+  }
+  const doUndo = () => move(undo, redo, 'from'), doRedo = () => move(redo, undo, 'to');
+  undoBtn.onclick = doUndo;
+  redoBtn.onclick = doRedo;
+  // Ctrl+Z / Ctrl+Y. Inside a text box the browser's own typing undo is left alone
+  document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.target.matches('input:not([type=checkbox]),textarea')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey){ e.preventDefault(); doUndo(); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)){ e.preventDefault(); doRedo(); }
+  });
+  // a submitted or cleared entry form starts a fresh history
+  document.addEventListener('reset', () => { undo.length = redo.length = 0; refresh(); }, true);
+  refresh();
+})();
 </script>
 </body>
 </html>
