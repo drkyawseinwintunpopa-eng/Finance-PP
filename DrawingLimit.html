@@ -7,7 +7,7 @@
 [data-theme=light]{--bg:#f2f4fb;--panel:#fff;--line:#d5dae6;--text:#1f2937;--accent:#1a56c4;--ink:#fff;--auto:#eaf1ff;--edit:#fffbe8;--dirty:#ffd7b5}
 *{box-sizing:border-box}body{margin:0;padding:14px;background:var(--bg);color:var(--text);font:14px/1.8 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',system-ui,sans-serif}
 header,#tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}h1{flex:1;font-size:19px;margin:0;color:#d9a520}
-a.btn,button,select,#q,#pw,#webUrl{font:inherit;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-decoration:none}
+a.btn,button,select,#q,#pw{font:inherit;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-decoration:none}
 button{cursor:pointer}button.main,button[aria-pressed=true]{background:var(--accent);color:var(--ink);font-weight:700}button:disabled{opacity:.5}
 .hero{padding:14px 18px;border-radius:16px;color:#fff;background:linear-gradient(110deg,#0f5e54,#1e4fa3 60%,#6a3fb5);font-size:16px;font-weight:700}
 .note{margin:10px 0;padding:8px 14px;border-left:4px solid #e6a700;background:var(--edit);border-radius:8px;white-space:pre-line}
@@ -95,12 +95,30 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
 .topbar>#tbRec{color:var(--accent)}.tb-gap{flex:1}
 .tb-zoom{display:flex;gap:10px;align-items:center}.tb-zoom button{border:0;background:none;color:inherit;font:inherit;padding:0 4px}
 .topbar>a{background:linear-gradient(100deg,#1d6fe0,#5b3fb5);color:#fff;border:0}
-#conn,#reload{display:none!important}
+#reload{display:none!important}
 @media print{.topbar{display:none}}
 </style>
 <style>#undoBtn:disabled,#redoBtn:disabled{opacity:.4;cursor:default}</style>
+<style>
+html[data-theme=dark]{color-scheme:dark;--bg:#202124;--panel:#292a2d;--panel2:#35363a;--line:#5f6368;--text:#e8eaed;--accent:#8ab4f8;--ink:#202124;--auto:#35363a;--edit:#303134;--dirty:#6b4a2b}
+[data-theme=dark] body{--muted:#9aa0a6;--text-strong:#e8eaed;--cyan:#78d9ec;--rose:#f28b82;--amber:#fdd663}
+[data-theme=dark] #side,[data-theme=dark] .banner,[data-theme=dark] .hero{background:var(--panel);color:var(--text)}
+[data-theme=dark] .banner h1{color:#fdd663}
+[data-theme=dark] #bnFy,[data-theme=dark] .bn-pills a,[data-theme=dark] .qa input{background:var(--panel2);color:var(--text);border-color:var(--line)}
+[data-theme=dark] #bnFy{color:var(--cyan)}
+[data-theme=dark] a.nav:hover,[data-theme=dark] a.nav.on{background:var(--panel2)}
+[data-theme=dark] a.nav.on{color:#8ab4f8;border-color:#8ab4f8}
+[data-theme=dark] .note{background:var(--edit)}
+[data-theme=dark] #tabs button{background:var(--panel);color:#9aa0a6}
+[data-theme=dark] #tabs button[aria-pressed=true]{background:var(--panel2);color:#e8eaed}
+[data-theme=dark] section.dl,[data-theme=dark] section.lc{--tint:var(--panel2)}
+[data-theme=dark] section h2,[data-theme=dark] section th{color:var(--text)}
+[data-theme=dark] section.dl tbody tr:nth-child(even),[data-theme=dark] section.lc tbody tr:nth-child(even){background:#303134}
+[data-theme=dark] .cards div:nth-child(n){background:var(--panel2);color:var(--text)}
+</style>
+<style>#heroCal .cal-grid span.dow,.banner #heroCal .cal-grid span.dow{width:auto;font-size:.9em}</style>
 </head><body>
-<div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#17181b;color:#eee;display:grid;place-items:center">
+<div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#202124;color:#e8eaed;display:grid;place-items:center">
 <form id="gateForm" style="display:grid;gap:10px;width:min(300px,90vw);font:15px/1.7 'Noto Sans Myanmar',sans-serif">
 <b id="gateTitle"></b><input id="gatePin" type="password" minlength="4" required autocomplete="off" style="padding:9px;font:inherit">
 <button style="padding:9px;font:inherit;cursor:pointer">ဝင်မည်</button><small id="gateMsg" style="color:#ff9d9d"></small>
@@ -138,13 +156,13 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
 <span id="tbDate"></span><span id="tbTime"></span><span id="tbSync">● Sync: —</span><span id="tbRec"></span>
 <span class="tb-gap"></span>
 <span class="tb-zoom"><button type="button" id="tbOut" aria-label="Zoom out">−</button><b id="tbZoom">100%</b><button type="button" id="tbIn" aria-label="Zoom in">+</button></span>
-<button type="button" id="tbLang">မြန်မာ | English</button><button type="button" id="tbUrl">⇄ Sync URL</button><button type="button" id="undoBtn" title="Undo (Ctrl+Z)">↶ Undo</button><button type="button" id="redoBtn" title="Redo (Ctrl+Y)">↷ Redo</button><button type="button" id="tbRefresh">↻ Refresh</button><button type="button" id="tbPrint">🖨️ Print</button><a href="index.html#view=viewEntry">+ ထည့်မည်</a>
+<button type="button" id="tbLang">မြန်မာ | English</button><button type="button" id="undoBtn" title="Undo (Ctrl+Z)">↶ Undo</button><button type="button" id="redoBtn" title="Redo (Ctrl+Y)">↷ Redo</button><button type="button" id="tbRefresh">↻ Refresh</button><button type="button" id="tbPrint">🖨️ Print</button><a href="index.html#view=viewEntry">+ ထည့်မည်</a>
 </div>
 <div class="banner"><div class="bn-top"><div class="bn-ico">🏔️</div><div><span id="bnFy"></span><h1>DL &amp; LC မှတ်တမ်း</h1></div>
-<div class="hero-time"><svg id="heroClock" viewBox="-60 -60 120 120" role="img" aria-label="Clock"></svg><div id="heroCal"></div></div></div><div class="bn-pills"><a href="index.html#view=viewReport">📊 Dashboard</a><a href="index.html#view=viewEntry">✍️ မှတ်တမ်းအသစ်</a><a href="index.html#view=viewOutgoing">✉️ ထွက်စာများ</a><a href="index.html#view=viewForms">🖨️ Form များ &amp; Print</a><a href="index.html#view=viewSalary">💼 လစာ&amp;ဝန်ထမ်း HUB</a><a href="index.html#view=viewSheets">🗂️ Sheet Directory</a></div></div>
-<header><input id="q" type="search" placeholder="ရှာရန်..."><button id="conn" type="button">⚙ Web URL</button><button id="reload" type="button">⟳ Reload</button><button id="save" class="main" type="button" disabled>Save / Update</button></header>
+<div class="hero-time"><svg id="heroClock" viewBox="-60 -60 120 120" role="img" aria-label="Clock"></svg><div id="heroCal"></div></div></div><div class="bn-pills"><a href="index.html#view=viewReport">📊 Dashboard</a><a href="index.html#view=viewEntry">✍️ မှတ်တမ်းအသစ်</a><a href="index.html#view=viewOutgoing">✉️ ထွက်စာများ</a><a href="index.html#view=viewForms">🖨️ Form များ &amp; Print</a><a href="index.html#view=viewSalary">💼 လစာနှင့်ဝန်ထမ်း</a><a href="index.html#view=viewSheets">🗂️ Sheet Directory</a></div></div>
+<header><input id="q" type="search" placeholder="ရှာရန်..."><button id="reload" type="button">⟳ Reload</button><button id="save" class="main" type="button" disabled>Save / Update</button></header>
 <div id="tools" class="hidden"><select id="orient"><option value="landscape">A4 Landscape</option><option value="portrait">A4 Portrait</option></select><button id="xlsx" type="button">📥 Excel</button><button id="print" type="button">🖨️ Print</button><span>(☑ ရွေးထားသော row များသာ၊ မရွေးလျှင် အားလုံး)</span><span id="colsBox"></span></div>
-<form id="login" class="hidden"><label for="webUrl">Web App URL</label><input id="webUrl" type="url" required><label for="pw">Server Password</label><input id="pw" type="password" required><button class="main">ဝင်မည်</button></form>
+<form id="login" class="hidden"><label for="pw">Server Password</label><input id="pw" type="password" required><button class="main">ဝင်မည်</button></form>
 <nav id="tabs" role="tablist"></nav>
 <p id="msg" class="hidden" role="alert"></p><div id="wrap" class="hidden"></div><div id="spin" class="hidden"><i></i></div><div id="toast" class="hidden" role="alert"></div>
 </main></div>
@@ -155,10 +173,16 @@ const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw3SyghvwY5Q75X1Vwr
 const $ = id => document.getElementById(id);
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
-let url = localStorage.getItem('popaUrl') || (saved && saved.url) || DEFAULT_URL;
+const MASTER_URL_KEY = 'popa_master_sync_url';   // set on index.html only
+let url = localStorage.getItem(MASTER_URL_KEY) || (saved && saved.url) || DEFAULT_URL;
 let token = (saved && saved.token) || sessionStorage.getItem('salaryToken') || '';
 document.documentElement.dataset.theme = (saved && saved.theme) || 'dark';
 let data = null, edits = new Map();
+function toMyanmarDigits(str) {
+  const myanmarDigits = ['၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉'];
+  return str.toString().replace(/[0-9]/g, function(w) { return myanmarDigits[+w]; });
+}
+const toWesternDigits = str => String(str).replace(/[၀-၉]/g, d => d.charCodeAt(0) - 0x1040);
 
 function toast(msg, err){
   const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : '';
@@ -174,7 +198,6 @@ async function api(body){
   } finally { $('spin').className = 'hidden'; }
 }
 function showLogin(){
-  $('webUrl').value = url;
   token = ''; $('tools').classList.add('hidden'); $('tabs').replaceChildren(); $('login').classList.remove('hidden'); $('wrap').classList.add('hidden');
 }
 async function request(body){
@@ -248,7 +271,8 @@ function recalc(){
     const stale = x.v === null && (x.changed || touched);
     td.classList.toggle('stale', stale);
     td.title = stale ? 'Save ပြီးမှ update ဖြစ်မည်' : data.formulas[r][c];
-    td.textContent = x.changed && x.v !== null ? fmtNum(x.v, placesAt(r)) : shown(r, c);
+    td.dataset.raw = x.changed && x.v !== null ? fmtNum(x.v, placesAt(r)) : shown(r, c);
+    td.textContent = toMyanmarDigits(td.dataset.raw);
   });
   $('save').disabled = !edits.size;
   $('save').textContent = 'Save / Update' + (edits.size ? ` (${edits.size})` : '');
@@ -343,11 +367,24 @@ function render(){
         if (isDate){ input.type = 'date'; input.onclick = () => { try { input.showPicker(); } catch(e){} }; }
         if (list) input.append(...[...new Set([val, '', ...list])].map(x => new Option(x, x)));
         else input.placeholder = label(sec,c).includes('ရက်စွဲ') ? 'dd-mm-yyyy' : '';
-        input.value = isDate ? toIso(edits.has(k) ? edits.get(k) : val) : (edits.has(k) ? edits.get(k) : val);
+        const current = edits.has(k) ? edits.get(k) : val;
+        input.value = isDate ? toIso(current) : list ? current : toMyanmarDigits(current);
         input.setAttribute('aria-label', label(sec,c));
         input.oninput = () => {
-          const v = isDate ? toDmy(input.value) : input.value;
-          (isDate ? toIso(v) === toIso(val) : v === val) ? edits.delete(k) : edits.set(k, v);
+          let v = isDate ? toDmy(input.value) : input.value, same;
+          if (isDate) same = toIso(v) === toIso(val);
+          else if (list) same = v === val;
+          else {
+            const shownText = toMyanmarDigits(v);
+            if (shownText !== v){   // same length, so the cursor stays put
+              const a = input.selectionStart, b = input.selectionEnd;
+              input.value = shownText; input.setSelectionRange(a, b);
+            }
+            // the sheet gets 0-9, unless this cell already held Myanmar digits
+            same = shownText === toMyanmarDigits(val);
+            v = /[၀-၉]/.test(val) ? shownText : toWesternDigits(shownText);
+          }
+          same ? edits.delete(k) : edits.set(k, v);
           td.classList.toggle('dirty', edits.has(k));
           recalc(); totals();
         };
@@ -399,11 +436,11 @@ function columnPicker(){
 }
 function filter(){
   columnPicker();
-  const q = $('q').value.trim().toLowerCase();
+  const q = toWesternDigits($('q').value.trim().toLowerCase());
   $('wrap').querySelectorAll('section').forEach(box => {
     box.classList.toggle('hidden', box.dataset.n !== pill);
     box.querySelectorAll('tbody tr').forEach(tr => {
-      const text = data.values[tr.dataset.r].join(' ').toLowerCase();
+      const text = toWesternDigits(data.values[tr.dataset.r].join(' ').toLowerCase());
       tr.classList.toggle('hidden', q ? !text.includes(q) : !!tr.dataset.spare);
     });
     box.querySelectorAll('[data-col]').forEach(x => x.classList.toggle('hidden', hiddenCols.has(box.dataset.n + ':' + x.dataset.col)));
@@ -418,7 +455,9 @@ function chosen(){
     if (!cols.length || !rows.length) return;
     out.push({ title:sec.title, head:cols.map(c => label(sec,c)), body:rows.map(r => cols.map(c => {
       const td = box.querySelector(`td[data-r="${r}"][data-c="${c}"]`), inp = td.querySelector('input,select');
-      return inp ? (inp.type === 'date' ? toDmy(inp.value) : inp.value) : td.textContent;
+      if (!inp) return td.dataset.raw ?? shown(r, c);
+      if (inp.type === 'date') return toDmy(inp.value);
+      return inp.tagName === 'SELECT' ? inp.value : (edits.get(r+':'+c) ?? shown(r, c));
     })) });
   });
   if (!out.length) toast('ထုတ်ရန် ဒေတာ မရွေးရသေးပါ', true);
@@ -450,7 +489,7 @@ function printData(){
   const list = chosen(); if (!list.length) return;
   const w = window.open('', '_blank');
   if (!w){ toast('Pop-up ကို ခွင့်ပြုပါ', true); return; }
-  const e = v => String(v).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
+  const e = v => toMyanmarDigits(v).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
   const tr = (row, tag) => '<tr>' + row.map(v => `<${tag}${/^-?[\d,]+\.\d+$|^-?\d{1,3}(,\d{3})+$/.test(v) ? ' style="text-align:right"' : ''}>${e(v)}</${tag}>`).join('') + '</tr>';
   w.document.write(`<!doctype html><meta charset="utf-8"><title>DL &amp; LC</title><style>${$('pyFont').textContent}@page{size:A4 ${$('orient').value};margin:10mm}body{font:11px/1.7 'Pyidaungsu','Myanmar Text',sans-serif}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #444;padding:3px 5px}tr{break-inside:avoid}</style>`
     + list.map(s => `<h3>${e(s.title)}</h3><table><thead>${tr(s.head,'th')}</thead><tbody>${s.body.map(r => tr(r,'td')).join('')}</tbody></table>`).join(''));
@@ -497,7 +536,7 @@ function updateFyLabel(){} // banner label is set once above
   let shown = '';
   function calendar(now){
     const y = now.getFullYear(), m = now.getMonth(), loc = lang === 'my' ? 'my-MM' : 'en-US';
-    const dows = lang === 'my' ? ['နွေ','လာ','ဂါ','ဟူး','တေး','ကြာ','နေ'] : ['Su','Mo','Tu','We','Th','Fr','Sa'];
+    const dows = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     let cells = dows.map((d,i) => `<span class="dow${i ? '' : ' sun'}">${d}</span>`).join('');
     const first = new Date(y, m, 1).getDay(), days = new Date(y, m+1, 0).getDate();
     cells += '<span></span>'.repeat(first);
@@ -524,7 +563,6 @@ function updateFyLabel(){} // banner label is set once above
 })();
 $('xlsx').onclick = exportExcel; $('print').onclick = printData;
 $('q').oninput = () => data && filter();
-$('conn').onclick = showLogin;
 $('reload').onclick = () => { if (!edits.size || confirm('Save မလုပ်ရသေးသော ပြင်ဆင်ချက်များ ပျက်ပါမည်။ ဆက်လုပ်မလား?')) token ? request({action:'dlGet'}) : showLogin(); };
 $('save').onclick = () => request({ action:'dlSave', changes:[...edits].map(([k,val]) => {
   const [r,c] = k.split(':').map(Number);
@@ -532,12 +570,9 @@ $('save').onclick = () => request({ action:'dlSave', changes:[...edits].map(([k,
 }) });
 $('login').onsubmit = async e => {
   e.preventDefault();
-  url = $('webUrl').value.trim();
   try {
     token = (await api({ action:'login', password:$('pw').value })).token;
     $('pw').value = '';
-    localStorage.setItem('popaUrl', url);
-    if (saved) saved.url = url;
     if (saved){ saved.token = token; localStorage.setItem(KEY, JSON.stringify(saved)); }
     else sessionStorage.setItem('salaryToken', token);
     // Keep unsaved edits after a session timeout
@@ -547,6 +582,12 @@ $('login').onsubmit = async e => {
 };
 addEventListener('beforeunload', e => { if (edits.size) e.preventDefault(); });
 token ? request({ action:'dlGet' }) : showLogin();
+// The Master Link was changed on index.html while this page is open
+addEventListener('storage', e => {
+  if (e.key !== MASTER_URL_KEY || !e.newValue || e.newValue === url) return;
+  if (edits.size){ toast('Sync URL ပြောင်းထားပါသည်။ Save မလုပ်ရသေးသော ပြင်ဆင်ချက်ရှိ၍ Refresh နှိပ်မှ URL အသစ်ကို သုံးပါမည်။', true); return; }
+  location.reload();
+});
 </script>
 <script>
 /* ---- Top line, as on the dashboard ---- */
@@ -558,14 +599,13 @@ token ? request({ action:'dlGet' }) : showLogin();
   const step = d => { zoom = Math.min(160, Math.max(70, zoom + d)); try { localStorage.setItem('popaPageZoom', zoom); } catch(e){} applyZoom(); };
   function tick(){
     const now = new Date();
-    set('tbDate', '📅 ' + now.toLocaleDateString(lang === 'my' ? 'my-MM' : 'en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric'}));
+    set('tbDate', '📅 ' + now.toLocaleDateString(lang === 'my' ? 'my-MM-u-nu-latn' : 'en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric'}));
     set('tbTime', '🕘 ' + now.toLocaleTimeString('en-US'));
     if (data && data !== synced){ synced = data; set('tbSync', '🟢 Sync: ' + now.toLocaleString('en-US')); }
   }
   set('tbRec', 'Records: ' + ((saved && saved.report && saved.report.transactions) || []).length);
   $('tbOut').onclick = () => step(-10);
   $('tbIn').onclick = () => step(10);
-  $('tbUrl').onclick = () => showLogin();
   $('tbPrint').onclick = () => $('print').click();
   // Reloading the page fetches the sheet again
   $('tbRefresh').onclick = () => {
@@ -637,6 +677,25 @@ token ? request({ action:'dlGet' }) : showLogin();
   // a submitted or cleared entry form starts a fresh history
   document.addEventListener('reset', () => { undo.length = redo.length = 0; refresh(); }, true);
   refresh();
+})();
+</script>
+<script>
+/* ---- Myanmar digits for all on-screen text, except the banner ---- */
+(function(){
+  const SKIP = '.banner, #tbDate, #tbTime, #tbZoom, #tbSync, .hero, script, style, textarea';
+  function text(node){
+    if (!node.parentElement || node.parentElement.closest(SKIP)) return;
+    const next = toMyanmarDigits(node.nodeValue);
+    if (next !== node.nodeValue) node.nodeValue = next;
+  }
+  function walk(root){
+    if (root.nodeType === Node.TEXT_NODE){ text(root); return; }
+    if (root.nodeType !== Node.ELEMENT_NODE || root.closest(SKIP)) return;
+    root.childNodes.forEach(walk);
+  }
+  walk(document.body);
+  new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? text(m.target) : m.addedNodes.forEach(walk)))
+    .observe(document.body, { subtree:true, childList:true, characterData:true });
 })();
 </script>
 </body>

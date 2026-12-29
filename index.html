@@ -12,13 +12,13 @@
       /* Google Chrome Dark Theme Core */
       --bg:#202124;
       --panel:#292a2d;
-      --panel2:#323338;
+      --panel2:#35363a;
       --hover:#3c4043;
       --line:#3c4043;
       --line-strong:#5f6368;
       --text:#e8eaed;
-      --text-strong:#f8fafc;
-      --muted:#a6acb3;
+      --text-strong:#e8eaed;
+      --muted:#9aa0a6;
       --accent:#8ab4f8;
       --accent-ink:#162030;
       --shadow:0 10px 28px rgba(0,0,0,.38);
@@ -502,6 +502,7 @@
       padding:10px 12px;border-radius:11px;margin:8px 0 10px;
       background:color-mix(in srgb, var(--panel) 65%, transparent);
       border:1px solid var(--line);
+      text-align:center;
     }
     .sum-balance-box small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
     .sum-balance-val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
@@ -631,7 +632,7 @@
     .legend-btn[data-cat="staff"]   {background:var(--rose-soft);  border-color:var(--rose-bd);  color:var(--rose)}
     .legend-btn[data-cat="all"]     {background:var(--purple-soft);border-color:var(--purple-bd);color:var(--purple)}
 
-    .hidden{display:none}
+    .hidden{display:none !important}
 
     /* Modal */
     .modal-bg{
@@ -703,7 +704,7 @@
       display:flex;flex-wrap:wrap;gap:7px;align-items:center;
       margin-top:10px;font-size:12.5px;
     }
-    .active-filter-bar.hidden{display:none}
+    .active-filter-bar.hidden{display:none !important}
     .af-chip{
       display:inline-flex;align-items:center;gap:6px;
       padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;
@@ -828,9 +829,10 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap">
 <style>#undoBtn:disabled,#redoBtn:disabled{opacity:.4;cursor:default}</style>
+<style>#heroCal .cal-grid span.dow,.banner #heroCal .cal-grid span.dow{width:auto;font-size:.9em}</style>
 </head>
 <body>
-<div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#17181b;color:#eee;display:grid;place-items:center">
+<div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#202124;color:#e8eaed;display:grid;place-items:center">
 <form id="gateForm" style="display:grid;gap:10px;width:min(300px,90vw);font:15px/1.7 'Noto Sans Myanmar',sans-serif">
 <b id="gateTitle"></b><input id="gatePin" type="password" minlength="4" required autocomplete="off" style="padding:9px;font:inherit">
 <button style="padding:9px;font:inherit;cursor:pointer">ဝင်မည်</button><small id="gateMsg" style="color:#ff9d9d"></small>
@@ -1010,7 +1012,7 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
           <button class="hero-pill-btn" data-view="viewEntry" data-accent="green" type="button">✍️ မှတ်တမ်းအသစ်</button>
           <button class="hero-pill-btn" data-view="viewOutgoing" data-accent="amber" type="button">📨 ထွက်စာများ</button>
           <button class="hero-pill-btn" data-view="viewForms" data-accent="cyan" type="button">🖨️ Form များ &amp; Print</button>
-          <button class="hero-pill-btn" data-view="viewSalary" data-accent="purple" type="button">💼 လစာ&amp;ဝန်ထမ်း HUB</button>
+          <button class="hero-pill-btn" data-view="viewSalary" data-accent="purple" type="button">💼 လစာနှင့်ဝန်ထမ်း</button>
           <button class="hero-pill-btn" data-view="viewSheets" data-accent="rose" type="button">🗂️ Sheet Directory</button>
         </div>
       </div>
@@ -1031,7 +1033,13 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
               <p id="dashSub">ပုပ္ပားတောင်ဥယျာဉ်၊ မင်းစုံတောင်ဘေးမဲ့တော နှင့် နှစ်ခုပေါင်း ချထားငွေ/သုံးငွေ/ကျန်ငွေ နှိုင်းယှဉ်ချက်</p>
             </div>
           </div>
-          <span class="badge">FY 2026–2027</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <div class="seg-toggle no-print" id="decToggle" role="group" aria-label="Decimal places">
+              <button type="button" class="seg-btn" data-dec="2">ဒဿမ 2 နေရာ</button>
+              <button type="button" class="seg-btn" data-dec="3">ဒဿမ 3 နေရာ</button>
+            </div>
+            <span class="badge">FY 2026–2027</span>
+          </div>
         </div>
 
         <div class="grid3" id="summaryCards"></div>
@@ -1161,7 +1169,8 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
               </label>
               <label>Txn_Date (ရက်စွဲ) <input type="date" name="date" id="fDate" required /></label>
               <label>Month_Key (YYYY-MM) <select name="month" id="fMonth"></select></label>
-              <label>Alloc_Type <select name="allocType" id="fAllocType"></select></label>
+              <label id="fAllocWrap">ခွဲဝေအမျိုးအစား <select name="allocType" id="fAllocType"></select></label>
+              <label id="fChequeWrap" class="hidden">Cheque No. <input type="text" name="chequeNo" id="fCheque" autocomplete="off" /></label>
               <label>Account_ID (ခေါင်းစဉ်ရွေးရန်) <select name="accountSelect" id="fAccountSelect"></select></label>
               <label>Account_ID <span class="opt-hint">(ကိုယ်တိုင်ရိုက်ထည့်ရန်)</span> <input type="text" name="account" id="fAccount" required /></label>
               <label>Amount_MMK (+/- ကျပ်) <input type="number" step="any" name="amount" id="fAmount" required placeholder="ဥပမာ 250000" /></label>
@@ -1326,7 +1335,7 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
 <!-- Sync Modal (outside appShell so it stays centered regardless of zoom level) -->
 <div id="syncModal" class="modal-bg">
   <div class="modal">
-    <h3>🔄 Google Apps Script Sync</h3>
+    <h3>🔄 Master SyncURL (Google Apps Script)</h3>
     <div class="form-grid" style="grid-template-columns:1fr">
       <label>Web App URL (/exec) <input type="url" id="mUrl" /></label>
       <label>Server Password <input type="password" id="mPass" placeholder="Popa@2026" /></label>
@@ -1342,10 +1351,12 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
 <div class="modal-bg" id="pendingModal"><div class="modal" style="max-width:760px;width:94vw;max-height:90vh;overflow:auto">
 <h3>⏳ မပို့ရသေးသော မှတ်တမ်းများ (Pending)</h3><div id="pdList"></div>
 <div class="modal-actions"><button type="button" id="pdClose">ပိတ်မည်</button><button type="button" id="pdAll">အားလုံး ပို့မည်</button></div></div></div>
-<div class="modal-bg" id="editModal"><div class="modal"><h3>မှတ်တမ်း ပြင်ဆင်ရန်</h3><div id="edInfo" class="filter-hint"></div><form id="edForm"><label>ရက်စွဲ<input id="edDate" type="date" ></label><label>Month_Key<input id="edMonth" type="month" ></label><label>Account_ID<input id="edAccount" type="text" list="edAccounts" required></label><datalist id="edAccounts"></datalist><label id="edTypeWrap">Alloc_Type<select id="edType"></select></label><label>ပမာဏ (MMK)<input id="edAmount" type="number" min="0" step="any" required></label><label>အမိန့်စာအမှတ်<input id="edRef" type="text" ></label><label>မှတ်ချက်<input id="edNote" type="text" ></label><div class="modal-actions"><button type="button" id="edCancel">မလုပ်တော့ပါ</button><button type="submit" id="edSave">သိမ်းမည်</button></div></form></div></div>
+<div class="modal-bg" id="editModal"><div class="modal"><h3>မှတ်တမ်း ပြင်ဆင်ရန်</h3><div id="edInfo" class="filter-hint"></div><form id="edForm"><label>ရက်စွဲ<input id="edDate" type="date" ></label><label>Month_Key<input id="edMonth" type="month" ></label><label>Account_ID<input id="edAccount" type="text" list="edAccounts" required></label><datalist id="edAccounts"></datalist><label id="edTypeWrap">ခွဲဝေအမျိုးအစား<select id="edType"></select></label><label>ပမာဏ (MMK)<input id="edAmount" type="number" min="0" step="any" required></label><label>အမိန့်စာအမှတ်<input id="edRef" type="text" ></label><label>မှတ်ချက်<input id="edNote" type="text" ></label><div class="modal-actions"><button type="button" id="edCancel">မလုပ်တော့ပါ</button><button type="submit" id="edSave">သိမ်းမည်</button></div></form></div></div>
 <script>
 const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbw3SyghvwY5Q75X1Vwrtrx0i38H8rFgtJRHHy6Q1DZWgHOQdfrzOcXyeCQsZl0ZGJeg/exec';
 const STORAGE_KEY = 'popa_budget_hub_v4_5';
+const MASTER_URL_KEY = 'popa_master_sync_url';   // shared with all other pages
+const masterUrl = () => localStorage.getItem(MASTER_URL_KEY) || '';
 const LEGACY_KEYS = ['popa_budget_hub_v4_4', 'popa_budget_hub_v4_3', 'popa_budget_hub_v4_2', 'popa_budget_hub_v4_1', 'popa_budget_hub_v4_0'];
 const ZOOM_LEVELS = [50, 67, 75, 80, 90, 100, 110, 125, 133, 150, 175, 200];
 
@@ -1460,7 +1471,8 @@ function loadLocal(){
     }
     const obj = JSON.parse(raw || '{}');
     return {
-      url: obj.url || DEFAULT_URL,
+      url: masterUrl() || obj.url || DEFAULT_URL,
+      dec: obj.dec === 3 ? 3 : 2,
       sheetId: obj.sheetId || '',
       sheetGids: obj.sheetGids && typeof obj.sheetGids === 'object' ? obj.sheetGids : {},
       sheetList: Array.isArray(obj.sheetList) ? obj.sheetList : [],
@@ -1476,7 +1488,7 @@ function loadLocal(){
     };
   }catch(_){
     return {
-      url:DEFAULT_URL, sheetId:'', sheetGids:{}, sheetList:[], outgoingSheets:[], theme:'dark', zoom:100, token:'', lastSync:'',
+      url:masterUrl() || DEFAULT_URL, dec:2, sheetId:'', sheetGids:{}, sheetList:[], outgoingSheets:[], theme:'dark', zoom:100, token:'', lastSync:'',
       pending:[], cfg:{fiscalYear:'2026-2027',months:DEFAULT_MONTHS,allocTypes:DEFAULT_ALLOC_TYPES,accounts:DEFAULT_ACCOUNTS},
       report:null, activeSheet:'Form-KBZ-ပုပ္ပား'
     };
@@ -1670,8 +1682,8 @@ function applyLanguage(){
 
 function updateClock(){
   const now = new Date();
-  document.getElementById('clockDate').textContent = '📅 ' + now.toLocaleDateString('en-GB', {weekday:'short',day:'2-digit',month:'short',year:'numeric'});
-  document.getElementById('clockTime').textContent = '🕒 ' + now.toLocaleTimeString();
+  document.getElementById('clockDate').textContent = '📅 ' + now.toLocaleDateString('en-GB-u-nu-latn', {weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('clockTime').textContent = '🕒 ' + now.toLocaleTimeString('en-US');
 }
 setInterval(updateClock, 1000); updateClock();
 
@@ -1778,9 +1790,9 @@ function renderOutgoingSection(){
 }
 
 function renderSidebarQuickAccess(){
-  const q = (document.getElementById('sideQuickSearch').value || '').trim().toLowerCase();
+  const q = toWesternDigits((document.getElementById('sideQuickSearch').value || '').trim().toLowerCase());
   const allQuick = getQuickAccessSheets();
-  const list = allQuick.filter(n => !q || n.toLowerCase().includes(q));
+  const list = allQuick.filter(n => !q || toWesternDigits(n.toLowerCase()).includes(q));
   document.getElementById('sideQuickCount').textContent = allQuick.length;
 
   const box = document.getElementById('sideQuickList');
@@ -1797,9 +1809,9 @@ function renderSidebarQuickAccess(){
 }
 
 function renderFormsQuickAccess(){
-  const q = (document.getElementById('formQuickSearch').value || '').trim().toLowerCase();
+  const q = toWesternDigits((document.getElementById('formQuickSearch').value || '').trim().toLowerCase());
   const quickAll = getQuickAccessSheets();
-  const filtered = quickAll.filter(n => !q || n.toLowerCase().includes(q));
+  const filtered = quickAll.filter(n => !q || toWesternDigits(n.toLowerCase()).includes(q));
   document.getElementById('formQuickCount').textContent = quickAll.length + ' Sheets';
 
   const chipsEl = document.getElementById('formChips');
@@ -1829,7 +1841,7 @@ function renderFormsQuickAccess(){
 function renderHubSection(){
   const hubAll = getHubSheets();
   const cat = document.getElementById('hubCatFilter').value;
-  const q = (document.getElementById('hubSearch').value || '').trim().toLowerCase();
+  const q = toWesternDigits((document.getElementById('hubSearch').value || '').trim().toLowerCase());
   document.getElementById('hubCountBadge').textContent = hubAll.length + ' Sheets';
 
   document.querySelectorAll('#hubLegendPills .legend-btn').forEach(btn => {
@@ -1840,7 +1852,7 @@ function renderHubSection(){
   const list = hubAll.filter(n => {
     const sub = hubSubCategory(n);
     if (cat !== 'all' && sub !== cat) return false;
-    if (q && !n.toLowerCase().includes(q)) return false;
+    if (q && !toWesternDigits(n.toLowerCase()).includes(q)) return false;
     return true;
   });
 
@@ -1853,12 +1865,12 @@ function renderHubSection(){
 
 function renderAllSheetsDirectory(){
   const cat = document.getElementById('sheetCatFilter').value;
-  const q = (document.getElementById('sheetSearch').value || '').trim().toLowerCase();
+  const q = toWesternDigits((document.getElementById('sheetSearch').value || '').trim().toLowerCase());
   const all = getAllSheetNames();
   const tagMap = { outgoing:'ထွက်စာ', quick_access:'FORM/DL', hub:'HUB', vehicles:'ASSET', other:'OTHER' };
   const list = all.filter(n => {
     const label = getSheetDisplayName(n).toLowerCase();
-    return (cat === 'all' || categorizeSheet(n) === cat) && (!q || n.toLowerCase().includes(q) || label.includes(q));
+    return (cat === 'all' || categorizeSheet(n) === cat) && (!q || toWesternDigits(n.toLowerCase()).includes(q) || toWesternDigits(label).includes(q));
   });
   document.getElementById('allSheetsCountBadge').textContent = list.length + ' / ' + all.length;
   const grid = document.getElementById('allSheetsGrid');
@@ -1928,7 +1940,18 @@ function resolveTitle(id, t){
   if (e && !isMeaninglessTitle(k,e.title)) return e.title;
   return !isMeaninglessTitle(k,t) ? String(t).trim() : k;
 }
-function fmt(n){ return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0}); }
+function toMyanmarDigits(str) {
+  const myanmarDigits = ['၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉'];
+  return str.toString().replace(/[0-9]/g, function(w) { return myanmarDigits[+w]; });
+}
+const toWesternDigits = str => String(str).replace(/[၀-၉]/g, d => d.charCodeAt(0) - 0x1040);
+// Tables and cards: fixed 2 or 3 decimals
+function fmt(n){
+  const d = S.dec === 3 ? 3 : 2;
+  return (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:d, maximumFractionDigits:d});
+}
+// Charts: full number, decimals only when the value has them
+function fmtPlain(n){ return (Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:S.dec === 3 ? 3 : 2}); }
 
 function updatePendingBadge(){
   const n = (S.pending || []).length;
@@ -1941,6 +1964,9 @@ function updateTargetLedgerBadge(){
   const park = document.getElementById('fPark').value || 'popa';
   const kind = document.getElementById('fKind').value || 'expense';
   const sh = (LEDGER_MAP[park] && LEDGER_MAP[park][kind]) || '04_Exp_Ledger';
+  const isExpense = kind === 'expense';
+  document.getElementById('fAllocWrap').classList.toggle('hidden', isExpense);
+  document.getElementById('fChequeWrap').classList.toggle('hidden', !isExpense);
   const badge = document.getElementById('targetLedgerBadge');
   badge.textContent = 'Target Ledger: ' + sh;
   badge.className = 'badge ' + (park === 'minzontaung' ? '' : 'b-green');
@@ -1955,7 +1981,7 @@ function populateEntryOptions(){
   const fMonth = document.getElementById('fMonth');
   const prevMonth = fMonth.value;
   fMonth.innerHTML = DEFAULT_MONTHS.map(m => `<option value="${m.key}">${m.key} (${m.quarter})</option>`).join('');
-  if (prevMonth) fMonth.value = prevMonth;
+  if (prevMonth) fMonth.value = prevMonth; else syncMonthToDate();
 
   const fAlloc = document.getElementById('fAllocType');
   const prevAlloc = fAlloc.value;
@@ -2206,7 +2232,7 @@ function renderAccountSection(){
   const catalog = buildAccountCatalog(active, rep);
   const txReady = hasTxData(rep);
   const hideZero = document.getElementById('hideZeroChk').checked;
-  const q = (document.getElementById('accSearch').value || '').trim().toLowerCase();
+  const q = toWesternDigits((document.getElementById('accSearch').value || '').trim().toLowerCase());
 
   document.getElementById('modeAccountBtn').classList.toggle('active', accViewMode === 'account');
   document.getElementById('modeMonthBtn').classList.toggle('active', accViewMode === 'month');
@@ -2235,7 +2261,7 @@ function renderAccountSection(){
     const title = resolveTitle(a.id, a.title);
     if (accAccountFilter !== 'all' && a.id !== accAccountFilter) return false;
     if (hideZero && !a.allocated && !a.spent && !a.balance) return false;
-    if (q && !String(a.id).toLowerCase().includes(q) && !title.toLowerCase().includes(q)) return false;
+    if (q && !String(a.id).toLowerCase().includes(q) && !toWesternDigits(title.toLowerCase()).includes(q)) return false;
     return true;
   };
 
@@ -2526,12 +2552,19 @@ function renderReport(){
     </div>`;
   }).join('');
 
+  document.querySelectorAll('#decToggle .seg-btn').forEach(b => {
+    const on = Number(b.dataset.dec) === S.dec;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+  });
   populateDashFilters();
   renderAccountSection();
   renderMonthSection();
   renderCharts();
   renderManage();
 }
+document.querySelectorAll('#decToggle .seg-btn').forEach(b => b.onclick = () => {
+  S.dec = Number(b.dataset.dec); saveLocal(); renderReport();
+});
 
 async function apiPost(payload){
   const res = await fetch(S.url, {method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),redirect:'follow',cache:'no-store'});
@@ -2577,7 +2610,7 @@ async function syncNow(password){
       if (Array.isArray(data.config.outgoingSheets)) S.outgoingSheets = data.config.outgoingSheets;
     }
     S.report = data.report || data;
-    S.lastSync = new Date().toLocaleString();
+    S.lastSync = new Date().toLocaleString('en-US');
     saveLocal();
     populateEntryOptions();
     renderReport();
@@ -2604,8 +2637,18 @@ document.getElementById('themeBtn').onclick = () => { S.theme = S.theme==='dark'
 document.getElementById('langBtn').onclick = () => { lang = lang==='my'?'en':'my'; applyLanguage(); renderReport(); };
 document.getElementById('syncUrlBtn').onclick = openModal;
 document.getElementById('cancelModalBtn').onclick = closeModal;
+['mUrl','mPass'].forEach(id => document.getElementById(id).addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); document.getElementById('saveSyncBtn').click(); }
+}));
+if (!masterUrl()) localStorage.setItem(MASTER_URL_KEY, S.url);
+window.addEventListener('storage', e => {
+  if (e.key === MASTER_URL_KEY && e.newValue && e.newValue !== S.url){ S.url = e.newValue; saveLocal(); if (S.token) syncNow(''); }
+});
 document.getElementById('saveSyncBtn').onclick = async () => {
-  S.url = document.getElementById('mUrl').value.trim()||DEFAULT_URL;
+  const url = document.getElementById('mUrl').value.trim()||DEFAULT_URL;
+  if (!/^https:\/\//i.test(url)){ alert('Web App URL သည် https:// ဖြင့် စရပါမည်'); return; }
+  S.url = url;
+  localStorage.setItem(MASTER_URL_KEY, url);
   const p = document.getElementById('mPass').value;
   saveLocal(); closeModal(); await syncNow(p);
 };
@@ -2713,8 +2756,25 @@ document.getElementById('monthAccountFilter').onchange = e => {
 document.getElementById('fPark').onchange = updateTargetLedgerBadge;
 document.getElementById('fKind').onchange = updateTargetLedgerBadge;
 document.getElementById('fAccountSelect').onchange = e => { document.getElementById('fAccount').value = e.target.value; };
+document.getElementById('entryForm').addEventListener('reset', () => setTimeout(updateTargetLedgerBadge));
+// The Cheque No. is also written into the note, so it is kept even if the server script has no column for it
+function toWire(p){
+  if (p.kind !== 'expense' || !p.chequeNo) return p;
+  return { ...p, note: [p.note, 'Cheque No: ' + p.chequeNo].filter(Boolean).join(' · ') };
+}
+// Month_Key follows Txn_Date; it can still be changed by hand afterwards
+function syncMonthToDate(){
+  const key = document.getElementById('fDate').value.slice(0,7), sel = document.getElementById('fMonth');
+  if (Array.from(sel.options).some(o => o.value === key)) sel.value = key;
+}
+function setToday(){
+  const d = new Date();
+  document.getElementById('fDate').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+  syncMonthToDate();
+}
+document.getElementById('fDate').addEventListener('change', syncMonthToDate);
 document.getElementById('resetEntryBtn').onclick = () => {
-  setTimeout(() => { document.getElementById('fDate').valueAsDate = new Date(); updateTargetLedgerBadge(); }, 10);
+  setTimeout(() => { setToday(); updateTargetLedgerBadge(); }, 10);
 };
 
 document.getElementById('entryForm').onsubmit = async e => {
@@ -2723,15 +2783,16 @@ document.getElementById('entryForm').onsubmit = async e => {
     requestId:'REQ-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),
     park:document.getElementById('fPark').value, kind:document.getElementById('fKind').value,
     date:document.getElementById('fDate').value, month:document.getElementById('fMonth').value,
-    allocType:document.getElementById('fAllocType').value, account:document.getElementById('fAccount').value.trim(),
+    allocType:document.getElementById('fKind').value === 'allocation' ? document.getElementById('fAllocType').value : '',
+    chequeNo:document.getElementById('fKind').value === 'expense' ? document.getElementById('fCheque').value.trim() : '', account:document.getElementById('fAccount').value.trim(),
     amount:Number(document.getElementById('fAmount').value), ref:document.getElementById('fRef').value.trim(),
     note:document.getElementById('fNote').value.trim(), source:'Web App v4.5'
   };
   try{
     if (!S.token) throw new Error('Not signed in');
-    const r = await apiPost({action:'addEntry',token:S.token,...payload});
+    const r = await apiPost({action:'addEntry',token:S.token,...toWire(payload)});
     if (!r.ok) throw new Error(r.error||'Save failed');
-    e.target.reset(); document.getElementById('fDate').valueAsDate = new Date();
+    e.target.reset(); setToday();
     updateTargetLedgerBadge();
     showBanner(`သိမ်းဆည်းပြီးပါပြီ (${r.sheet} Row ${r.row})။`);
     await syncNow('');
@@ -2747,7 +2808,7 @@ let chartOpen = true;
 try { chartOpen = localStorage.getItem('chartOpen') !== '0'; } catch(e){}
 const Q_MONTHS = { Q1:['2026-04','2026-05','2026-06'], Q2:['2026-07','2026-08','2026-09'], Q3:['2026-10','2026-11','2026-12'], Q4:['2027-01','2027-02','2027-03'] };
 const ALL_MONTHS = Object.values(Q_MONTHS).flat();
-const shortNum = v => Intl.NumberFormat('en', {notation:'compact', maximumFractionDigits:1}).format(v);
+const chartNum = v => toMyanmarDigits(fmtPlain(v));
 const dataLabels = {
   id: 'dataLabels',
   afterDatasetsDraw(chart){
@@ -2767,9 +2828,9 @@ const dataLabels = {
           if (share < .05) return;   // tiny slices: see tooltip
           const { x, y } = el.tooltipPosition();
           ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.fillStyle = '#fff';
-          [[shortNum(v), y - 7], [(share * 100).toFixed(1) + '%', y + 7]].forEach(([s, ty]) => { ctx.strokeText(s, x, ty); ctx.fillText(s, x, ty); });
+          [[chartNum(v), y - 7], [toMyanmarDigits((share * 100).toFixed(1)) + '%', y + 7]].forEach(([s, ty]) => { ctx.strokeText(s, x, ty); ctx.fillText(s, x, ty); });
         } else {
-          const s = shortNum(v), upright = ctx.measureText(s).width > el.width + 2;
+          const s = chartNum(v), upright = ctx.measureText(s).width > el.width + 2;
           ctx.save();
           ctx.fillStyle = Chart.defaults.color;
           ctx.translate(el.x, el.y + (v < 0 ? 1 : -1) * (upright ? ctx.measureText(s).width / 2 + 4 : 9));
@@ -2840,18 +2901,18 @@ function renderCharts(){
   if (pieChart) pieChart.destroy();
   if (barChart) barChart.destroy();
   pieChart = new Chart(el('pieChart'), { type:'doughnut', plugins:[dataLabels],
-    data:{ labels: pie.map(x => x[0]), datasets:[{ data: pie.map(x => x[1]), backgroundColor: pie.map((x,i) => `hsl(${(35+i*137)%360} 65% 58%)`) }] },
+    data:{ labels: pie.map(x => toMyanmarDigits(x[0])), datasets:[{ data: pie.map(x => x[1]), backgroundColor: pie.map((x,i) => `hsl(${(35+i*137)%360} 65% 58%)`) }] },
     options:{ maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' },
-      tooltip:{ callbacks:{ label: c => ` ${fmt(c.raw)} MMK (${pct(c.raw,total)})` } } } } });
+      tooltip:{ callbacks:{ label: c => toMyanmarDigits(` ${fmt(c.raw)} MMK (${pct(c.raw,total)})`) } } } } });
   barChart = new Chart(el('barChart'), { type:'bar', plugins:[dataLabels],
-    data:{ labels: buckets.map(b => b.label), datasets:[
+    data:{ labels: buckets.map(b => toMyanmarDigits(b.label)), datasets:[
       { label:'ချထားငွေ', data: allocData, backgroundColor:'#5b8def' },
       { label:'သုံးငွေ', data: data('expense'), backgroundColor:'#f59e0b' }] },
     options:{ maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
-      scales:{ y:{ grace:'20%', ticks:{ callback: v => Intl.NumberFormat('en',{notation:'compact'}).format(v) } } },
+      scales:{ y:{ grace:'45%', ticks:{ callback: v => chartNum(v) } } },
       plugins:{ tooltip:{ callbacks:{
-        title: c => buckets[c[0].dataIndex].full,
-        label: c => ` ${c.dataset.label}: ${fmt(c.raw)} MMK` + (c.datasetIndex ? ` (ချထားငွေ၏ ${pct(c.raw, allocData[c.dataIndex])})` : '') } } } } });
+        title: c => toMyanmarDigits(buckets[c[0].dataIndex].full),
+        label: c => toMyanmarDigits(` ${c.dataset.label}: ${fmt(c.raw)} MMK` + (c.datasetIndex ? ` (ချထားငွေ၏ ${pct(c.raw, allocData[c.dataIndex])})` : '')) } } } } });
 }
 
 /* ---- Quick Easy Fix ---- */
@@ -2859,12 +2920,12 @@ let mgRows = [], edTx = null;
 const $id = id => document.getElementById(id);
 function renderManage(){
   const v = id => $id(id).value.trim();
-  const q = v('mgQ').toLowerCase();
+  const q = toWesternDigits(v('mgQ').toLowerCase());
   mgRows = ((S.report && S.report.transactions) || []).filter(t =>
     (!v('mgPark') || t.park === v('mgPark')) && (!v('mgKind') || t.kind === v('mgKind')) &&
     (!v('mgFrom') || t.date >= v('mgFrom')) && (!v('mgTo') || (t.date && t.date <= v('mgTo'))) &&
     (!v('mgMin') || Math.abs(t.amount) >= +v('mgMin')) && (!v('mgMax') || Math.abs(t.amount) <= +v('mgMax')) &&
-    (!q || [t.id,t.account,t.title,t.ref,t.note,t.allocType,t.amount].join(' ').toLowerCase().includes(q))
+    (!q || toWesternDigits([t.id,t.account,t.title,t.ref,t.note,t.allocType,t.amount].join(' ').toLowerCase()).includes(q))
   ).sort((a,b) => String(b.date).localeCompare(String(a.date)) || b.row - a.row);
   $id('mgCount').textContent = mgRows.length + ' မှတ်တမ်း' + (mgRows.length > 200 ? ' (ပထမ ၂၀၀ ပြထားသည်၊ ရှာဖွေ၍ ကျဉ်းပါ)' : '');
   $id('mgBody').innerHTML = mgRows.slice(0,200).map((t,i) => `<tr>
@@ -2888,7 +2949,7 @@ $id('mgBody').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
   const t = mgRows[b.dataset.edit ?? b.dataset.del];
   if (b.dataset.del !== undefined){
-    if (!confirm(`Are you sure you want to delete this entry?\n\n${t.date}  ${t.account}  ${fmt(t.amount)} MMK`)) return;
+    if (!confirm(`Are you sure you want to delete this entry?\n\n` + toMyanmarDigits(`${t.date}  ${t.account}  ${fmt(t.amount)} MMK`))) return;
     b.disabled = true; await changeEntry('deleteEntry', t); return;
   }
   edTx = t;
@@ -2956,7 +3017,7 @@ document.querySelectorAll('.nav-btn[data-view], .hero-pill-btn[data-view]').forE
   let shown = '';
   function calendar(now){
     const y = now.getFullYear(), m = now.getMonth(), loc = lang === 'my' ? 'my-MM' : 'en-US';
-    const dows = lang === 'my' ? ['နွေ','လာ','ဂါ','ဟူး','တေး','ကြာ','နေ'] : ['Su','Mo','Tu','We','Th','Fr','Sa'];
+    const dows = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     let cells = dows.map((d,i) => `<span class="dow${i ? '' : ' sun'}">${d}</span>`).join('');
     const first = new Date(y, m, 1).getDay(), days = new Date(y, m+1, 0).getDate();
     cells += '<span></span>'.repeat(first);
@@ -2996,13 +3057,13 @@ function exportTable(id){
   if (!window.XLSX){ showBanner('Excel library မဖွင့်နိုင်ပါ (အင်တာနက် စစ်ပါ)', 'err'); return; }
   const t = tableInfo(id);
   const rows = [...t.table.rows].map(tr => [...tr.cells].flatMap(c => {
-    const s = c.textContent.replace(/\s+/g, ' ').trim();
+    const s = toWesternDigits(c.textContent.replace(/\s+/g, ' ').trim());
     // Amounts become numbers; account codes such as 0101 stay as text
-    const v = /^-?(0|[1-9][\d,]*)$/.test(s) ? Number(s.replace(/,/g, '')) : s;
+    const v = /^-?(0|[1-9][\d,]*)(\.\d+)?$/.test(s) ? Number(s.replace(/,/g, '')) : s;
     return [v, ...Array(c.colSpan - 1).fill('')];
   }));
-  const ws = XLSX.utils.aoa_to_sheet([[t.title], [t.filters], [], ...rows]);
-  Object.values(ws).forEach(c => { if (c && c.t === 'n') c.z = '#,##0'; });
+  const ws = XLSX.utils.aoa_to_sheet([[toWesternDigits(t.title)], [toWesternDigits(t.filters)], [], ...rows]);
+  Object.values(ws).forEach(c => { if (c && c.t === 'n') c.z = S.dec === 3 ? '#,##0.000' : '#,##0.00'; });
   ws['!cols'] = (rows[0] || []).map((_,i) => ({ wch: i === 1 ? 32 : 18 }));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, id === 'accountCard' ? 'Account' : 'Month');
@@ -3039,7 +3100,7 @@ function renderPending(){
     <div style="display:flex;flex-wrap:wrap;gap:8px">
       ${pick(i,'park','ဥယျာဉ်/ဘေးမဲ့',p.park,[['popa','ပုပ္ပား'],['minzontaung','မင်းစုံတောင်']])}
       ${pick(i,'kind','အမျိုးအစား',p.kind,[['expense','သုံးငွေ'],['allocation','ချထားငွေ']])}
-      ${p.kind === 'allocation' ? pick(i,'allocType','Alloc_Type',p.allocType,types) : ''}
+      ${p.kind === 'allocation' ? pick(i,'allocType','ခွဲဝေအမျိုးအစား',p.allocType,types) : field(i,'chequeNo','Cheque No.','text',p.chequeNo)}
       ${field(i,'date','ရက်စွဲ','date',p.date)}${field(i,'month','Month_Key','month',p.month)}
       ${field(i,'account','Account_ID','text',p.account)}${field(i,'amount','ပမာဏ','number',p.amount)}
       ${field(i,'ref','စာအမှတ်','text',p.ref)}${field(i,'note','မှတ်ချက်','text',p.note)}
@@ -3061,7 +3122,7 @@ async function sendPending(list){
       if (!S.token) throw new Error('Sync URL မှ password ဖြင့် ပြန်ဝင်ပါ');
       if (!p.account || !(p.amount > 0) || !p.date) throw new Error('ရက်စွဲ၊ Account_ID နှင့် ပမာဏ ဖြည့်ပါ');
       const { lastError, ...payload } = p;
-      const r = await apiPost({ action:'addEntry', token:S.token, ...payload });
+      const r = await apiPost({ action:'addEntry', token:S.token, ...toWire(payload) });
       if (!r.ok) throw new Error(r.error || 'Save failed');
       S.pending = S.pending.filter(x => x !== p);
       sent++;
@@ -3086,6 +3147,7 @@ $id('pdList').onchange = e => {
   const p = S.pending[i];
   p[k] = k === 'amount' ? Number(e.target.value) : e.target.value.trim();
   if (k === 'date' && p.date) p.month = p.date.slice(0,7);
+  if (k === 'kind' && p.kind === 'allocation' && !p.allocType) p.allocType = (((S.cfg && S.cfg.allocTypes) || [])[0] || {}).name || DEFAULT_ALLOC_TYPES[0];
   // an edited entry is a new request, so the server does not treat it as the old one
   p.requestId = 'REQ-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
   delete p.lastError; saveLocal(); renderPending();
@@ -3109,7 +3171,7 @@ setTimeout(() => {
 }, 0);
 applyLanguage();
 populateEntryOptions();
-document.getElementById('fDate').valueAsDate = new Date();
+setToday();
 renderReport();
 renderSheetsHub();
 if (S.token) syncNow('');
@@ -3169,6 +3231,76 @@ if (S.token) syncNow('');
   // a submitted or cleared entry form starts a fresh history
   document.addEventListener('reset', () => { undo.length = redo.length = 0; refresh(); }, true);
   refresh();
+})();
+</script>
+<script>
+/* ---- Myanmar digits for all on-screen text, except the banners. Input values are not touched. ---- */
+(function(){
+  const SKIP = '.hero-wrap, #banner, #clockDate, #clockTime, #zoomResetBtn, #lastSync, script, style, textarea';
+  const ATTRS = ['title','placeholder'];
+  const skipped = el => !el || el.closest(SKIP);
+  function text(node){
+    if (skipped(node.parentElement)) return;
+    const next = toMyanmarDigits(node.nodeValue);
+    if (next !== node.nodeValue) node.nodeValue = next;
+  }
+  function attrs(el){
+    if (skipped(el) || el.type === 'password') return;
+    ATTRS.forEach(a => {
+      const v = el.getAttribute(a);
+      if (v && /[0-9]/.test(v)) el.setAttribute(a, toMyanmarDigits(v));
+    });
+  }
+  function walk(root){
+    if (root.nodeType === Node.TEXT_NODE){ text(root); return; }
+    if (root.nodeType !== Node.ELEMENT_NODE || root.closest(SKIP)) return;
+    attrs(root);
+    root.childNodes.forEach(walk);
+  }
+  /* Typed fields SHOW Myanmar digits, while .value still gives the app 0-9 */
+  const FIELDS = 'input[type=text], input[type=search], input[type=number], input:not([type])';
+  const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  function enhance(el){
+    // left alone: the Sheet ID, and fields with a suggestion list (suggestions match 0-9)
+    if (el.mmField || el.id === 'sheetIdInput' || el.hasAttribute('list') || skipped(el)) return;
+    el.mmField = true;
+    const numeric = el.type === 'number', min = el.getAttribute('min');
+    if (numeric){ el.type = 'text'; el.inputMode = 'decimal'; }
+    const read = () => {
+      const v = toWesternDigits(native.get.call(el));
+      return numeric ? v.replace(/,/g, '').trim() : v;
+    };
+    const show = v => {
+      const next = toMyanmarDigits(v), prev = native.get.call(el);
+      if (next !== prev){
+        const a = el.selectionStart, b = el.selectionEnd, typing = document.activeElement === el && next.length === prev.length;
+        native.set.call(el, next);
+        if (typing) el.setSelectionRange(a, b);
+      }
+      if (numeric){
+        const n = read();
+        el.setCustomValidity(n !== '' && (!Number.isFinite(Number(n)) || (min !== null && Number(n) < Number(min))) ? 'ဂဏန်း မှန်ကန်စွာ ထည့်ပါ' : '');
+      }
+    };
+    Object.defineProperty(el, 'value', { configurable:true, get:read, set:v => show(v ?? '') });
+    el.addEventListener('input', () => show(native.get.call(el)));
+    el.form?.addEventListener('reset', () => setTimeout(() => show(native.get.call(el))));
+    show(native.get.call(el));
+  }
+  const enhanceAll = root => {
+    if (root.nodeType !== Node.ELEMENT_NODE) return;
+    if (root.matches(FIELDS)) enhance(root);
+    root.querySelectorAll(FIELDS).forEach(enhance);
+  };
+  enhanceAll(document.body);
+  new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(enhanceAll))).observe(document.body, { subtree:true, childList:true });
+
+  walk(document.body);
+  new MutationObserver(list => list.forEach(m => {
+    if (m.type === 'characterData') text(m.target);
+    else if (m.type === 'attributes') attrs(m.target);
+    else m.addedNodes.forEach(walk);
+  })).observe(document.body, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:ATTRS });
 })();
 </script>
 </body>
