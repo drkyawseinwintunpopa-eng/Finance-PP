@@ -796,6 +796,7 @@
 
     /* Print */
     @media print{
+      tfoot *,tr.month-group-row *{font-weight:700 !important}
       .app{zoom:1 !important;display:block;min-height:auto}
       .sidebar,.topbar,.banner,.hero-nav,.no-print,.modal-bg{display:none !important}
       .hero-wrap{background:#fff !important;box-shadow:none;border-bottom:2px solid #333}
@@ -3082,7 +3083,7 @@ function printTable(id){
     body{font-family:'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;color:#000;font-size:${orient === 'portrait' ? '10px' : '12px'}}
     h2{font-size:16px;margin:0 0 4px}p{margin:0 0 10px}
     table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:4px 7px;line-height:1.7;text-align:left}
-    .num{text-align:right}tr{break-inside:avoid}tfoot{display:table-row-group;font-weight:700}
+    .num{text-align:right}tr{break-inside:avoid}tfoot{display:table-row-group}tfoot *,tr.month-group-row *{font-weight:700}
   </style><h2>${esc(t.title)}</h2><p>${esc(t.filters)}</p>${t.table.outerHTML}`);
   w.document.close();
   w.focus();

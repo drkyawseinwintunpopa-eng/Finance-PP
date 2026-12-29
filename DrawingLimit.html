@@ -490,8 +490,10 @@ function printData(){
   const w = window.open('', '_blank');
   if (!w){ toast('Pop-up ကို ခွင့်ပြုပါ', true); return; }
   const e = v => toMyanmarDigits(v).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
-  const tr = (row, tag) => '<tr>' + row.map(v => `<${tag}${/^-?[\d,]+\.\d+$|^-?\d{1,3}(,\d{3})+$/.test(v) ? ' style="text-align:right"' : ''}>${e(v)}</${tag}>`).join('') + '</tr>';
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>DL &amp; LC</title><style>${$('pyFont').textContent}@page{size:A4 ${$('orient').value};margin:10mm}body{font:11px/1.7 'Pyidaungsu','Myanmar Text',sans-serif}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #444;padding:3px 5px}tr{break-inside:avoid}</style>`
+  // total rows print in bold: the label in one of the first columns says ပေါင်း or Total
+  const isSum = row => row.slice(0, 4).some(v => /ပေါင်း|\btotal\b/i.test(v));
+  const tr = (row, tag) => (tag === 'td' && isSum(row) ? '<tr class="sum">' : '<tr>') + row.map(v => `<${tag}${/^-?[\d,]+\.\d+$|^-?\d{1,3}(,\d{3})+$/.test(v) ? ' style="text-align:right"' : ''}>${e(v)}</${tag}>`).join('') + '</tr>';
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>DL &amp; LC</title><style>${$('pyFont').textContent}@page{size:A4 ${$('orient').value};margin:10mm}body{font:11px/1.7 'Pyidaungsu','Myanmar Text',sans-serif}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #444;padding:3px 5px}tr{break-inside:avoid}tr.sum td{font-weight:700}</style>`
     + list.map(s => `<h3>${e(s.title)}</h3><table><thead>${tr(s.head,'th')}</thead><tbody>${s.body.map(r => tr(r,'td')).join('')}</tbody></table>`).join(''));
   w.document.close(); w.focus(); w.document.fonts.ready.then(() => setTimeout(() => w.print(), 400));
 }

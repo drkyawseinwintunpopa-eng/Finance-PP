@@ -479,10 +479,12 @@ function printData(){
   if (!w){ toast('Pop-up ကို ခွင့်ပြုပြီး ထပ်နှိပ်ပါ', true); return; }
   const e = v => toMyanmarDigits(v).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
   const size = Math.max(6, Math.min(12, Math.round(($('orient').value === 'portrait' ? 100 : 145) / d.head.length)));
-  const tr = (row, tag) => '<tr>' + row.map(v => `<${tag}>${e(v)}</${tag}>`).join('') + '</tr>';
+  // total rows print in bold: the label in one of the first columns says ပေါင်း or Total
+  const isSum = row => row.slice(0, 4).some(v => /ပေါင်း|\btotal\b/i.test(v));
+  const tr = (row, tag) => (tag === 'td' && isSum(row) ? '<tr class="sum">' : '<tr>') + row.map(v => `<${tag}>${e(v)}</${tag}>`).join('') + '</tr>';
   w.document.write(`<!doctype html><meta charset="utf-8"><title>${e(d.title)}</title><style>@page{size:A4 ${$('orient').value};margin:8mm}
     body{font:${size}px/1.6 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;color:#000}h3{margin:0 0 6px;text-align:center}
-    table{width:100%;border-collapse:collapse}th,td{border:1px solid #444;padding:2px 3px;overflow-wrap:anywhere}tr{break-inside:avoid}</style>
+    table{width:100%;border-collapse:collapse}th,td{border:1px solid #444;padding:2px 3px;overflow-wrap:anywhere}tr{break-inside:avoid}tr.sum td{font-weight:700}</style>
     <h3>${e(d.title)}</h3><table><thead>${tr(d.head,'th')}</thead><tbody>${d.body.map(r => tr(r,'td')).join('')}</tbody></table>`);
   w.document.close(); w.focus(); setTimeout(() => w.print(), 400);
 }
