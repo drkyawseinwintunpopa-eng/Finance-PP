@@ -518,6 +518,9 @@
     .summary-card.mzt  .bar>i{background:linear-gradient(90deg,#1a73e8,#78d9ec)}
     .summary-card.comb .bar>i{background:linear-gradient(90deg,#8e44e8,#f79bb4)}
 
+    /* Tables: numbers line up on the right */
+    td.num,#accountCard th:nth-child(n+4),#monthCard th:nth-child(n+3){text-align:right!important}
+    #mgBody td.num{text-align:right!important}
     /* Tables */
     table{width:100%;border-collapse:separate;border-spacing:0;margin-top:10px}
     th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;line-height:1.45;vertical-align:middle}
@@ -1040,6 +1043,7 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <div class="seg-toggle no-print" id="decToggle" role="group" aria-label="Decimal places">
               <button type="button" class="seg-btn" data-dec="0">ဒဿမ 0 နေရာ</button>
+              <button type="button" class="seg-btn" data-dec="1">ဒဿမ 1 နေရာ</button>
               <button type="button" class="seg-btn" data-dec="2">ဒဿမ 2 နေရာ</button>
               <button type="button" class="seg-btn" data-dec="3">ဒဿမ 3 နေရာ</button>
             </div>
@@ -1147,7 +1151,7 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
       <!-- 2. Entry Form (Soft Emerald Tint) -->
       <section id="viewManage" class="hidden">
 <div class="card tone-rose"><h2 style="margin-top:0">🛠️ Quick Easy Fix — မှတ်တမ်း ပြင်ဆင်/ဖျက်ရန်</h2>
-<div class="dash-controls"><input type="search" id="mgQ" placeholder="ကုဒ်၊ ခေါင်းစဉ်၊ စာအမှတ်၊ မှတ်ချက် ရှာရန်..."><select id="mgPark"><option value="">ဥယျာဉ်/ဘေးမဲ့ အားလုံး</option><option value="popa">ပုပ္ပား</option><option value="minzontaung">မင်းစုံတောင်</option></select><select id="mgKind"><option value="">အမျိုးအစား အားလုံး</option><option value="allocation">ချထားငွေ</option><option value="expense">သုံးငွေ</option></select><label>မှ<input id="mgFrom" type="date" ></label><label>ထိ<input id="mgTo" type="date" ></label><label>အနည်းဆုံး<input id="mgMin" type="number" ></label><label>အများဆုံး<input id="mgMax" type="number" ></label></div><div id="mgCount" class="filter-hint"></div><div class="tbl-scroll"><table><thead><tr><th>ရက်စွဲ</th><th>ဥယျာဉ်</th><th>စာရင်း</th><th>ခေါင်းစဉ်</th><th>ပမာဏ</th><th>စာအမှတ် / မှတ်ချက်</th><th></th></tr></thead><tbody id="mgBody"></tbody></table></div></div>
+<div class="dash-controls"><input type="search" id="mgQ" placeholder="ကုဒ်၊ ခေါင်းစဉ်၊ စာအမှတ်၊ မှတ်ချက် ရှာရန်..."><select id="mgPark"><option value="">ဥယျာဉ်/ဘေးမဲ့ အားလုံး</option><option value="popa">ပုပ္ပား</option><option value="minzontaung">မင်းစုံတောင်</option></select><select id="mgKind"><option value="">အမျိုးအစား အားလုံး</option><option value="allocation">ချထားငွေ</option><option value="expense">သုံးငွေ</option></select><label>မှ<input id="mgFrom" type="date" ></label><label>ထိ<input id="mgTo" type="date" ></label><label>အနည်းဆုံး<input id="mgMin" type="number" ></label><label>အများဆုံး<input id="mgMax" type="number" ></label></div><div id="mgCount" class="filter-hint"></div><div class="tbl-scroll"><table><thead><tr><th>ရက်စွဲ</th><th>ဥယျာဉ်</th><th>စာရင်း</th><th>ခေါင်းစဉ်</th><th style="text-align:right">ပမာဏ</th><th>စာအမှတ် / မှတ်ချက်</th><th></th></tr></thead><tbody id="mgBody"></tbody></table></div></div>
 </section>
 
 <section id="viewEntry" class="hidden">
@@ -1955,6 +1959,14 @@ function fmt(n){
   const d = S.dec;
   return (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:d, maximumFractionDigits:d});
 }
+// Each table may override the page-wide setting
+let tblDec = {};
+try { tblDec = JSON.parse(localStorage.getItem('popaTableDecimals')) || {}; } catch(e){}
+const decOf = key => tblDec[key] ?? S.dec;
+function fmtT(key, n){
+  const d = decOf(key);
+  return (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:d, maximumFractionDigits:d});
+}
 // Charts: full number, decimals only when the value has them
 function fmtPlain(n){ return (Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:S.dec}); }
 
@@ -2280,9 +2292,9 @@ function renderAccountSection(){
       <td><span class="pill pill-blue" style="padding:2px 9px;font-size:12px"><strong>${esc(a.id)}</strong></span></td>
       <td><strong>${esc(resolveTitle(a.id, a.title))}</strong></td>
       <td>${fPill}</td>
-      <td class="num">${fmt(a.allocated)}</td>
-      <td class="num">${fmt(a.spent)}</td>
-      <td class="num" style="color:${a.balance < 0 ? 'var(--err)' : 'var(--green)'}">${fmt(a.balance)}</td>
+      <td class="num">${fmtT('acc', a.allocated)}</td>
+      <td class="num">${fmtT('acc', a.spent)}</td>
+      <td class="num" style="color:${a.balance < 0 ? 'var(--err)' : 'var(--green)'}">${fmtT('acc', a.balance)}</td>
       <td>
         <div class="mini-bar-wrap">
           <div class="mini-bar"><i style="width:${pct}%;background:${barClr}"></i></div>
@@ -2329,9 +2341,9 @@ function renderAccountSection(){
     const perLbl = accPeriodFilter !== 'all' ? ` · ${getPeriodDisplayLabel(accPeriodFilter)}` : '';
     document.getElementById('accountFoot').innerHTML = list.length ? `<tr>
       <td colspan="3">${my ? `စုစုပေါင်း (Total — ${list.length} ခေါင်းစဉ်${esc(perLbl)})` : `Total (${list.length} accounts${esc(perLbl)})`}</td>
-      <td class="num">${fmt(totA)}</td>
-      <td class="num">${fmt(totS)}</td>
-      <td class="num" style="color:${totB < 0 ? 'var(--err)' : 'var(--green)'}">${fmt(totB)}</td>
+      <td class="num">${fmtT('acc', totA)}</td>
+      <td class="num">${fmtT('acc', totS)}</td>
+      <td class="num" style="color:${totB < 0 ? 'var(--err)' : 'var(--green)'}">${fmtT('acc', totB)}</td>
       <td class="num">${totPct}%</td>
     </tr>` : '';
     bindRowCrossFilter();
@@ -2379,9 +2391,9 @@ function renderAccountSection(){
         <span class="pill ${qCls}" style="padding:1px 8px;font-size:11px;margin-left:6px">${esc(g.quarter)}</span>
         <span style="color:var(--muted);font-size:12px;font-weight:600;margin-left:6px">(${g.filteredRows.length} ${my?'ခေါင်းစဉ်':'items'})</span>
       </td>
-      <td class="num">${fmt(gA)}</td>
-      <td class="num">${fmt(gS)}</td>
-      <td class="num" style="color:${gB < 0 ? 'var(--err)' : 'var(--green)'}">${fmt(gB)}</td>
+      <td class="num">${fmtT('acc', gA)}</td>
+      <td class="num">${fmtT('acc', gS)}</td>
+      <td class="num" style="color:${gB < 0 ? 'var(--err)' : 'var(--green)'}">${fmtT('acc', gB)}</td>
       <td>
         <div class="mini-bar-wrap">
           <div class="mini-bar"><i style="width:${gPct}%;background:${gBarClr}"></i></div>
@@ -2400,9 +2412,9 @@ function renderAccountSection(){
   const grandPct = grandA > 0 ? Math.round((grandS / grandA) * 100) : 0;
   document.getElementById('accountFoot').innerHTML = `<tr>
     <td colspan="3">${my ? `စုစုပေါင်း (${renderedGroups.length} လ · ${esc(getPeriodDisplayLabel(accPeriodFilter))})` : `Grand Total (${renderedGroups.length} months · ${esc(getPeriodDisplayLabel(accPeriodFilter))})`}</td>
-    <td class="num">${fmt(grandA)}</td>
-    <td class="num">${fmt(grandS)}</td>
-    <td class="num" style="color:${grandB < 0 ? 'var(--err)' : 'var(--green)'}">${fmt(grandB)}</td>
+    <td class="num">${fmtT('acc', grandA)}</td>
+    <td class="num">${fmtT('acc', grandS)}</td>
+    <td class="num" style="color:${grandB < 0 ? 'var(--err)' : 'var(--green)'}">${fmtT('acc', grandB)}</td>
     <td class="num">${grandA > 0 ? grandPct + '%' : '—'}</td>
   </tr>`;
 
@@ -2479,9 +2491,9 @@ function renderMonthSection(){
     return `<tr class="row-clickable${isSel ? ' row-selected' : ''}" data-month-key="${esc(m.key)}" title="${my?'အပေါ်ဇယားတွင် ဤလ၏ ခေါင်းစဉ်အလိုက်စာရင်းကြည့်ရန် နှိပ်ပါ':'Click to filter account table above to this month'}">
       <td><strong>${esc(m.key)}</strong> <span style="color:var(--muted);font-weight:600">${esc(m.label || '')}</span></td>
       <td><button type="button" class="q-badge-btn ${qCls}${isQActive ? ' is-active' : ''}" data-q-click="${esc(m.quarter)}" title="${esc(m.quarter)} Filter">${esc(m.quarter || '')}</button></td>
-      <td class="num">${fmt(m.allocated)}</td>
-      <td class="num">${fmt(m.spent)}</td>
-      <td class="num" style="color:${bal < 0 ? 'var(--err)' : 'var(--cyan)'}">${fmt(bal)}</td>
+      <td class="num">${fmtT('month', m.allocated)}</td>
+      <td class="num">${fmtT('month', m.spent)}</td>
+      <td class="num" style="color:${bal < 0 ? 'var(--err)' : 'var(--cyan)'}">${fmtT('month', bal)}</td>
     </tr>`;
   }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px">${my?'မှတ်တမ်းမရှိပါ':'No records'}</td></tr>`;
 
@@ -2494,9 +2506,9 @@ function renderMonthSection(){
   const accSuffix = monthAccountFilter !== 'all' ? ` · ${monthAccountFilter}` : '';
   document.getElementById('monthFoot').innerHTML = `<tr>
     <td colspan="2">${esc(qLbl + accSuffix)}</td>
-    <td class="num">${fmt(mTotA)}</td>
-    <td class="num">${fmt(mTotS)}</td>
-    <td class="num" style="color:${mTotB < 0 ? 'var(--err)' : 'var(--cyan)'}">${fmt(mTotB)}</td>
+    <td class="num">${fmtT('month', mTotA)}</td>
+    <td class="num">${fmtT('month', mTotS)}</td>
+    <td class="num" style="color:${mTotB < 0 ? 'var(--err)' : 'var(--cyan)'}">${fmtT('month', mTotB)}</td>
   </tr>`;
 
   document.querySelectorAll('#monthBody button[data-q-click]').forEach(btn => {
@@ -2936,7 +2948,7 @@ function renderManage(){
   $id('mgBody').innerHTML = mgRows.slice(0,200).map((t,i) => `<tr>
     <td>${esc(t.date || t.month)}</td><td>${t.park === 'popa' ? 'ပုပ္ပား' : 'မင်းစုံ'}</td>
     <td>${t.kind === 'allocation' ? 'ချထားငွေ' : 'သုံးငွေ'}</td><td>${esc(t.account + ' ' + t.title)}</td>
-    <td class="num">${fmt(t.amount)}</td><td>${esc([t.ref,t.note].filter(Boolean).join(' · '))}</td>
+    <td class="num">${fmtT('mg', t.amount)}</td><td>${esc([t.ref,t.note].filter(Boolean).join(' · '))}</td>
     <td style="white-space:nowrap"><button type="button" class="sm" data-edit="${i}">Edit</button> <button type="button" class="sm" data-del="${i}">Delete</button></td></tr>`).join('');
 }
 async function changeEntry(action, t, values){
@@ -3048,11 +3060,28 @@ document.querySelectorAll('.nav-btn[data-view], .hero-pill-btn[data-view]').forE
   setInterval(tick, 1000);
 })();
 
+/* ---- Decimal places for each table ---- */
+[['acc', document.querySelector('#accountCard .io-btns'), renderAccountSection],
+ ['month', document.querySelector('#monthCard .io-btns'), renderMonthSection],
+ ['mg', document.getElementById('mgCount').previousElementSibling, renderManage]].forEach(([key, host, redraw]) => {
+  const pick = document.createElement('select');
+  pick.className = 'dec-pick';
+  pick.setAttribute('aria-label', 'ဒဿမ နေရာ');
+  pick.append(new Option('ဒဿမ: စာမျက်နှာအတိုင်း', ''), ...[0,1,2].map(d => new Option(`ဒဿမ ${d} နေရာ`, d)));
+  pick.value = tblDec[key] ?? '';
+  pick.onchange = () => {
+    if (pick.value === '') delete tblDec[key]; else tblDec[key] = +pick.value;
+    try { localStorage.setItem('popaTableDecimals', JSON.stringify(tblDec)); } catch(e){}
+    redraw();
+  };
+  host.append(pick);
+});
+
 /* ---- Export / Print for the two report tables ---- */
 function tableInfo(id){
   const card = document.getElementById(id);
   const title = card.querySelector('h3').textContent.trim();
-  const picks = [document.getElementById('parkFilter'), ...card.querySelectorAll('select:not(#parkFilter):not(.print-orient)')]
+  const picks = [document.getElementById('parkFilter'), ...card.querySelectorAll('select:not(#parkFilter):not(.print-orient):not(.dec-pick)')]
     .map(s => s.selectedOptions[0] ? s.selectedOptions[0].textContent.trim() : '');
   if (id === 'monthCard') picks.push(card.querySelector('.q-pill.active').textContent.trim());
   const search = id === 'accountCard' ? document.getElementById('accSearch').value.trim() : '';
@@ -3068,7 +3097,7 @@ function exportTable(id){
     return [v, ...Array(c.colSpan - 1).fill('')];
   }));
   const ws = XLSX.utils.aoa_to_sheet([[toWesternDigits(t.title)], [toWesternDigits(t.filters)], [], ...rows]);
-  Object.values(ws).forEach(c => { if (c && c.t === 'n') c.z = S.dec ? '#,##0.' + '0'.repeat(S.dec) : '#,##0'; });
+  Object.values(ws).forEach(c => { if (c && c.t === 'n') c.z = decOf(id === 'accountCard' ? 'acc' : 'month') ? '#,##0.' + '0'.repeat(decOf(id === 'accountCard' ? 'acc' : 'month')) : '#,##0'; });
   ws['!cols'] = (rows[0] || []).map((_,i) => ({ wch: i === 1 ? 32 : 18 }));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, id === 'accountCard' ? 'Account' : 'Month');
@@ -3083,8 +3112,8 @@ function printTable(id){
     body{font-family:'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;color:#000;font-size:${orient === 'portrait' ? '10px' : '12px'}}
     h2{font-size:16px;margin:0 0 4px}p{margin:0 0 10px}
     table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:4px 7px;line-height:1.7;text-align:left}
-    .num{text-align:right}tr{break-inside:avoid}tfoot{display:table-row-group}tfoot *,tr.month-group-row *{font-weight:700}
-  </style><h2>${esc(t.title)}</h2><p>${esc(t.filters)}</p>${t.table.outerHTML}`);
+    .num,.r4 th:nth-child(n+4),.r3 th:nth-child(n+3){text-align:right}tr{break-inside:avoid}tfoot{display:table-row-group}tfoot *,tr.month-group-row *{font-weight:700}
+  </style><h2>${esc(t.title)}</h2><p>${esc(t.filters)}</p><div class="${id === 'accountCard' ? 'r4' : 'r3'}">${t.table.outerHTML}</div>`);
   w.document.close();
   w.focus();
   setTimeout(() => w.print(), 400);

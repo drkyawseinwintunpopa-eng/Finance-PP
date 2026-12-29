@@ -41,6 +41,7 @@ td.stale{opacity:.5;font-style:italic}
 button.pill[aria-pressed=true]{background:var(--accent);color:var(--ink);font-weight:700}
 #cols{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;max-height:30vh;overflow:auto}
 td.sel{text-align:center}
+td.numcell,td.numcell input,td.numcell select{text-align:right!important;text-align-last:right;font-variant-numeric:tabular-nums}
 tr.total td{font-weight:700;background:var(--auto)}
 tr.total td.name{background:var(--panel)}
 td select{font:inherit;background:var(--panel);color:var(--text)}
@@ -337,6 +338,50 @@ async function request(body){
   }
 }
 
+/* ---- Right-aligned numbers and decimal places ---- */
+const DEC_KEY = 'popaDecimals:CarryOver12M';
+let places = '';   // '' = as the sheet shows it
+try { places = localStorage.getItem(DEC_KEY) || ''; } catch(e){}
+const NUMBER = /^-?(\d{1,3}(,\d{3})+|[1-9]\d*|0)(\.\d+)?%?$/;
+const NOT_AMOUNT = /စာအမှတ်|အမှတ်စဉ်|^စဉ်|ကုဒ်|ရက်|ခုနှစ်|Account_ID|Code|No\.|Date|Quarter|Month/i;
+const isAmount = (v, c) => NUMBER.test(toWesternDigits(String(v).trim())) && !NOT_AMOUNT.test(String(data.values[data.head-1][c]));
+function withPlaces(v, r, c){
+  if (places === '' || !isAmount(v, c)) return v;
+  const text = toWesternDigits(String(v).trim()), percent = text.endsWith('%');
+  const full = data.numbers?.[r]?.[c];   // unrounded value, when the server sends it
+  const n = !percent && typeof full === 'number' && text === toWesternDigits(String(data.values[r][c]).trim()) ? full : Number(text.replace(/[,%]/g, ''));
+  return n.toLocaleString('en-US', { minimumFractionDigits:+places, maximumFractionDigits:+places }) + (percent ? '%' : '');
+}
+function alignNumbers(){
+  $('grid').querySelectorAll('td[data-c]').forEach(td => {
+    const r = +td.dataset.r, c = +td.dataset.c;
+    if (r < data.head) return;
+    const k = r + ':' + c, input = td.querySelector('input,select');
+    const v = edits.get(k) ?? td.dataset.raw ?? data.values[r][c];
+    const dash = String(v).trim() === '-' && !NOT_AMOUNT.test(String(data.values[data.head-1][c]));
+    td.classList.toggle('numcell', dash || isAmount(v, c));
+    if (input && input.tagName === 'INPUT' && !edits.has(k) && input !== document.activeElement)
+      input.value = toMyanmarDigits(withPlaces(data.values[r][c], r, c));
+  });
+}
+// A cell being typed in shows the sheet's own value, so rounding is never saved back
+$('grid').addEventListener('focusin', e => {
+  const td = e.target.closest('td[data-c]');
+  if (!td || e.target.tagName !== 'INPUT' || edits.has(td.dataset.r + ':' + td.dataset.c)) return;
+  e.target.value = toMyanmarDigits(data.values[+td.dataset.r][+td.dataset.c]);
+});
+$('grid').addEventListener('focusout', () => setTimeout(() => data && alignNumbers()));
+const decPick = document.createElement('select');
+decPick.setAttribute('aria-label', 'ဒဿမ နေရာ');
+decPick.append(...[['','ဒဿမ: မူရင်း'],['0','ဒဿမ 0 နေရာ'],['1','ဒဿမ 1 နေရာ'],['2','ဒဿမ 2 နေရာ']].map(([v, t]) => new Option(t, v)));
+decPick.value = places;
+decPick.onchange = () => {
+  places = decPick.value;
+  try { localStorage.setItem(DEC_KEY, places); } catch(e){}
+  if (data){ recalc(); alignNumbers(); }
+};
+$('tools').prepend(decPick);
+
 /* ---- Live calculation of simple sheet formulas ---- */
 const toNum = s => {
   const t = String(s).trim().replace(/[၀-၉]/g, d => '၀၁၂၃၄၅၆၇၈၉'.indexOf(d)).replace(/,/g, '');
@@ -392,7 +437,9 @@ function recalc(){
     const stale = x.v === null && (x.changed || touched);
     td.classList.toggle('stale', stale);
     td.title = stale ? 'Save ပြီးမှ update ဖြစ်မည်' : data.formulas[r][c];
-    td.dataset.raw = x.changed && x.v !== null ? x.v.toLocaleString('en-US', {maximumFractionDigits:2}) : data.values[r][c];
+    td.dataset.raw = x.changed && x.v !== null
+      ? (places === '' || !isAmount(String(x.v.toFixed(0)), c) ? x.v.toLocaleString('en-US', {maximumFractionDigits:2}) : x.v.toLocaleString('en-US', { minimumFractionDigits:+places, maximumFractionDigits:+places }))
+      : withPlaces(data.values[r][c], r, c);
     td.textContent = toMyanmarDigits(td.dataset.raw);
   });
   $('save').disabled = !edits.size;
@@ -446,7 +493,7 @@ function render(){
       td.append(input);
     });
   });
-  recalc(); setupTools(); filter(); showMonths();
+  recalc(); setupTools(); filter(); showMonths(); alignNumbers();
 }
 /* ---- Selection, filters, export and print ---- */
 const picked = new Set(), hiddenCols = new Set();
@@ -610,7 +657,8 @@ function chosen(){
   const cell = (r, c) => {
     const td = $('grid').rows[r].querySelector(`td[data-c="${c}"]`);
     if (!td) return '';
-    if (td.querySelector('input,select')) return edits.get(td.dataset.r + ':' + c) ?? data.values[r][c];
+    if (td.querySelector('select')) return edits.get(td.dataset.r + ':' + c) ?? data.values[r][c];
+    if (td.querySelector('input')) return edits.get(td.dataset.r + ':' + c) ?? withPlaces(data.values[r][c], r, c);
     return td.dataset.raw ?? data.values[+td.dataset.r][c];
   };
   return { title: data.values.slice(0, data.head-1).map(row => clean(row.join(' '))).filter(Boolean).join(' | '), head: cols.map(headText), body: rows.map(r => cols.map(c => cell(r, c))) };
@@ -629,7 +677,7 @@ async function exportExcel(){
     x.border = { top:{style:'thin'}, left:{style:'thin'}, bottom:{style:'thin'}, right:{style:'thin'} };
     x.alignment = { vertical:'middle', wrapText:true, horizontal: n === 3 ? 'center' : undefined };
     if (n === 3) x.font = { bold:true };
-    else if (typeof x.value === 'number') x.numFmt = Number.isInteger(x.value) ? '#,##0;-#,##0;"-"' : '#,##0.00';
+    else if (typeof x.value === 'number') x.numFmt = places !== '' ? '#,##0' + (+places ? '.' + '0'.repeat(+places) : '') : Number.isInteger(x.value) ? '#,##0;-#,##0;"-"' : '#,##0.00';
   }); });
   d.head.forEach((h, i) => ws.getColumn(i+1).width = Math.min(28, Math.max(7, ...d.body.map(row => row[i].length + 3))));
   const a = document.createElement('a');
@@ -646,7 +694,7 @@ function printData(){
   const size = Math.max(6, Math.min(12, Math.round(($('orient').value === 'portrait' ? 100 : 145) / d.head.length)));
   // total rows print in bold: the label in one of the first columns says ပေါင်း or Total
   const isSum = row => row.slice(0, 4).some(v => /ပေါင်း|\btotal\b/i.test(v));
-  const tr = (row, tag) => (tag === 'td' && isSum(row) ? '<tr class="sum">' : '<tr>') + row.map(v => `<${tag}>${e(v)}</${tag}>`).join('') + '</tr>';
+  const tr = (row, tag) => (tag === 'td' && isSum(row) ? '<tr class="sum">' : '<tr>') + row.map(v => `<${tag}${tag === 'td' && NUMBER.test(toWesternDigits(v)) ? ' style="text-align:right"' : ''}>${e(v)}</${tag}>`).join('') + '</tr>';
   w.document.write(`<!doctype html><meta charset="utf-8"><title>${e(d.title)}</title><style>@page{size:A4 ${$('orient').value};margin:8mm}
     body{font:${size}px/1.6 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;color:#000}h3{margin:0 0 6px;text-align:center}
     table{width:100%;border-collapse:collapse}th,td{border:1px solid #444;padding:2px 3px;overflow-wrap:anywhere}tr{break-inside:avoid}tr.sum td{font-weight:700}</style>
