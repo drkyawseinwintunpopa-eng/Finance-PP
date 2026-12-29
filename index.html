@@ -1038,6 +1038,7 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <div class="seg-toggle no-print" id="decToggle" role="group" aria-label="Decimal places">
+              <button type="button" class="seg-btn" data-dec="0">ဒဿမ 0 နေရာ</button>
               <button type="button" class="seg-btn" data-dec="2">ဒဿမ 2 နေရာ</button>
               <button type="button" class="seg-btn" data-dec="3">ဒဿမ 3 နေရာ</button>
             </div>
@@ -1475,7 +1476,7 @@ function loadLocal(){
     const obj = JSON.parse(raw || '{}');
     return {
       url: masterUrl() || obj.url || DEFAULT_URL,
-      dec: obj.dec === 3 ? 3 : 2,
+      dec: [0,2,3].includes(obj.dec) ? obj.dec : 2,
       sheetId: obj.sheetId || '',
       sheetGids: obj.sheetGids && typeof obj.sheetGids === 'object' ? obj.sheetGids : {},
       sheetList: Array.isArray(obj.sheetList) ? obj.sheetList : [],
@@ -1950,11 +1951,11 @@ function toMyanmarDigits(str) {
 const toWesternDigits = str => String(str).replace(/[၀-၉]/g, d => d.charCodeAt(0) - 0x1040);
 // Tables and cards: fixed 2 or 3 decimals
 function fmt(n){
-  const d = S.dec === 3 ? 3 : 2;
+  const d = S.dec;
   return (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:d, maximumFractionDigits:d});
 }
 // Charts: full number, decimals only when the value has them
-function fmtPlain(n){ return (Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:S.dec === 3 ? 3 : 2}); }
+function fmtPlain(n){ return (Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:S.dec}); }
 
 function updatePendingBadge(){
   const n = (S.pending || []).length;
@@ -3066,7 +3067,7 @@ function exportTable(id){
     return [v, ...Array(c.colSpan - 1).fill('')];
   }));
   const ws = XLSX.utils.aoa_to_sheet([[toWesternDigits(t.title)], [toWesternDigits(t.filters)], [], ...rows]);
-  Object.values(ws).forEach(c => { if (c && c.t === 'n') c.z = S.dec === 3 ? '#,##0.000' : '#,##0.00'; });
+  Object.values(ws).forEach(c => { if (c && c.t === 'n') c.z = S.dec ? '#,##0.' + '0'.repeat(S.dec) : '#,##0'; });
   ws['!cols'] = (rows[0] || []).map((_,i) => ({ wch: i === 1 ? 32 : 18 }));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, id === 'accountCard' ? 'Account' : 'Month');
