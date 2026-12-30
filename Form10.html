@@ -114,6 +114,27 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
 [data-theme=dark] tr:first-child td,[data-theme=dark] td.cols,[data-theme=dark] td.cols.name{background:var(--panel2);color:var(--text)}
 </style>
 <style>#heroCal .cal-grid span.dow,.banner #heroCal .cal-grid span.dow{width:auto;font-size:.9em}</style>
+<style>
+/* Form layout, as on the paper form: white sheet, black rules, fixed column widths */
+#grid{table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:0;margin:0 auto;background:#fff;color:#000;font-size:13px}
+#grid td{border:0;border-right:1px solid #000;border-bottom:1px solid #000;padding:2px 5px;height:27px;background:#fff;color:#000;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;font-size:13px}
+#grid td:first-child{border-left:1px solid #000}
+#grid td.title{border-color:transparent transparent #ddd;text-align:center;font-weight:700;font-size:14px}
+#grid td.title.first{text-align:right;font-weight:400}
+#grid tr.top td{border-top:1px solid #000}
+#grid td.th{text-align:center;font-weight:700;position:sticky;z-index:2}
+#grid td.a,#grid td.b{text-align:center}
+#grid td.c,#grid td.c input{text-align:right}
+#grid tr.strong td,#grid tr.total td{font-weight:700}
+#grid tr.total td.name,#grid tr.total td.name input{text-align:right}
+#grid td input,#grid td select{min-width:0;width:100%;padding:0;color:inherit;background:transparent;font:inherit}
+#grid td.title select{text-align:center;text-align-last:center;border:0;appearance:none;cursor:pointer}
+#grid td.a input,#grid td.b input{text-align:center}
+#grid td.th{padding:2px 1px}
+#grid td.numcell,#grid tr:not(.head) td.auto{padding-right:20px}
+#grid td.param{background:#e8f0fe}
+#grid td.dirty{background:#fdebb6}
+</style>
 </head>
 <body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#202124;color:#e8eaed;display:grid;place-items:center">
@@ -237,7 +258,7 @@ async function request(body){
     toast('Sync error: ' + e.message, true);
     // Stays on screen, so a failed load is never just a blank page
     $('msg').textContent = 'Sync error: ' + e.message + (/Unknown action/.test(e.message)
-      ? ' — Apps Script တွင် Form10.gs ထည့်ပြီး Deploy → Manage deployments → Edit → New version လုပ်ပါ။' : ' — ⟳ Reload ကို နှိပ်ပါ။');
+      ? ' — Apps Script တွင် Code.js အသစ်ထည့်ပြီး Deploy → Manage deployments → Edit → New version လုပ်ပါ။' : ' — ⟳ Reload ကို နှိပ်ပါ။');
     $('msg').className = '';
   }
 }
@@ -350,26 +371,33 @@ function recalc(){
   $('save').textContent = 'Save / Update' + (edits.size ? ` (${edits.size})` : '');
 }
 
+// Column widths A to I, measured from the form
+const WIDTHS = [40, 34, 36, 366, 117, 134, 141, 139, 138];
+// Heading rows of the form: [row, column, rows, columns, wording used if the sheet cell is empty]
+const HEADING = [
+  [0,0,1,4,'ငွေစာရင်းခေါင်းစဉ်'], [0,4,3,1,'ရငွေ'], [0,5,3,1,'ပေးငွေ'], [0,6,1,3,'ရ- သုံးခန့်မှန်းခြေ ငွေစာရင်းနှင့် လက်ကျန်'],
+  [1,0,2,3,'အမှတ်'], [1,3,2,1,'အမည်'], [1,6,2,1,'ခွဲဝေချထားငွေ'], [1,7,1,1,'ယခင်လအထိသုံးစွဲရငွေ'], [1,8,2,1,'လက်ကျန်ငွေ'],
+  [2,7,1,1,'ကောက်ခံငွေ'],
+  [3,0,1,1,''], [3,1,1,1,''], [3,2,1,1,''], [3,3,1,1,''],
+  ...[4,5,6,7,8].map(c => [3,c,1,1,'ကျပ်          ပြား'])
+];
 function render(){
   $('login').classList.add('hidden'); $('wrap').classList.remove('hidden');
   const span = new Map(), skip = new Set();
   data.merges.forEach(([r,c,h,w]) => {
+    if (r < data.head) return;
     for (let i = r; i < r + h; i++) for (let j = c; j < c + w; j++) skip.add(i + ':' + j);
     skip.delete(r + ':' + c); span.set(r + ':' + c, [h,w]);
   });
+  const width = data.values[0].length, top = data.head - 4;
   const table = $('grid'); table.textContent = '';
-  data.values.forEach((row, r) => {
-    const tr = table.insertRow();
-    if (r < data.head) tr.className = 'head';
-    row.forEach((val, c) => {
-      const k = r + ':' + c;
-      if (skip.has(k)) return;
-      const td = tr.insertCell();
-      if (span.has(k)) [td.rowSpan, td.colSpan] = span.get(k);
+  const fill = (td, row, r, c) => {
+      const val = row[c], k = r + ':' + c;
       td.dataset.r = r; td.dataset.c = c;
       const param = data.params.includes(k);
       if (r === data.head - 1) td.classList.add('cols');
-      if (c === 3 && r >= data.head - 1) td.classList.add('name');
+      td.classList.add(['a','b','c'][c] || 'x');
+      if (c === 3 && r >= data.head) td.classList.add('name');
       if (data.formulas[r][c] && (r >= data.head || param)){ td.classList.add('auto'); return; }
       if (r < data.head && !param){ td.textContent = val; return; }
       if (param) td.classList.add('param');
@@ -395,9 +423,51 @@ function render(){
         recalc();
       };
       td.append(input);
-    });
+  };
+  data.values.forEach((row, r) => {
+    const tr = table.insertRow();
+    if (r < data.head) tr.className = 'head';
+    if (r < top){   // title line: one cell across the whole form
+      const param = row.findIndex((v, c) => data.params.includes(r + ':' + c));
+      const c = param >= 0 ? param : Math.max(0, row.findIndex(v => v.trim()));
+      const td = tr.insertCell();
+      td.colSpan = width; td.dataset.from = 0;
+      fill(td, row, r, c);
+      td.classList.remove('a','b','c','x');
+      td.classList.add('title');
+      if (!r){ td.classList.add('first'); if (!row[c].trim()) td.textContent = 'ပုံစံ ဌစ (၁၀)'; }
+    } else if (r < data.head){
+      if (r === top) tr.classList.add('top');
+      HEADING.filter(h => h[0] === r - top && h[1] < width).forEach(([hr,c,h,w,text]) => {
+        let found = '';
+        for (let i = r; i < r + h && !found; i++) found = data.values[i].slice(c, c + w).find(v => v.trim()) || '';
+        const td = tr.insertCell();
+        td.rowSpan = h; td.colSpan = Math.min(w, width - c);
+        td.dataset.r = r; td.dataset.c = c;
+        td.className = 'th' + (r === data.head - 1 ? ' cols' : '');
+        td.textContent = found || text;
+      });
+    } else {
+      if (row.slice(0,3).some(v => v.trim())) tr.classList.add('strong');
+      row.forEach((val, c) => {
+        const k = r + ':' + c;
+        if (skip.has(k)) return;
+        const td = tr.insertCell();
+        if (span.has(k)) [td.rowSpan, td.colSpan] = span.get(k);
+        fill(td, row, r, c);
+      });
+    }
   });
-  recalc(); setupTools(); filter(); applyColumns(); alignNumbers();
+  recalc(); setupTools(); filter(); applyColumns(); alignNumbers(); freezeHeading();
+}
+// The heading rows stay in view while scrolling
+function freezeHeading(){
+  let y = 0;
+  for (let r = data.head - 4; r < data.head; r++){
+    const tr = $('grid').rows[r];
+    tr.querySelectorAll('td').forEach(td => { td.style.position = 'sticky'; td.style.top = y + 'px'; td.style.zIndex = 2; });
+    y += tr.offsetHeight;
+  }
 }
 /* ---- Selection, filters, export and print ---- */
 const picked = new Set(), hiddenCols = new Set();
@@ -461,14 +531,21 @@ function setupTools(){
 }
 // Unticked columns leave the screen; merged cells shrink to the columns still shown
 function applyColumns(){
-  $('grid').querySelectorAll('td[data-c]').forEach(td => {
-    const c = +td.dataset.c;
+  const table = $('grid');
+  table.querySelectorAll('td[data-c]').forEach(td => {
+    const c = +(td.dataset.from ?? td.dataset.c);
     td.dataset.span ||= td.colSpan;
     let n = 0;
     for (let i = c; i < c + +td.dataset.span; i++) if (!hiddenCols.has(i)) n++;
     td.classList.toggle('hidden', !n);
     if (n) td.colSpan = n;
   });
+  const widths = [30, ...WIDTHS.slice(0, data.values[0].length).filter((_, c) => !hiddenCols.has(c))];
+  table.querySelector('colgroup')?.remove();
+  const group = document.createElement('colgroup');
+  widths.forEach(w => group.appendChild(document.createElement('col')).style.width = w + 'px');
+  table.prepend(group);
+  table.style.width = widths.reduce((a, b) => a + b, 0) + 'px';
 }
 function filter(){
   const q = toWesternDigits($('q').value.trim().toLowerCase()), rank = $('rank').value;
@@ -499,23 +576,55 @@ function chosen(){
   };
   return { title: data.values.slice(0, data.titleRows).map(row => clean(row.join(' '))).filter(Boolean).join(' | '), head: cols.map(headText), body: rows.map(r => cols.map(c => cell(r, c))) };
 }
+// What a cell of the on-screen form says, without digit conversion
+function cellText(td){
+  const r = +td.dataset.r, c = +td.dataset.c, field = td.querySelector('input,select');
+  if (!field) return td.dataset.raw ?? td.textContent;
+  return edits.get(r + ':' + c) ?? (field.tagName === 'SELECT' ? data.values[r][c] : withPlaces(data.values[r][c], r, c));
+}
+// Excel: the same columns, merged headings and rules as on screen and in print
 async function exportExcel(){
-  const d = chosen(); if (!d) return;
+  if (!chosen()) return;
   if (!window.ExcelJS){ toast('Excel library မဖွင့်နိုင်ပါ (အင်တာနက် စစ်ပါ)', true); return; }
+  const top = data.head - 4, keep = new Set(chosenRows());
+  const shownCols = data.values[0].map((_, c) => c).filter(c => !hiddenCols.has(c));
+  const rows = [...$('grid').rows].map((tr, r) => r).filter(r => r < data.head || keep.has(r));
+  const lineOf = new Map(rows.map((r, i) => [r, i + 1]));
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet('Report', { pageSetup:{ paperSize:9, orientation:$('orient').value, fitToPage:true, fitToWidth:1, fitToHeight:0,
-    printTitlesRow:'3:3', margins:{ left:.3, right:.3, top:.4, bottom:.4, header:.2, footer:.2 } } });
-  ws.addRow([d.title]).font = { bold:true, size:14 };
-  ws.addRow([]);
-  ws.addRow(d.head);
-  d.body.forEach(row => ws.addRow(row.map(v => clean(v) === '-' ? 0 : /^-?([1-9]\d{0,2}(,\d{3})+|[1-9]\d*|0)(\.\d+)?$/.test(v) ? Number(v.replace(/,/g,'')) : v)));
-  ws.eachRow((row, n) => { if (n < 3) return; row.eachCell({ includeEmpty:true }, x => {
-    x.border = { top:{style:'thin'}, left:{style:'thin'}, bottom:{style:'thin'}, right:{style:'thin'} };
-    x.alignment = { vertical:'middle', wrapText:true, horizontal: n === 3 ? 'center' : undefined };
-    if (n === 3) x.font = { bold:true };
-    else if (typeof x.value === 'number') x.numFmt = places !== '' ? '#,##0' + (+places ? '.' + '0'.repeat(+places) : '') : Number.isInteger(x.value) ? '#,##0;-#,##0;"-"' : '#,##0.00';
-  }); });
-  d.head.forEach((h, i) => ws.getColumn(i+1).width = Math.min(28, Math.max(7, ...d.body.map(row => row[i].length + 3))));
+  const ws = wb.addWorksheet('Form-ဌစ-၁၀', { pageSetup:{ paperSize:9, orientation:$('orient').value, fitToPage:true, fitToWidth:1, fitToHeight:0,
+    horizontalCentered:true, printTitlesRow:`${lineOf.get(top)}:${lineOf.get(data.head-1)}`, margins:{ left:.3, right:.3, top:.3, bottom:.3, header:0, footer:0 } },
+    views:[{ state:'frozen', ySplit:lineOf.get(data.head-1) }] });
+  shownCols.forEach((c, i) => ws.getColumn(i+1).width = Math.round(WIDTHS[c] / 7 * 10) / 10);
+  const thin = { style:'thin' };
+  rows.forEach(r => {
+    const tr = $('grid').rows[r], line = lineOf.get(r);
+    tr.querySelectorAll('td[data-c]:not(.hidden)').forEach(td => {
+      const from = +(td.dataset.from ?? td.dataset.c), has = x => td.classList.contains(x);
+      const col = shownCols.findIndex(c => c >= from) + 1;
+      const lastCol = col + td.colSpan - 1;
+      const lastLine = line + rows.filter(i => i > r && i < r + td.rowSpan).length;
+      const text = String(cellText(td)), plain = toWesternDigits(text.trim());
+      // amounts stay real numbers, so they can be added up in Excel
+      const amount = r >= data.head && from >= 4 && (plain === '-' || NUMBER.test(plain));
+      const x = ws.getCell(line, col);
+      if (amount){
+        const percent = plain.endsWith('%');
+        x.value = plain === '-' ? 0 : Number(plain.replace(/[,%]/g, '')) / (percent ? 100 : 1);
+        const decimals = places !== '' ? +places : (plain.split('.')[1] || '').replace('%', '').length;
+        const f = '#,##0' + (decimals ? '.' + '0'.repeat(decimals) : '') + (percent ? '%' : '');
+        x.numFmt = `${f};-${f};"-"`;
+      } else x.value = (r < top || r >= data.head ? toMyanmarDigits(text) : text) || null;
+      const total = tr.classList.contains('total');
+      x.font = { name:'Pyidaungsu', size:11, bold: has('th') || (has('title') && !has('first')) || tr.classList.contains('strong') || total };
+      x.alignment = { vertical:'middle', wrapText:true,
+        horizontal: has('first') ? 'right' : has('title') || has('th') || has('a') || has('b') ? 'center'
+          : amount || has('c') || (total && has('name')) ? 'right' : 'left' };
+      for (let i = line; i <= lastLine; i++) for (let j = col; j <= lastCol; j++)
+        if (!has('title')) ws.getCell(i, j).border = { top:thin, left:thin, bottom:thin, right:thin };
+      if (lastLine > line || lastCol > col) ws.mergeCells(line, col, lastLine, lastCol);
+    });
+    ws.getRow(line).height = 21;
+  });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()]));
   a.download = `Form10_${new Date().toLocaleDateString('en-CA')}.xlsx`;
@@ -523,18 +632,34 @@ async function exportExcel(){
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function printData(){
-  const d = chosen(); if (!d) return;
+  if (!chosen()) return;
   const w = window.open('', '_blank');
   if (!w){ toast('Pop-up ကို ခွင့်ပြုပြီး ထပ်နှိပ်ပါ', true); return; }
-  const e = v => toMyanmarDigits(v).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
-  const size = Math.max(6, Math.min(12, Math.round(($('orient').value === 'portrait' ? 100 : 145) / d.head.length)));
-  // total rows print in bold: the label in one of the first columns says ပေါင်း or Total
-  const isSum = row => row.slice(0, 4).some(v => /ပေါင်း|\btotal\b/i.test(v));
-  const tr = (row, tag) => (tag === 'td' && isSum(row) ? '<tr class="sum">' : '<tr>') + row.map(v => `<${tag}${tag === 'td' && NUMBER.test(toWesternDigits(v)) ? ' style="text-align:right"' : ''}>${e(v)}</${tag}>`).join('') + '</tr>';
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>${e(d.title)}</title><style>@page{size:A4 ${$('orient').value};margin:8mm}
-    body{font:${size}px/1.6 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;color:#000}h3{margin:0 0 6px;text-align:center}
-    table{width:100%;border-collapse:collapse}th,td{border:1px solid #444;padding:2px 3px;overflow-wrap:anywhere}tr{break-inside:avoid}tr.sum td{font-weight:700}</style>
-    <h3>${e(d.title)}</h3><table><thead>${tr(d.head,'th')}</thead><tbody>${d.body.map(r => tr(r,'td')).join('')}</tbody></table>`);
+  const esc = v => String(v).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
+  const keep = new Set(chosenRows()), top = data.head - 4, parts = ['', '', ''];   // titles, heading, body
+  [...$('grid').rows].forEach((tr, r) => {
+    if (r >= data.head && !keep.has(r)) return;
+    const cells = [...tr.querySelectorAll('td[data-c]:not(.hidden)')].map(td => {
+      const k = td.dataset.r + ':' + td.dataset.c, field = td.querySelector('input,select');
+      let text = td.textContent;
+      if (field) text = edits.get(k) ?? (field.tagName === 'SELECT' ? data.values[+td.dataset.r][+td.dataset.c]
+        : withPlaces(data.values[+td.dataset.r][+td.dataset.c], +td.dataset.r, +td.dataset.c));
+      const cls = [...td.classList].filter(x => ['title','first','th','a','b','c','x','name','numcell','auto'].includes(x)).join(' ');
+      return `<td class="${cls}" colspan="${td.colSpan}" rowspan="${td.rowSpan}">${esc(r < top || r >= data.head ? toMyanmarDigits(text) : text)}</td>`;
+    }).join('');
+    parts[r < top ? 0 : r < data.head ? 1 : 2] += `<tr class="${[...tr.classList].filter(x => x !== 'head').join(' ')}">${cells}</tr>`;
+  });
+  const widths = WIDTHS.slice(0, data.values[0].length).filter((_, c) => !hiddenCols.has(c));
+  const total = widths.reduce((a, b) => a + b, 0), portrait = $('orient').value === 'portrait';
+  const cols = `<colgroup>${widths.map(x => `<col style="width:${(x / total * 100).toFixed(3)}%">`).join('')}</colgroup>`;
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Form-ဌစ-၁၀</title><style>@page{size:A4 ${$('orient').value};margin:8mm}
+    body{margin:0;font:${portrait ? 8.5 : 11}px/1.6 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;color:#000}
+    table{width:100%;table-layout:fixed;border-collapse:collapse}thead{display:table-header-group}tr{break-inside:avoid}
+    td{border:1px solid #000;padding:1px 4px;vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere}
+    table.titles td{border:0;text-align:center;font-weight:700;font-size:1.1em}table.titles td.first{text-align:right;font-weight:400}
+    td.th{text-align:center;font-weight:700}td.a,td.b{text-align:center}td.c,td.numcell,td.auto{text-align:right}
+    tr.strong td,tr.total td{font-weight:700}tr.total td.name{text-align:right}td.numcell,tbody td.auto{padding-right:14px}</style>
+    <table class="titles">${cols}<tbody>${parts[0]}</tbody></table><table>${cols}<thead>${parts[1]}</thead><tbody>${parts[2]}</tbody></table>`);
   w.document.close(); w.focus(); setTimeout(() => w.print(), 400);
 }
 $('rank').onchange = () => filter();
