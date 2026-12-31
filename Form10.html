@@ -171,7 +171,7 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
   };
 })();
 </script>
-<div class="shell"><aside id="side"><div class="brand"><b>PM</b><div>Popa &amp; MZT Hub<small id="brandFy"></small></div></div><nav><a class="nav " href="index.html#view=viewReport"><span>📊</span>အစီရင်ခံစာ (Dashboard)</a><a class="nav " href="index.html#view=viewEntry"><span>✍️</span>မှတ်တမ်းအသစ်</a><a class="nav " href="index.html#view=viewManage"><span>🛠️</span>Quick Easy Fix (ပြင်/ဖျက်)</a><a class="nav " href="DrawingLimit.html"><span>📒</span>DL &amp; LC မှတ်တမ်း</a><a class="nav " href="salary-increment.html"><span>💼</span>ဝန်ထမ်း-လစာ</a><a class="nav " href="MonthlyReport.html"><span>🧾</span>ဘဏ္ဍာရေးလချုပ်</a><a class="nav " href="CarryOver12M.html"><span>📆</span>၁၂ လစာတွက်ချက်မှု</a><a class="nav " href="Form6.html"><span>🧮</span>ဌစ-၆</a><a class="nav " href="Form7.html"><span>🏦</span>ဌစ-၇</a><a class="nav " href="Form9.html"><span>📋</span>ဌစ-၉</a><a class="nav on" href="Form10.html"><span>📄</span>ဌစ-၁၀</a><a class="nav " href="index.html#view=viewOutgoing"><span>✉️</span>ထွက်စာများ</a><a class="nav " href="index.html#view=viewForms"><span>🖨️</span>Form များ &amp; Print</a><a class="nav " href="index.html#view=viewSalary"><span>💼</span>လစာ&amp;ဝန်ထမ်း HUB</a><a class="nav " href="index.html#view=viewSheets"><span>🗂️</span>Sheet Directory (All)</a></nav>
+<div class="shell"><aside id="side"><div class="brand"><b>PM</b><div>Popa &amp; MZT Hub<small id="brandFy"></small></div></div><nav><a class="nav " href="index.html#view=viewReport"><span>📊</span>အစီရင်ခံစာ (Dashboard)</a><a class="nav " href="index.html#view=viewEntry"><span>✍️</span>မှတ်တမ်းအသစ်</a><a class="nav " href="index.html#view=viewManage"><span>🛠️</span>Quick Easy Fix (ပြင်/ဖျက်)</a><a class="nav " href="DrawingLimit.html"><span>📒</span>DL &amp; LC မှတ်တမ်း</a><a class="nav " href="salary-increment.html"><span>💼</span>ဝန်ထမ်း-လစာ</a><a class="nav " href="MonthlyReport.html"><span>🧾</span>ဘဏ္ဍာရေးလချုပ်</a><a class="nav " href="CarryOver12M.html"><span>📆</span>၁၂ လစာတွက်ချက်မှု</a><a class="nav " href="Form6.html"><span>🧮</span>ဌစ-၆</a><a class="nav " href="Form7.html"><span>🏦</span>ဌစ-၇</a><a class="nav " href="Form8.html"><span>📑</span>ဌစ-၈</a><a class="nav " href="Form9.html"><span>📋</span>ဌစ-၉</a><a class="nav on" href="Form10.html"><span>📄</span>ဌစ-၁၀</a><a class="nav " href="index.html#view=viewOutgoing"><span>✉️</span>ထွက်စာများ</a><a class="nav " href="index.html#view=viewForms"><span>🖨️</span>Form များ &amp; Print</a><a class="nav " href="index.html#view=viewSalary"><span>💼</span>လစာ&amp;ဝန်ထမ်း HUB</a><a class="nav " href="index.html#view=viewSheets"><span>🗂️</span>Sheet Directory (All)</a></nav>
 <div class="qa"><div>Quick Access (Form- &amp; DL-) <b id="qaCount">0</b></div><input id="qaQ" type="search" placeholder="Form / DL ရှာရန်..."><div id="qaList"></div></div><footer id="sideFoot"></footer></aside>
 <main><button type="button" id="menuBtn" aria-label="Menu">☰</button>
 <div class="topbar">
@@ -869,6 +869,49 @@ addEventListener('storage', e => {
   walk(document.body);
   new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? text(m.target) : m.addedNodes.forEach(walk)))
     .observe(document.body, { subtree:true, childList:true, characterData:true });
+})();
+</script>
+<style>
+/* theme switcher inside the banner; the choice is shared by all pages */
+#bnTheme{cursor:pointer;font:inherit;font-weight:700}
+.banner .bn-pills #bnTheme{font-size:11.5px;padding:0 12px;line-height:1.9;border-radius:999px;border:1px solid var(--line);background:#fff;color:#1f2937}
+[data-theme=dark] .banner .bn-pills #bnTheme{background:var(--panel2,#35363a);color:#fdd663}
+@media print{#bnTheme{display:none!important}}
+</style>
+<script>
+/* ---- Dark / Light theme ---- */
+(function(){
+  const KEY_ALL = 'popa_budget_hub_v4_5', THEME = 'popaTheme', root = document.documentElement;
+  const onIndex = !!document.getElementById('themeBtn');
+  const read = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
+  const stored = () => { try { return JSON.parse(read(KEY_ALL)); } catch(e){ return null; } };
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'bnTheme';
+  if (onIndex){ btn.className = 'hero-pill-btn'; btn.dataset.accent = 'amber'; }
+  (document.querySelector('.banner .bn-pills') || document.querySelector('.hero-nav')).append(btn);
+  const label = () => {
+    const dark = root.getAttribute('data-theme') !== 'light';
+    btn.textContent = dark ? '☀️ Light' : '🌙 Dark';
+    btn.setAttribute('aria-label', dark ? 'Light theme သို့ ပြောင်းရန်' : 'Dark theme သို့ ပြောင်းရန်');
+  };
+  function use(theme){
+    root.setAttribute('data-theme', theme);
+    write(THEME, theme);
+    // keep the dashboard's own settings in step
+    if (typeof S === 'object' && S) S.theme = theme;
+    if (typeof saved === 'object' && saved) saved.theme = theme;
+    const all = stored();
+    if (all){ all.theme = theme; write(KEY_ALL, JSON.stringify(all)); }
+    label();
+    if (onIndex && typeof renderCharts === 'function') setTimeout(renderCharts, 50);
+  }
+  const toggle = () => use(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  btn.onclick = toggle;
+  const top = document.getElementById(onIndex ? 'themeBtn' : 'tbTheme');
+  if (top) top.onclick = toggle;
+  use(read(THEME) || (stored() || {}).theme || 'dark');
+  addEventListener('storage', e => { if (e.key === THEME && e.newValue && e.newValue !== root.getAttribute('data-theme')) use(e.newValue); });
 })();
 </script>
 </body>

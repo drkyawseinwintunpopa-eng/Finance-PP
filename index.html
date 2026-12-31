@@ -3352,5 +3352,48 @@ if (S.token) syncNow('');
   })).observe(document.body, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:ATTRS });
 })();
 </script>
+<style>
+/* theme switcher inside the banner; the choice is shared by all pages */
+#bnTheme{cursor:pointer;font:inherit;font-weight:700}
+.banner .bn-pills #bnTheme{font-size:11.5px;padding:0 12px;line-height:1.9;border-radius:999px;border:1px solid var(--line);background:#fff;color:#1f2937}
+[data-theme=dark] .banner .bn-pills #bnTheme{background:var(--panel2,#35363a);color:#fdd663}
+@media print{#bnTheme{display:none!important}}
+</style>
+<script>
+/* ---- Dark / Light theme ---- */
+(function(){
+  const KEY_ALL = 'popa_budget_hub_v4_5', THEME = 'popaTheme', root = document.documentElement;
+  const onIndex = !!document.getElementById('themeBtn');
+  const read = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
+  const stored = () => { try { return JSON.parse(read(KEY_ALL)); } catch(e){ return null; } };
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'bnTheme';
+  if (onIndex){ btn.className = 'hero-pill-btn'; btn.dataset.accent = 'amber'; }
+  (document.querySelector('.banner .bn-pills') || document.querySelector('.hero-nav')).append(btn);
+  const label = () => {
+    const dark = root.getAttribute('data-theme') !== 'light';
+    btn.textContent = dark ? '☀️ Light' : '🌙 Dark';
+    btn.setAttribute('aria-label', dark ? 'Light theme သို့ ပြောင်းရန်' : 'Dark theme သို့ ပြောင်းရန်');
+  };
+  function use(theme){
+    root.setAttribute('data-theme', theme);
+    write(THEME, theme);
+    // keep the dashboard's own settings in step
+    if (typeof S === 'object' && S) S.theme = theme;
+    if (typeof saved === 'object' && saved) saved.theme = theme;
+    const all = stored();
+    if (all){ all.theme = theme; write(KEY_ALL, JSON.stringify(all)); }
+    label();
+    if (onIndex && typeof renderCharts === 'function') setTimeout(renderCharts, 50);
+  }
+  const toggle = () => use(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  btn.onclick = toggle;
+  const top = document.getElementById(onIndex ? 'themeBtn' : 'tbTheme');
+  if (top) top.onclick = toggle;
+  use(read(THEME) || (stored() || {}).theme || 'dark');
+  addEventListener('storage', e => { if (e.key === THEME && e.newValue && e.newValue !== root.getAttribute('data-theme')) use(e.newValue); });
+})();
+</script>
 </body>
 </html>
