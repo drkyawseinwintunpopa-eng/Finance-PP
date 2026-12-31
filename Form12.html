@@ -141,7 +141,8 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
 <style>
 /* Form-ဌစ-၁၂: A4 landscape, column widths measured from the paper form */
 .wrap{max-height:none}
-#month,#month option{color-scheme:light;background:#dbeafe;color:#000}
+#month,#month option,#type,#type option{color-scheme:light;background:#dbeafe;color:#000}
+#type{max-width:22em}
 #tools input[type=number]{width:4.5em}
 #source{margin:6px 0;font-size:13px;white-space:pre-wrap}
 #paper{box-sizing:border-box;width:297mm;min-height:210mm;margin:0 auto;background:#fff;color:#000;font:15px/1.9 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif}
@@ -213,6 +214,7 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
 <div class="hero-time"><svg id="heroClock" viewBox="-60 -60 120 120" role="img" aria-label="Clock"></svg><div id="heroCal"></div></div></div><div class="bn-pills"><a href="index.html#view=viewReport">📊 Dashboard</a><a href="index.html#view=viewEntry">✍️ မှတ်တမ်းအသစ်</a><a href="index.html#view=viewOutgoing">✉️ ထွက်စာများ</a><a href="index.html#view=viewForms">🖨️ Form များ &amp; Print</a><a href="index.html#view=viewSalary">💼 လစာနှင့်ဝန်ထမ်း</a><a href="index.html#view=viewSheets">🗂️ Sheet Directory</a></div></div>
 <div id="tools" class="hidden">
   <label>လ <select id="month"></select></label>
+  <label>အမျိုးအစား <select id="type"></select></label>
   <button id="save" class="main" type="button" disabled>Save / Update</button>
   <select id="dec" aria-label="ဒဿမ နေရာ"><option value="">ဒဿမ: မူရင်း</option><option value="0">ဒဿမ 0 နေရာ</option><option value="1">ဒဿမ 1 နေရာ</option><option value="2">ဒဿမ 2 နေရာ</option></select>
   <label>Font <input id="font" type="number" min="9" max="22" step="0.5"></label>
@@ -280,6 +282,7 @@ const stored = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 let places = stored('popaDecimals:Form12', '2');
 const setup = { font:15, mt:8, mr:10, mb:8, ml:11, ...stored('popaPage:Form12', {}) };
+let type = stored('popaType:Form12', '');
 let typed = {}, lines = [];   // typed = figures entered by hand, over those read from the sheet
 function applySetup(){
   $('page').textContent = `@page{size:A4 landscape;margin:${setup.mt}mm ${setup.mr}mm ${setup.mb}mm ${setup.ml}mm}
@@ -298,15 +301,22 @@ function money(v){
 }
 // Lines of the table: a heading-code line, then one line for each account, then blank lines
 function layout(){
+  // the drop-down lists the types found in the sheet; '' shows all of them
+  const types = data.types || [];
+  if (type && !types.includes(type)) type = '';
+  $('type').replaceChildren(new Option('အားလုံး', ''), ...types.map(t => new Option(t, t)));
+  $('type').value = type;
   lines = [];
   let code = '';
-  data.entries.forEach(e => {
+  data.entries.filter(e => !type || e.type === type).forEach(e => {
     if (e.code && e.code !== code) lines.push({ key:'code:' + e.code, auto:[code = e.code,'','','','',''] });
     lines.push({ key:`acc:${e.code}|${e.name}`, account:true, auto:[e.name, ...[e.opening, e.receipts, e.payments, e.closing].map(v => v === null || v === undefined ? '' : String(v)), e.note || ''] });
   });
-  const used = Object.keys(typed).filter(k => k.startsWith('blank:')).map(k => +k.split(/[:~]/)[1] + 1);
+  // rows filled in by hand are kept separately for each choice
+  const blank = type ? `blank@${type}:` : 'blank:';
+  const used = Object.keys(typed).filter(k => k.startsWith(blank)).map(k => parseInt(k.slice(blank.length), 10) + 1);
   const blanks = Math.max(7 - lines.length, 0, ...used);
-  for (let i = 0; i < blanks; i++) lines.push({ key:'blank:' + i, auto:['','','','','',''] });
+  for (let i = 0; i < blanks; i++) lines.push({ key:blank + i, auto:['','','','','',''] });
 }
 function value(line, c){
   const own = typed[`${line.key}~${c}`];
@@ -376,6 +386,10 @@ $('month').value = month;
 $('month').onchange = () => {
   if (!discard()){ $('month').value = month; return; }
   request({ action:'form12Get', month:$('month').value });
+};
+$('type').onchange = () => {
+  type = $('type').value; keep('popaType:Form12', type);
+  if (data) render();
 };
 $('dec').value = places;
 $('dec').onchange = () => { places = $('dec').value; keep('popaDecimals:Form12', places); if (data) render(); };
