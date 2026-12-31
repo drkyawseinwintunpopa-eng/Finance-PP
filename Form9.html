@@ -203,7 +203,10 @@ th{font-weight:400;padding:6px 3px}
  <label>ကောက်ခံပြီးငွေ <input id="got" inputmode="numeric" size="10"></label>
  <label>စာဖြင့်ရေးမည့်ငွေ <select id="word"><option value="total">စုစုပေါင်း</option><option value="left">လက်ကျန်ငွေ</option><option value="now">ယခုလ</option></select></label>
  <label>စာလုံးအရွယ် <select id="fs"></select></label>
- <label>Margin <select id="mg"></select></label>
+ <label>အပေါ် <select id="mt"></select></label>
+ <label>အောက် <select id="mb"></select></label>
+ <label>ဘယ် <select id="ml"></select></label>
+ <label>ညာ <select id="mr"></select></label>
  <button id="reload">Reload</button><button id="print" onclick="print()">Print</button>
 </div>
 <form class="bar" id="login" hidden><input type="password" id="pw" placeholder="Password" required><button>Login</button></form>
@@ -306,11 +309,11 @@ function setup(id,list,unit,def){
   s.onchange=()=>{try{localStorage.setItem('popa_form9_'+id,s.value)}catch(e){}applyPrint()};
 }
 function applyPrint(){
-  printCss.textContent=`@media print{html body{padding:${$('mg').value}mm!important}#sheet,#sheet td,#sheet th{font-size:${$('fs').value}pt!important}}
+  printCss.textContent=`@media print{html body{padding:${['mt','mr','mb','ml'].map(i=>$(i).value+'mm').join(' ')}!important}#sheet,#sheet td,#sheet th{font-size:${$('fs').value}pt!important}}
   #sheet,#sheet td,#sheet th{font-size:${$('fs').value}pt!important}`;
 }
 setup('fs',[8,9,10,11,12,13,14],'pt',10);
-setup('mg',[5,8,10,12,15,20,25],'mm',10);
+['mt','mb','ml','mr'].forEach(i=>setup(i,[0,5,8,10,12,15,20,25,30],'mm',10));
 applyPrint();
 $('login').onsubmit=async e=>{e.preventDefault();
   try{token=(await api({action:'login',password:$('pw').value})).token;sessionStorage.setItem('salaryToken',token);$('login').hidden=true;load()}
