@@ -302,7 +302,7 @@ function layout(){
   let code = '';
   data.entries.forEach(e => {
     if (e.code && e.code !== code) lines.push({ key:'code:' + e.code, auto:[code = e.code,'','','','',''] });
-    lines.push({ key:`acc:${e.code}|${e.name}`, account:true, auto:[e.name, String(e.opening), String(e.receipts), String(e.payments), '', ''] });
+    lines.push({ key:`acc:${e.code}|${e.name}`, account:true, auto:[e.name, ...[e.opening, e.receipts, e.payments, e.closing].map(v => v === null || v === undefined ? '' : String(v)), e.note || ''] });
   });
   const used = Object.keys(typed).filter(k => k.startsWith('blank:')).map(k => +k.split(/[:~]/)[1] + 1);
   const blanks = Math.max(7 - lines.length, 0, ...used);
@@ -311,7 +311,8 @@ function layout(){
 function value(line, c){
   const own = typed[`${line.key}~${c}`];
   if (own !== undefined) return own;
-  if (c === 4){
+  // the closing balance comes from the sheet; it is recalculated only if it was missing there or a figure was typed over
+  if (c === 4 && (line.auto[4] === '' || [1,2,3].some(i => typed[`${line.key}~${i}`] !== undefined))){
     const any = line.account || [1,2,3].some(i => isNumber(value(line, i)));
     return any ? String(Math.round((num(value(line,1)) + num(value(line,2)) - num(value(line,3))) * 100) / 100) : '';
   }
@@ -350,7 +351,7 @@ function render(){
     x.onblur = () => { x.value = shown(line, c); refresh(); };
   }));
   const s = data.source;
-  $('source').textContent = s.problem ? '⚠ ' + s.problem : `ဖတ်ထားသော sheet: ${s.sheet} (ခေါင်းစဉ်အတန်း ${s.row}) — ${s.columns}` + (s.skipped ? ` · လ မသိရသဖြင့် ချန်ထားသော အတန်း ${s.skipped}` : '');
+  $('source').textContent = s.problem ? '⚠ ' + s.problem : `ဖတ်ထားသော sheet: ${s.sheet} (ခေါင်းစဉ်အတန်း ${s.row}) — ${s.columns}` + (s.note ? ` · ⚠ ${s.note}` : '');
   $('source').classList.remove('hidden');
   applySetup(); refresh();
 }
