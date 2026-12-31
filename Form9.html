@@ -147,8 +147,11 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
 th{font-weight:400;padding:6px 3px}
 .c{text-align:center}.r{text-align:right}.b{font-weight:700}
 [hidden]{display:none!important}
-@page{size:A4 portrait;margin:10mm}
+@page{size:A4 portrait;margin:0}
+@media print{html body{margin:0!important;padding:10mm!important}}
 @media print{body{padding:0;background:#fff}#side,.banner,.topbar,#menuBtn{display:none!important}main{zoom:1!important}.shell{display:block}.bar,#msg{display:none!important}#paper{padding:0;overflow:visible}#sheet{min-width:0;max-width:none;font-size:10pt}tr{break-inside:avoid}}
+#sheet th{font-weight:700;text-align:center;color:#000;background:#fff}
+#sheet td{white-space:normal;overflow-wrap:anywhere}
 </style></head>
 <body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#202124;color:#e8eaed;display:grid;place-items:center">
@@ -251,6 +254,10 @@ function accounts(){
   if(list.some(a=>a.id===old))$('acc').value=old;
   render();
 }
+function spell(n){
+  const p=Math.round(n*100),k=Math.floor(p/100),pya=p%100;
+  return words(k)+(pya?' နှင့် ပြား '+words(pya):'')+'တိတိ';
+}
 function render(){
   if(!data||!$('month').value)return;
   const sel=$('month').value,[y,m]=sel.split('-').map(Number);
@@ -273,7 +280,7 @@ function render(){
   body+=row('','','<div class="r b">စုစုပေါင်း</div>',money(cur),money(total));
   for(let i=Math.max(items.length,4);i<19;i++)body+=row();
   $('sheet').innerHTML=`<colgroup>${[11,14.5,40,15.5,19].map(w=>`<col style="width:${w}%">`).join('')}</colgroup>
-  <tr><td colspan="5" class="r">ဌစ-၉</td></tr>
+  <tr><td colspan="5" style="text-align:right">ဌစ-၉</td></tr>
   <tr><td colspan="5" class="c b">သစ်တောဦးစီးဌာန</td></tr>
   <tr><td colspan="5" class="c b">${$('park').value==='popa'?'ပုပ္ပားတောင်ဥယျာဉ်ရုံး':'မင်းစုံတောင်ဥယျာဉ်ရုံး'}</td></tr>
   <tr><td colspan="5" class="c b">${my(y)} ခုနှစ်၊ ${MONTHS[m-1]}လ</td></tr>
@@ -283,7 +290,7 @@ function render(){
   ${top('လက်ကျန်ငွေကျပ်',money(left))}
   <tr class="g"><th>နေ့စွဲ</th><th>ဘောက်ချာငွေ/<br>ပေးသွင်းငွေ/<br>ချလံအမှတ်</th><th>အကြောင်းအရာ</th><th>ယခုလ</th><th>အဆင့်ဆင့်စုစုပေါင်း</th></tr>
   ${body}
-  <tr><td colspan="5" class="b">ငွေပေါင်း ကျပ် ${amount>0?words(Math.round(amount))+'တိတိ':amount<0?'အနုတ် '+words(Math.round(-amount))+'တိတိ':'-'}</td></tr>`;
+  <tr><td colspan="5" class="b">ငွေပေါင်း ကျပ် ${amount>0?spell(amount):amount<0?'အနုတ် '+spell(-amount):'-'}</td></tr>`;
   $('msg').textContent=alloc?'':'ဤခေါင်းစဉ်အတွက် ခွဲဝေငွေ မတွေ့ပါ။';
 }
 $('month').onchange=$('acc').onchange=$('got').oninput=$('word').onchange=render;
