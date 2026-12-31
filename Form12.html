@@ -153,7 +153,9 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
 #paper tr:first-child td{background:transparent;color:#000;font-size:1em;font-weight:700;height:4.3em;text-align:center}
 #paper u{text-underline-offset:4px}
 #paper input{display:block;width:100%;border:0;border-radius:0;padding:0;background:transparent;color:#000;font:inherit;text-align:center}
-#paper td:first-child input{text-align:left}
+#paper textarea{display:block;width:100%;min-height:0;margin:0;border:0;border-radius:0;padding:0 2px;background:transparent;color:#000;font:inherit;line-height:1.9;text-align:left;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+#paper textarea:focus{background:#e8f0fe;outline:none}
+#paper .copy{display:none;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 2px}
 #paper input:focus{background:#e8f0fe;outline:none}
 #paper tr.total td{font-weight:700}
 #paper tr.total td:first-child{text-align:right}
@@ -165,6 +167,9 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
   #wrap{display:block!important;border:0;border-radius:0;overflow:visible;background:#fff}
   #paper{width:auto;min-height:0;margin:0;padding:0 1px!important}
   #paper tr{break-inside:avoid}
+  #paper textarea{display:none}
+  #paper .copy{display:block}
+  html,body{background:#fff!important;color-scheme:light}
 }
 </style>
 <style id="page"></style>
@@ -284,10 +289,21 @@ let places = stored('popaDecimals:Form12', '2');
 const setup = { font:15, mt:8, mr:10, mb:8, ml:11, ...stored('popaPage:Form12', {}) };
 let type = stored('popaType:Form12', '');
 let typed = {}, lines = [];   // typed = figures entered by hand, over those read from the sheet
+// a text box is as tall as its text, so nothing is cut off
+function grow(x){
+  if (x.tagName !== 'TEXTAREA') return;
+  x.nextElementSibling.textContent = x.value;
+  x.style.height = 'auto';
+  x.style.height = x.scrollHeight + 'px';
+}
+const growAll = () => $('paper').querySelectorAll('textarea').forEach(grow);
+window.addEventListener('beforeprint', growAll);
+document.fonts?.ready.then(growAll);
 function applySetup(){
   $('page').textContent = `@page{size:A4 landscape;margin:${setup.mt}mm ${setup.mr}mm ${setup.mb}mm ${setup.ml}mm}
     #paper{padding:${setup.mt}mm ${setup.mr}mm ${setup.mb}mm ${setup.ml}mm}`;
   $('paper').style.fontSize = setup.font + 'px';
+  growAll();
 }
 const isNumber = v => /^-?\d+(\.\d+)?$/.test(String(v).replace(/,/g, ''));
 const num = v => isNumber(v) ? Number(String(v).replace(/,/g, '')) : 0;
@@ -300,6 +316,12 @@ function money(v){
   return toMyanmarDigits(n.toLocaleString('en-US', { minimumFractionDigits:d, maximumFractionDigits:d }));
 }
 // Lines of the table: a heading-code line, then one line for each account, then blank lines
+// "၁၅(၁)၊ ၁၊ ၁(၁) name" -> the head code and the name
+function splitCode(text){
+  const m = /^\s*((?:[၀-၉0-9]+|\([၀-၉0-9က-အ]+\)|[၊,.\/\-]|\s)+)(?![၀-၉0-9])(\S.*)$/s.exec(text);
+  if (!m || !/[(၊]/.test(m[1]) || !/[၀-၉0-9]/.test(m[1])) return ['', text];
+  return [m[1].trim().replace(/[၊,\-]+$/, ''), m[2].trim()];
+}
 function layout(){
   // the drop-down lists the types found in the sheet; '' shows all of them
   const types = data.types || [];
@@ -309,8 +331,9 @@ function layout(){
   lines = [];
   let code = '';
   data.entries.filter(e => !type || e.type === type).forEach(e => {
-    if (e.code && e.code !== code) lines.push({ key:'code:' + e.code, auto:[code = e.code,'','','','',''] });
-    lines.push({ key:`acc:${e.code}|${e.name}`, account:true, auto:[e.name, ...[e.opening, e.receipts, e.payments, e.closing].map(v => v === null || v === undefined ? '' : String(v)), e.note || ''] });
+    const [found, name] = splitCode(e.name), head = e.code || found;
+    if (head && head !== code) lines.push({ key:'code:' + head, auto:[code = head,'','','','',''] });
+    lines.push({ key:`acc:${e.code}|${e.name}`, account:true, auto:[name, ...[e.opening, e.receipts, e.payments, e.closing].map(v => v === null || v === undefined ? '' : String(v)), e.note || ''] });
   });
   // rows filled in by hand are kept separately for each choice
   const blank = type ? `blank@${type}:` : 'blank:';
@@ -345,7 +368,10 @@ function render(){
   $('paper').innerHTML = `<div class="r">ပုံစံ ဌစ-၁၂</div>` + [...TITLES, '<span id="title"></span>'].map(t => `<div class="c">${t}</div>`).join('') +
     `<table><colgroup>${WIDTHS.map(w => `<col style="width:${(w / 10.42).toFixed(3)}%">`).join('')}</colgroup>` +
     tr(HEADS) + tr([1,2,3,4,5,6].map(n => `(${toMyanmarDigits(n)})`)) +
-    lines.map((line, r) => tr(WIDTHS.map((_, c) => `<input id="f${r}_${c}" aria-label="အတန်း ${r+1} ကော်လံ ${c+1}">`))).join('') +
+    lines.map((line, r) => tr(WIDTHS.map((_, c) => {
+      const attrs = `id="f${r}_${c}" aria-label="အတန်း ${r+1} ကော်လံ ${c+1}"`;
+      return MONEY(c) ? `<input ${attrs}>` : `<textarea ${attrs} rows="1"></textarea><div class="copy"></div>`;
+    }))).join('') +
     tr(['ပေါင်း', '<span id="t1"></span>', '<span id="t2"></span>', '<span id="t3"></span>', '<span id="t4"></span>', ''], 'total') +
     `</table><p>${FOOT}</p>`;
   $('title').textContent = info(month).label;
@@ -356,9 +382,9 @@ function render(){
     x.oninput = () => {
       const v = toWesternDigits(x.value);
       v === '' || v === line.auto[c] ? delete typed[k] : typed[k] = v;   // emptying a cell brings back the sheet figure
-      refresh();
+      grow(x); refresh();
     };
-    x.onblur = () => { x.value = shown(line, c); refresh(); };
+    x.onblur = () => { x.value = shown(line, c); grow(x); refresh(); };
   }));
   const s = data.source;
   $('source').textContent = s.problem ? '⚠ ' + s.problem : `ဖတ်ထားသော sheet: ${s.sheet} (ခေါင်းစဉ်အတန်း ${s.row}) — ${s.columns}` + (s.note ? ` · ⚠ ${s.note}` : '');
@@ -430,6 +456,8 @@ $('xlsx').onclick = async () => {
   lines.forEach((l, r) => {
     add(9 + r, WIDTHS.map((_, c) => toMyanmarDigits(value(l, c))), c => c === 0 ? 'left' : 'center');
     [1,2,3,4].forEach(c => amount(9 + r, c, value(l, c)));
+    const tall = Math.max(Math.ceil(String(value(l, 0)).length / 30), Math.ceil(String(value(l, 5)).length / 36));
+    if (tall > 1) ws.getRow(9 + r).height = tall * size * 2;
   });
   const last = 9 + lines.length;
   add(last, ['ပေါင်း','','','','',''], c => c === 0 ? 'right' : 'center', true);
