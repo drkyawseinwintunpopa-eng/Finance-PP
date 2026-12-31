@@ -279,7 +279,7 @@ const info = key => {
   return { label:`${toMyanmarDigits(y)} ခုနှစ်၊ ${MONTHS[(m + 8) % 12]}လ`, days:new Date(y, m, 0).getDate() };
 };
 const HEADS = ['လက်ကျန်အမျိုးအမည်','စာရင်းဖွင့်\nလက်ကျန်','<u>ရငွေများ</u>\nပေးငွေများ','<u>ပေးငွေများ</u>\nရငွေများ','စာရင်းပိတ်\nလက်ကျန်','စာရင်းပိတ်လက်ကျန်အတွက် ရှင်းလင်းချက်'];
-const WIDTHS = [261,120,113,119,123,306];
+const WIDTHS = [218,110,110,110,104,390];
 const TITLES = ['သစ်တောဦးစီးဌာန','ပုပ္ပားတောင်ဥယျာဉ်ရုံး','ကြွေးမြီနှင့် အပ်ငွေခေါင်းစဉ်အတွက် အပေါင်း - အနုတ်စာရင်းဇယား'];
 const FOOT = 'ဤရုံးတွင် ထိန်းသိမ်းထားသည့်စာရင်းများမှ ကောက်နုတ်ချက်အမှန်ဖြစ်ကြောင်း အတည်ပြုပါသည်။';
 const MONEY = c => c >= 1 && c <= 4;
@@ -292,9 +292,21 @@ let typed = {}, lines = [];   // typed = figures entered by hand, over those rea
 // a text box is as tall as its text, so nothing is cut off
 function grow(x){
   if (x.tagName !== 'TEXTAREA') return;
-  x.nextElementSibling.textContent = x.value;
+  const copy = x.nextElementSibling;
+  x.style.fontSize = x.style.whiteSpace = '';
+  // the explanation stays on one line, in slightly smaller letters if need be; very long text wraps
+  if (x.id.endsWith('_5') && !x.value.includes('\n')){
+    x.style.whiteSpace = 'pre';
+    const full = parseFloat(getComputedStyle(x).fontSize);
+    let size = full;
+    while (x.scrollWidth > x.clientWidth && size > full * .7) x.style.fontSize = (size -= .25) + 'px';
+    if (x.scrollWidth > x.clientWidth) x.style.fontSize = x.style.whiteSpace = '';
+  }
   x.style.height = 'auto';
   x.style.height = x.scrollHeight + 'px';
+  copy.style.fontSize = x.style.fontSize;
+  copy.style.whiteSpace = x.style.whiteSpace;
+  copy.textContent = x.value;
 }
 const growAll = () => $('paper').querySelectorAll('textarea').forEach(grow);
 window.addEventListener('beforeprint', growAll);
@@ -456,7 +468,7 @@ $('xlsx').onclick = async () => {
   lines.forEach((l, r) => {
     add(9 + r, WIDTHS.map((_, c) => toMyanmarDigits(value(l, c))), c => c === 0 ? 'left' : 'center');
     [1,2,3,4].forEach(c => amount(9 + r, c, value(l, c)));
-    const tall = Math.max(Math.ceil(String(value(l, 0)).length / 30), Math.ceil(String(value(l, 5)).length / 36));
+    const tall = Math.max(Math.ceil(String(value(l, 0)).length / 30), Math.ceil(String(value(l, 5)).length / 52));
     if (tall > 1) ws.getRow(9 + r).height = tall * size * 2;
   });
   const last = 9 + lines.length;
