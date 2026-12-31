@@ -202,6 +202,8 @@ th{font-weight:400;padding:6px 3px}
  <label>ခေါင်းစဉ် <select id="acc"></select></label>
  <label>ကောက်ခံပြီးငွေ <input id="got" inputmode="numeric" size="10"></label>
  <label>စာဖြင့်ရေးမည့်ငွေ <select id="word"><option value="total">စုစုပေါင်း</option><option value="left">လက်ကျန်ငွေ</option><option value="now">ယခုလ</option></select></label>
+ <label>စာလုံးအရွယ် <select id="fs"></select></label>
+ <label>Margin <select id="mg"></select></label>
  <button id="reload">Reload</button><button id="print" onclick="print()">Print</button>
 </div>
 <form class="bar" id="login" hidden><input type="password" id="pw" placeholder="Password" required><button>Login</button></form>
@@ -296,6 +298,20 @@ function render(){
 $('month').onchange=$('acc').onchange=$('got').oninput=$('word').onchange=render;
 $('park').onchange=()=>data&&accounts();
 $('reload').onclick=load;
+const printCss=document.head.appendChild(document.createElement('style'));
+function setup(id,list,unit,def){
+  const s=$(id);list.forEach(n=>s.add(new Option(n+' '+unit,n)));
+  let v;try{v=+localStorage.getItem('popa_form9_'+id)}catch(e){}
+  s.value=list.includes(v)?v:def;
+  s.onchange=()=>{try{localStorage.setItem('popa_form9_'+id,s.value)}catch(e){}applyPrint()};
+}
+function applyPrint(){
+  printCss.textContent=`@media print{html body{padding:${$('mg').value}mm!important}#sheet,#sheet td,#sheet th{font-size:${$('fs').value}pt!important}}
+  #sheet,#sheet td,#sheet th{font-size:${$('fs').value}pt!important}`;
+}
+setup('fs',[8,9,10,11,12,13,14],'pt',10);
+setup('mg',[5,8,10,12,15,20,25],'mm',10);
+applyPrint();
 $('login').onsubmit=async e=>{e.preventDefault();
   try{token=(await api({action:'login',password:$('pw').value})).token;sessionStorage.setItem('salaryToken',token);$('login').hidden=true;load()}
   catch(err){$('msg').textContent=err.message}};
