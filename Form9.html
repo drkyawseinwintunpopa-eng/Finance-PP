@@ -259,6 +259,10 @@ function accounts(){
   if(list.some(a=>a.id===old))$('acc').value=old;
   render();
 }
+// Older entries keep the cheque number inside the note as "Cheque No: 123"
+const CHEQUE=/(?:\s*·\s*)?Cheque No:\s*([^\s·]+)/i;
+const chequeOf=x=>x.cheque||((x.note||'').match(CHEQUE)||[])[1]||'';
+const noteOf=x=>(x.note||'').replace(CHEQUE,'').trim();
 function spell(n){
   const p=Math.round(n*100),k=Math.floor(p/100),pya=p%100;
   return words(k)+(pya?' နှင့် ပြား '+words(pya):'')+'တိတိ';
@@ -280,7 +284,7 @@ function render(){
   const row=(a='',b='',c='',d='',e='')=>`<tr class="g"><td class="c">${a}</td><td class="c">${b}</td><td>${c}</td><td class="r">${d}</td><td class="r">${e}</td></tr>`;
   const date=s=>/^\d{4}-\d\d-\d\d$/.test(s)?my(s.split('-').reverse().map(Number).join('-')):esc(s);
   let body=row('','','<div class="r">ယခင်</div>','',money(prev));
-  body+=items.map(x=>row(date(x.date),esc(my(x.ref)),esc(x.note),money(x.amount))).join('');
+  body+=items.map(x=>row(date(x.date),esc(my(chequeOf(x))),esc(noteOf(x)),money(x.amount))).join('');
   for(let i=items.length;i<4;i++)body+=row();
   body+=row('','','<div class="r b">စုစုပေါင်း</div>',money(cur),money(total));
   for(let i=Math.max(items.length,4);i<19;i++)body+=row();
