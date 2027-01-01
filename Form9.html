@@ -240,6 +240,8 @@ th{font-weight:400;padding:6px 3px}
       <a class="nav-btn" data-accent="indigo" href="CarryOver12M.html">
         <span class="nav-ico">📆</span><span class="nav-label">၁၂ လစာတွက်ချက်မှု</span>
       </a>
+      <button class="nav-btn" id="letterGroupBtn" data-accent="rose" type="button" aria-expanded="false" aria-controls="letterGroup"><span class="nav-ico">✉️</span><span class="nav-label">အပေါ်စာများ</span><span class="nav-label caret" aria-hidden="true">▸</span></button>
+      <div class="form-group" id="letterGroup" hidden><a class="nav-btn" data-accent="rose" href="Letter.html"><span class="nav-ico">📤</span><span class="nav-label">ပြန်တမ်းများပို့</span></a><a class="nav-btn" data-accent="rose" href="Letter-2.html"><span class="nav-ico">🏛️</span><span class="nav-label">ဘဏ်ရှင်းတမ်းပို့</span></a></div>
       <button class="nav-btn" id="formGroupBtn" data-accent="indigo" type="button" aria-expanded="false" aria-controls="formGroup" title="ဌစ-များ">
         <span class="nav-ico">🗂️</span><span class="nav-label">ဌစ-များ</span><span class="nav-label caret" aria-hidden="true">▸</span>
       </button>
@@ -663,6 +665,14 @@ addEventListener('storage', e => {
   if (top) top.onclick = toggle;
   use(read(THEME) || (stored() || {}).theme || 'dark');
   addEventListener('storage', e => { if (e.key === THEME && e.newValue && e.newValue !== root.getAttribute('data-theme')) use(e.newValue); });
+})();
+</script>
+<script>
+(() => {
+  const btn = document.getElementById('letterGroupBtn'), group = document.getElementById('letterGroup');
+  const set = open => { group.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  btn.addEventListener('click', () => set(group.hidden));
+  if (group.querySelector('.active')) set(true);
 })();
 </script>
 </body></html>

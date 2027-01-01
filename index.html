@@ -839,8 +839,8 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
 <style>#heroCal .cal-grid span.dow,.banner #heroCal .cal-grid span.dow{width:auto;font-size:.9em}</style>
 <style>
 /* ဌစ-များ: the form pages open under one tab */
-#formGroupBtn .caret{margin-left:auto;transition:transform .15s}
-#formGroupBtn[aria-expanded="true"] .caret{transform:rotate(90deg)}
+#formGroupBtn .caret,#letterGroupBtn .caret{margin-left:auto;transition:transform .15s}
+#formGroupBtn[aria-expanded="true"] .caret,#letterGroupBtn[aria-expanded="true"] .caret{transform:rotate(90deg)}
 .form-group{display:flex;flex-direction:column;flex-shrink:0;gap:4px;padding-left:14px}
 .form-group[hidden]{display:none}
 .app.collapsed .form-group{padding-left:0}
@@ -930,6 +930,8 @@ body:has(.app.side-hidden) #burger{display:block}
       <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='CarryOver12M.html'">
         <span class="nav-ico">📆</span><span class="nav-label">၁၂ လစာတွက်ချက်မှု</span>
       </button>
+      <button class="nav-btn" id="letterGroupBtn" data-accent="rose" type="button" aria-expanded="false" aria-controls="letterGroup"><span class="nav-ico">✉️</span><span class="nav-label">အပေါ်စာများ</span><span class="nav-label caret" aria-hidden="true">▸</span></button>
+      <div class="form-group" id="letterGroup" hidden><button class="nav-btn" data-accent="rose" type="button" onclick="location.href='Letter.html'"><span class="nav-ico">📤</span><span class="nav-label">ပြန်တမ်းများပို့</span></button><button class="nav-btn" data-accent="rose" type="button" onclick="location.href='Letter-2.html'"><span class="nav-ico">🏛️</span><span class="nav-label">ဘဏ်ရှင်းတမ်းပို့</span></button></div>
       <button class="nav-btn" id="formGroupBtn" data-accent="indigo" type="button" aria-expanded="false" aria-controls="formGroup" title="ဌစ-များ">
         <span class="nav-ico">🗂️</span><span class="nav-label">ဌစ-များ</span><span class="nav-label caret" aria-hidden="true">▸</span>
       </button>
@@ -3399,9 +3401,17 @@ document.getElementById('formGroupBtn').addEventListener('click', function(){
   document.getElementById('burger').addEventListener('click', () => app.classList.remove('side-hidden'));
   document.querySelector('.sidebar').addEventListener('click', e => {
     const tab = e.target.closest('.nav-btn, [data-sheet]');
-    if (tab && tab.id !== 'formGroupBtn') setTimeout(hide);
+    if (tab && tab.id !== 'formGroupBtn' && tab.id !== 'letterGroupBtn') setTimeout(hide);
   }, true);
   if (location.hash) hide();   // arriving from another page's side panel
+})();
+</script>
+<script>
+(() => {
+  const btn = document.getElementById('letterGroupBtn'), group = document.getElementById('letterGroup');
+  const set = open => { group.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  btn.addEventListener('click', () => set(group.hidden));
+  if (group.querySelector('.active')) set(true);
 })();
 </script>
 </body>
