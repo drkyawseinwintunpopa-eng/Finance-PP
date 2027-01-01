@@ -294,7 +294,8 @@ let places = stored('popaDecimals:Form11', '2');
 const setup = { font:15, mt:10, mr:10, mb:10, ml:15, ...stored('popaPage:Form11', {}) };
 let typed = {};
 function applySetup(){
-  $('page').textContent = `@page{size:A4 portrait;margin:${setup.mt}mm ${setup.mr}mm ${setup.mb}mm ${setup.ml}mm}
+  $('page').textContent = `@page{size:A4 portrait;margin:0}
+    @media print{html body{margin:0!important;padding:${setup.mt}mm ${setup.mr}mm ${setup.mb}mm ${setup.ml}mm!important;box-sizing:border-box;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important}}
     #paper{padding:${setup.mt}mm ${setup.mr}mm ${setup.mb}mm ${setup.ml}mm}`;
   $('paper').style.fontSize = setup.font + 'px';
 }

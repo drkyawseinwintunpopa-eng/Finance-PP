@@ -173,7 +173,8 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
 #paper .ovr{color:#0b57d0}
 #info{font-size:12px;opacity:.85;flex-basis:100%}
 @media print{
-  @page{size:A4 landscape;margin:8mm}
+  @page{size:A4 landscape;margin:0}
+  html body{padding:8mm!important;box-sizing:border-box;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important}
   body>*:not(.shell),#side,main>*:not(#wrap){display:none!important}
   body,main,.shell{display:block!important;margin:0!important;padding:0!important;background:#fff!important;zoom:1!important}
   #wrap{display:block!important;border:0;border-radius:0;overflow:visible;background:#fff}

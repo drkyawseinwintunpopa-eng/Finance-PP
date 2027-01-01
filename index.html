@@ -846,6 +846,9 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
 .app.collapsed .form-group{padding-left:0}
 @media (max-width:900px){.form-group{display:contents}.form-group[hidden]{display:none}}
 </style>
+<style>/* no browser date, time or address on printed pages */
+@page{margin:0}
+@media print{html body{margin:0!important;padding:8mm!important;box-sizing:border-box;min-height:0!important;height:auto!important;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important}}</style>
 </head>
 <body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#202124;color:#e8eaed;display:grid;place-items:center">
@@ -3143,7 +3146,7 @@ function printTable(id){
   const orient = document.querySelector(`[data-orient="${id}"]`).value;
   if (!w){ showBanner('Pop-up ကို ခွင့်ပြုပြီး ထပ်နှိပ်ပါ', 'warn'); return; }
   w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(t.title)}</title><style>
-    @page{size:A4 ${orient};margin:${orient === 'portrait' ? '10mm' : '12mm'}}
+    @page{size:A4 ${orient};margin:0}@media print{html body{margin:0!important;padding:${orient === 'portrait' ? '10mm' : '12mm'}!important;box-sizing:border-box;min-height:0!important;height:auto!important;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important}}
     body{font-family:'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;color:#000;font-size:${orient === 'portrait' ? '10px' : '12px'}}
     h2{font-size:16px;margin:0 0 4px}p{margin:0 0 10px}
     table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:4px 7px;line-height:1.7;text-align:left}

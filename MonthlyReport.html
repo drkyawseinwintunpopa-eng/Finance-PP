@@ -114,6 +114,9 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
 [data-theme=dark] tr:first-child td,[data-theme=dark] td.cols,[data-theme=dark] td.cols.name{background:var(--panel2);color:var(--text)}
 </style>
 <style>#heroCal .cal-grid span.dow,.banner #heroCal .cal-grid span.dow{width:auto;font-size:.9em}</style>
+<style>/* no browser date, time or address on printed pages */
+@page{margin:0}
+@media print{html body{margin:0!important;padding:8mm!important;box-sizing:border-box;min-height:0!important;height:auto!important;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important}}</style>
 </head>
 <body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#202124;color:#e8eaed;display:grid;place-items:center">
@@ -530,7 +533,7 @@ function printData(){
   // total rows print in bold: the label in one of the first columns says ပေါင်း or Total
   const isSum = row => row.slice(0, 4).some(v => /ပေါင်း|\btotal\b/i.test(v));
   const tr = (row, tag) => (tag === 'td' && isSum(row) ? '<tr class="sum">' : '<tr>') + row.map(v => `<${tag}${tag === 'td' && NUMBER.test(toWesternDigits(v)) ? ' style="text-align:right"' : ''}>${e(v)}</${tag}>`).join('') + '</tr>';
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>${e(d.title)}</title><style>@page{size:A4 ${$('orient').value};margin:8mm}
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${e(d.title)}</title><style>@page{size:A4 ${$('orient').value};margin:0}@media print{html body{margin:0!important;padding:8mm!important;box-sizing:border-box;min-height:0!important;height:auto!important;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important}}
     body{font:${size}px/1.6 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;color:#000}h3{margin:0 0 6px;text-align:center}
     table{width:100%;border-collapse:collapse}th,td{border:1px solid #444;padding:2px 3px;overflow-wrap:anywhere}tr{break-inside:avoid}tr.sum td{font-weight:700}</style>
     <h3>${e(d.title)}</h3><table><thead>${tr(d.head,'th')}</thead><tbody>${d.body.map(r => tr(r,'td')).join('')}</tbody></table>`);

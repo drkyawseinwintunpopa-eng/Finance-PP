@@ -148,7 +148,7 @@ th{font-weight:400;padding:6px 3px}
 .c{text-align:center}.r{text-align:right}.b{font-weight:700}
 [hidden]{display:none!important}
 @page{size:A4 portrait;margin:0}
-@media print{html body{margin:0!important;padding:10mm!important}}
+@media print{html body{margin:0!important;padding:10mm!important;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important}}
 @media print{body{padding:0;background:#fff}#side,.banner,.topbar,#menuBtn{display:none!important}main{zoom:1!important}.shell{display:block}.bar,#msg{display:none!important}#paper{padding:0;overflow:visible}#sheet{min-width:0;max-width:none;font-size:10pt}tr{break-inside:avoid}}
 #sheet th{font-weight:700;text-align:center;color:#000;background:#fff}
 #sheet td{white-space:normal;overflow-wrap:anywhere}

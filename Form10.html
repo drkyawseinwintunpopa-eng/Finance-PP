@@ -138,6 +138,9 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
 #grid td select option{background:#dbeafe;color:#000}
 #grid td.dirty{background:#fdebb6}
 </style>
+<style>/* no browser date, time or address on printed pages */
+@page{margin:0}
+@media print{html body{margin:0!important;padding:8mm!important;box-sizing:border-box;min-height:0!important;height:auto!important;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important}}</style>
 </head>
 <body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#202124;color:#e8eaed;display:grid;place-items:center">
@@ -655,7 +658,7 @@ function printData(){
   const widths = WIDTHS.slice(0, data.values[0].length).filter((_, c) => !hiddenCols.has(c));
   const total = widths.reduce((a, b) => a + b, 0), portrait = $('orient').value === 'portrait';
   const cols = `<colgroup>${widths.map(x => `<col style="width:${(x / total * 100).toFixed(3)}%">`).join('')}</colgroup>`;
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>Form-ဌစ-၁၀</title><style>@page{size:A4 ${$('orient').value};margin:8mm}
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Form-ဌစ-၁၀</title><style>@page{size:A4 ${$('orient').value};margin:0}@media print{html body{margin:0!important;padding:8mm!important;box-sizing:border-box;min-height:0!important;height:auto!important;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important}}
     body{margin:0;font:${portrait ? 8.5 : 11}px/1.6 'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;color:#000}
     table{width:100%;table-layout:fixed;border-collapse:collapse}thead{display:table-header-group}tr{break-inside:avoid}
     td{border:1px solid #000;padding:1px 4px;vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere}
