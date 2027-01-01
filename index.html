@@ -837,6 +837,15 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap">
 <style>#undoBtn:disabled,#redoBtn:disabled{opacity:.4;cursor:default}</style>
 <style>#heroCal .cal-grid span.dow,.banner #heroCal .cal-grid span.dow{width:auto;font-size:.9em}</style>
+<style>
+/* ဌစ-များ: the form pages open under one tab */
+#formGroupBtn .caret{margin-left:auto;transition:transform .15s}
+#formGroupBtn[aria-expanded="true"] .caret{transform:rotate(90deg)}
+.form-group{display:flex;flex-direction:column;flex-shrink:0;gap:4px;padding-left:14px}
+.form-group[hidden]{display:none}
+.app.collapsed .form-group{padding-left:0}
+@media (max-width:900px){.form-group{display:contents}.form-group[hidden]{display:none}}
+</style>
 </head>
 <body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#202124;color:#e8eaed;display:grid;place-items:center">
@@ -909,24 +918,32 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
       <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='CarryOver12M.html'">
         <span class="nav-ico">📆</span><span class="nav-label">၁၂ လစာတွက်ချက်မှု</span>
       </button>
-      <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form6.html'">
-        <span class="nav-ico">🧮</span><span class="nav-label">ဌစ-၆</span>
+      <button class="nav-btn" id="formGroupBtn" data-accent="indigo" type="button" aria-expanded="false" aria-controls="formGroup" title="ဌစ-များ">
+        <span class="nav-ico">🗂️</span><span class="nav-label">ဌစ-များ</span><span class="nav-label caret" aria-hidden="true">▸</span>
       </button>
-      <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form7.html'">
-        <span class="nav-ico">🏦</span><span class="nav-label">ဌစ-၇</span>
-      </button>
-      <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form8.html'">
-        <span class="nav-ico">📑</span><span class="nav-label">ဌစ-၈</span>
-      </button>
-      <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form9.html'">
-        <span class="nav-ico">📋</span><span class="nav-label">ဌစ-၉</span>
-      </button>
-      <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form10.html'">
-        <span class="nav-ico">📄</span><span class="nav-label">ဌစ-၁၀</span>
-      </button>
-      <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form12.html'">
-        <span class="nav-ico">📒</span><span class="nav-label">ဌစ-၁၂</span>
-      </button>
+      <div class="form-group" id="formGroup" hidden>
+        <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form6.html'">
+          <span class="nav-ico">🧮</span><span class="nav-label">ဌစ-၆</span>
+        </button>
+        <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form7.html'">
+          <span class="nav-ico">🏦</span><span class="nav-label">ဌစ-၇</span>
+        </button>
+        <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form8.html'">
+          <span class="nav-ico">📑</span><span class="nav-label">ဌစ-၈</span>
+        </button>
+        <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form9.html'">
+          <span class="nav-ico">📋</span><span class="nav-label">ဌစ-၉</span>
+        </button>
+        <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form10.html'">
+          <span class="nav-ico">📄</span><span class="nav-label">ဌစ-၁၀</span>
+        </button>
+        <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form11.html'">
+          <span class="nav-ico">🧾</span><span class="nav-label">ဌစ-၁၁</span>
+        </button>
+        <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form12.html'">
+          <span class="nav-ico">📒</span><span class="nav-label">ဌစ-၁၂</span>
+        </button>
+      </div>
 
       <!-- Dedicated ထွက်စာများ quick access directly below မှတ်တမ်းအသစ် -->
       <button class="nav-btn" data-view="viewOutgoing" data-accent="amber" type="button">
@@ -3354,6 +3371,13 @@ if (S.token) syncNow('');
     else m.addedNodes.forEach(walk);
   })).observe(document.body, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:ATTRS });
 })();
+</script>
+<script>
+document.getElementById('formGroupBtn').addEventListener('click', function(){
+  const group = document.getElementById('formGroup');
+  group.hidden = !group.hidden;
+  this.setAttribute('aria-expanded', String(!group.hidden));
+});
 </script>
 </body>
 </html>
