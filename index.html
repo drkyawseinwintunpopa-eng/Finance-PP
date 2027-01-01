@@ -849,6 +849,15 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
 <style>/* no browser date, time or address on printed pages */
 @page{margin:0}
 @media print{html body{margin:0!important;padding:8mm!important;box-sizing:border-box;min-height:0!important;height:auto!important;box-decoration-break:clone!important;-webkit-box-decoration-break:clone!important}}</style>
+<style>
+/* The side panel gives the whole screen to the chosen tab; ☰ opens it */
+.app.side-hidden{grid-template-columns:1fr}
+.app.side-hidden .sidebar{display:none}
+#burger{display:none;position:fixed;top:9px;left:10px;z-index:40;width:40px;height:40px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;cursor:pointer}
+body:has(.app.side-hidden) #burger{display:block}
+.app.side-hidden .topbar{padding-left:62px}
+@media print{#burger{display:none!important}}
+</style>
 </head>
 <body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#202124;color:#e8eaed;display:grid;place-items:center">
@@ -2686,7 +2695,7 @@ function openModal(){
 }
 function closeModal(){ document.getElementById('syncModal').classList.remove('show'); }
 
-document.getElementById('collapseBtn').onclick = () => document.getElementById('appShell').classList.toggle('collapsed');
+document.getElementById('collapseBtn').onclick = () => document.getElementById('appShell').classList.add('side-hidden');
 document.querySelectorAll('.nav-btn[data-view], .hero-pill-btn[data-view]').forEach(b => b.onclick = () => switchView(b.dataset.view));
 document.getElementById('themeBtn').onclick = () => { S.theme = S.theme==='dark'?'light':'dark'; saveLocal(); applyTheme(); };
 document.getElementById('langBtn').onclick = () => { lang = lang==='my'?'en':'my'; applyLanguage(); renderReport(); };
@@ -3381,6 +3390,19 @@ document.getElementById('formGroupBtn').addEventListener('click', function(){
   group.hidden = !group.hidden;
   this.setAttribute('aria-expanded', String(!group.hidden));
 });
+</script>
+<button id="burger" type="button" aria-label="Menu">☰</button>
+<script>
+(() => {
+  const app = document.getElementById('appShell');
+  const hide = () => app.classList.add('side-hidden');
+  document.getElementById('burger').addEventListener('click', () => app.classList.remove('side-hidden'));
+  document.querySelector('.sidebar').addEventListener('click', e => {
+    const tab = e.target.closest('.nav-btn, [data-sheet]');
+    if (tab && tab.id !== 'formGroupBtn') setTimeout(hide);
+  }, true);
+  if (location.hash) hide();   // arriving from another page's side panel
+})();
 </script>
 </body>
 </html>

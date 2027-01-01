@@ -152,7 +152,36 @@ th{font-weight:400;padding:6px 3px}
 @media print{body{padding:0;background:#fff}#side,.banner,.topbar,#menuBtn{display:none!important}main{zoom:1!important}.shell{display:block}.bar,#msg{display:none!important}#paper{padding:0;overflow:visible}#sheet{min-width:0;max-width:none;font-size:10pt}tr{break-inside:avoid}}
 #sheet th{font-weight:700;text-align:center;color:#000;background:#fff}
 #sheet td{white-space:normal;overflow-wrap:anywhere}
-</style></head>
+</style><style>
+/* Side panel: the same structure and look as the dashboard's */
+#side{--s-panel:#fff;--s-panel2:#f3f5f8;--s-text:#202124;--s-strong:#111827;--s-muted:#5a6370;--s-line:#d8dee6;--s-hover:#e8ecf2;--s-cyan:#0e7490;
+  width:306px;padding:0;background:var(--s-panel);color:var(--s-text);overflow:hidden;font-size:15px;line-height:1.58}
+[data-theme=dark] #side{--s-panel:#1f2024;--s-panel2:#26282d;--s-text:#e8eaed;--s-strong:#fff;--s-muted:#9aa0a6;--s-line:#3c4043;--s-hover:#2c2e34;--s-cyan:#78d9ec;background:var(--s-panel)}
+#side .side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;border-bottom:1px solid var(--s-line)}
+#side .logo{display:flex;align-items:center;gap:10px;min-width:0}
+#side .logo-badge{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#34a853,#1a73e8 55%,#9334e6);display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+#side .logo strong{display:block;font-weight:800;color:var(--s-strong);white-space:nowrap}
+#side .logo small{display:block;font-size:12px;font-weight:700;color:var(--s-cyan)}
+#side #sideClose{width:36px;height:36px;min-height:0;padding:0;border-radius:10px;border:1px solid var(--s-line);background:transparent;color:var(--s-text);cursor:pointer}
+#side nav{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:10px}
+#side .side-section-title{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--s-muted);padding:12px 10px 6px;font-weight:800}
+#side .nav-btn{box-sizing:border-box;width:100%;min-height:0;display:flex;align-items:center;gap:10px;flex-shrink:0;margin:0 0 4px;padding:8px 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--s-text);font:600 14px/1.4 inherit;font-family:inherit;text-align:left;text-decoration:none;cursor:pointer;box-shadow:none}
+#side .nav-btn:hover{background:var(--s-hover)}
+#side .nav-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:none;background:rgba(var(--a),.14);border:1px solid rgba(var(--a),.4)}
+#side [data-accent=blue]{--a:66,133,244}#side [data-accent=green]{--a:52,168,83}#side [data-accent=amber]{--a:242,165,0}#side [data-accent=cyan]{--a:6,182,212}
+#side [data-accent=indigo]{--a:99,102,241}#side [data-accent=purple]{--a:147,51,234}#side [data-accent=rose]{--a:225,29,116}
+#side .nav-btn.active{font-weight:800;background:rgba(var(--a),.14);border-color:rgba(var(--a),.4);box-shadow:inset 3px 0 0 rgb(var(--a))}
+#side .caret{margin-left:auto;transition:transform .15s}
+#side [aria-expanded=true] .caret{transform:rotate(90deg)}
+#side .form-group{display:flex;flex-direction:column;flex-shrink:0;padding-left:14px}
+#side .form-group[hidden]{display:none}
+#side .qa{flex:none;border:0;margin:0;padding:0 2px;min-height:0}
+#side #qaList{max-height:360px;overflow:auto}
+#side .qa input{box-sizing:border-box;width:100%;padding:7px 11px;font-size:13px;border-radius:9px}
+#side footer{padding:10px 14px;border-top:1px solid var(--s-line);background:var(--s-panel2);font-size:12.5px;color:var(--s-muted);font-weight:600}
+#menuBtn{position:sticky;top:8px;z-index:19}
+</style>
+</head>
 <body>
 <div id="gate" style="position:fixed;inset:0;z-index:2147483000;background:#202124;color:#e8eaed;display:grid;place-items:center">
 <form id="gateForm" style="display:grid;gap:10px;width:min(300px,90vw);font:15px/1.7 'Noto Sans Myanmar',sans-serif">
@@ -185,8 +214,93 @@ th{font-weight:400;padding:6px 3px}
   };
 })();
 </script>
-<div class="shell"><aside id="side"><div class="brand"><b>PM</b><div>Popa &amp; MZT Hub<small id="brandFy"></small></div></div><nav><a class="nav " href="index.html#view=viewReport"><span>📊</span>အစီရင်ခံစာ (Dashboard)</a><a class="nav " href="index.html#view=viewEntry"><span>✍️</span>မှတ်တမ်းအသစ်</a><a class="nav " href="index.html#view=viewManage"><span>🛠️</span>Quick Easy Fix (ပြင်/ဖျက်)</a><a class="nav " href="DrawingLimit.html"><span>📒</span>DL &amp; LC မှတ်တမ်း</a><a class="nav " href="salary-increment.html"><span>💼</span>ဝန်ထမ်း-လစာ</a><a class="nav " href="MonthlyReport.html"><span>🧾</span>ဘဏ္ဍာရေးလချုပ်</a><a class="nav " href="CarryOver12M.html"><span>📆</span>၁၂ လစာတွက်ချက်မှု</a><a class="nav " href="Form6.html"><span>🧮</span>ဌစ-၆</a><a class="nav " href="Form7.html"><span>🏦</span>ဌစ-၇</a><a class="nav " href="Form8.html"><span>📑</span>ဌစ-၈</a><a class="nav on" href="Form9.html"><span>📋</span>ဌစ-၉</a><a class="nav " href="Form10.html"><span>📄</span>ဌစ-၁၀</a><a class="nav " href="Form12.html"><span>📒</span>ဌစ-၁၂</a><a class="nav " href="Form11.html"><span>🧾</span>ဌစ-၁၁</a><a class="nav " href="index.html#view=viewOutgoing"><span>✉️</span>ထွက်စာများ</a><a class="nav " href="index.html#view=viewForms"><span>🖨️</span>Form များ &amp; Print</a><a class="nav " href="index.html#view=viewSalary"><span>💼</span>လစာ&amp;ဝန်ထမ်း HUB</a><a class="nav " href="index.html#view=viewSheets"><span>🗂️</span>Sheet Directory (All)</a></nav>
-<div class="qa"><div>Quick Access (Form- &amp; DL-) <b id="qaCount">0</b></div><input id="qaQ" type="search" placeholder="Form / DL ရှာရန်..."><div id="qaList"></div></div><footer id="sideFoot"></footer></aside>
+<div class="shell"><aside id="side" class="shut"><div class="side-head"><div class="logo"><div class="logo-badge">PM</div><div><strong>Popa &amp; MZT Hub</strong><small id="brandFy"></small></div></div><button id="sideClose" type="button" aria-label="Menu ပိတ်">☰</button></div><nav>
+      <div class="side-section-title"><span>ပင်မစာမျက်နှာ</span></div>
+      <a class="nav-btn" data-accent="blue" href="index.html#view=viewReport">
+        <span class="nav-ico">📊</span>
+        <span class="nav-label">အစီရင်ခံစာ (Dashboard)</span>
+      </a>
+      <a class="nav-btn" data-accent="green" href="index.html#view=viewEntry">
+        <span class="nav-ico">✍️</span>
+        <span class="nav-label">မှတ်တမ်းအသစ်</span>
+      </a>
+
+      <a class="nav-btn" data-accent="rose" href="index.html#view=viewManage">
+        <span class="nav-ico">🛠️</span><span class="nav-label">Quick Easy Fix (ပြင်/ဖျက်)</span>
+      </a>
+      <a class="nav-btn" data-accent="amber" href="DrawingLimit.html">
+        <span class="nav-ico">📒</span><span class="nav-label">DL &amp; LC မှတ်တမ်း</span>
+      </a>
+      <a class="nav-btn" data-accent="green" href="salary-increment.html">
+        <span class="nav-ico">💼</span><span class="nav-label">ဝန်ထမ်း-လစာ</span>
+      </a>
+      <a class="nav-btn" data-accent="cyan" href="MonthlyReport.html">
+        <span class="nav-ico">🧾</span><span class="nav-label">ဘဏ္ဍာရေးလချုပ်</span>
+      </a>
+      <a class="nav-btn" data-accent="indigo" href="CarryOver12M.html">
+        <span class="nav-ico">📆</span><span class="nav-label">၁၂ လစာတွက်ချက်မှု</span>
+      </a>
+      <button class="nav-btn" id="formGroupBtn" data-accent="indigo" type="button" aria-expanded="false" aria-controls="formGroup" title="ဌစ-များ">
+        <span class="nav-ico">🗂️</span><span class="nav-label">ဌစ-များ</span><span class="nav-label caret" aria-hidden="true">▸</span>
+      </button>
+      <div class="form-group" id="formGroup" hidden>
+        <a class="nav-btn" data-accent="indigo" href="Form6.html">
+          <span class="nav-ico">🧮</span><span class="nav-label">ဌစ-၆</span>
+        </a>
+        <a class="nav-btn" data-accent="indigo" href="Form7.html">
+          <span class="nav-ico">🏦</span><span class="nav-label">ဌစ-၇</span>
+        </a>
+        <a class="nav-btn" data-accent="indigo" href="Form8.html">
+          <span class="nav-ico">📑</span><span class="nav-label">ဌစ-၈</span>
+        </a>
+        <a class="nav-btn active" data-accent="indigo" href="Form9.html" aria-current="page">
+          <span class="nav-ico">📋</span><span class="nav-label">ဌစ-၉</span>
+        </a>
+        <a class="nav-btn" data-accent="indigo" href="Form10.html">
+          <span class="nav-ico">📄</span><span class="nav-label">ဌစ-၁၀</span>
+        </a>
+        <a class="nav-btn" data-accent="indigo" href="Form11.html">
+          <span class="nav-ico">🧾</span><span class="nav-label">ဌစ-၁၁</span>
+        </a>
+        <a class="nav-btn" data-accent="indigo" href="Form12.html">
+          <span class="nav-ico">📒</span><span class="nav-label">ဌစ-၁၂</span>
+        </a>
+      </div>
+
+      
+      <a class="nav-btn" data-accent="amber" href="index.html#view=viewOutgoing">
+        <span class="nav-ico">📨</span>
+        <span class="nav-label">ထွက်စာများ</span>
+      </a>
+      
+
+      <a class="nav-btn" data-accent="cyan" href="index.html#view=viewForms">
+        <span class="nav-ico">🖨️</span>
+        <span class="nav-label">Form များ &amp; Print</span>
+      </a>
+      <a class="nav-btn" data-accent="purple" href="index.html#view=viewSalary">
+        <span class="nav-ico">💼</span>
+        <span class="nav-label">လစာ&amp;ဝန်ထမ်း HUB</span>
+      </a>
+      <a class="nav-btn" data-accent="rose" href="index.html#view=viewSheets">
+        <span class="nav-ico">🗂️</span>
+        <span class="nav-label">Sheet Directory (All)</span>
+      </a>
+
+      <div class="qa"><div class="side-section-title"><span>Quick Access (Form- &amp; DL-)</span><b id="qaCount">0</b></div><input id="qaQ" type="search" placeholder="Form / DL ရှာရန်..."><div id="qaList"></div></div></nav>
+<footer id="sideFoot"></footer></aside>
+<script>
+// ဌစ-များ opens and closes; the ☰ in the side panel hides it again
+(() => {
+  const btn = document.querySelector('#side #formGroupBtn'), group = document.querySelector('#side #formGroup');
+  const set = open => { group.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  btn.addEventListener('click', () => set(group.hidden));
+  const current = group.querySelector('.active');
+  if (current) set(true);
+  document.getElementById('sideClose').addEventListener('click', () => document.getElementById('menuBtn').click());
+})();
+</script>
+
 <main><button type="button" id="menuBtn" aria-label="Menu">☰</button>
 <div class="topbar">
 <span id="tbDate"></span><span id="tbTime"></span><span id="tbSync">● Sync: —</span><span id="tbRec"></span>
