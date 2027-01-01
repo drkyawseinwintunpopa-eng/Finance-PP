@@ -465,7 +465,11 @@ function render(){
   $('paper').querySelectorAll('[data-spread]').forEach(p => {
     const k = p.dataset.spread;
     const show = () => {
-      const words = value(k).split(/\s+/).filter(Boolean);
+      let words = value(k).split(/\s+/).filter(Boolean);
+      // a line with no spaces is justified by spreading its syllables (never inside a stacked letter)
+      const syllables = words.length === 1;
+      if (syllables) words = words[0].split(/(?<!\u1039)(?=[\u1000-\u102A\u103F\u104C-\u104F](?![\u103A\u1039]))/);
+      p.style.gap = syllables ? '0' : '';
       p.replaceChildren(...words.map(w => Object.assign(document.createElement('span'), { textContent:w })));
       if (words.length < 2) p.style.justifyContent = 'flex-start';
     };
