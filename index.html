@@ -839,8 +839,8 @@ html[data-theme="light"] .hero-wrap .hero-title{color:#8a6508}
 <style>#heroCal .cal-grid span.dow,.banner #heroCal .cal-grid span.dow{width:auto;font-size:.9em}</style>
 <style>
 /* ဌစ-များ: the form pages open under one tab */
-#formGroupBtn .caret,#letterGroupBtn .caret{margin-left:auto;transition:transform .15s}
-#formGroupBtn[aria-expanded="true"] .caret,#letterGroupBtn[aria-expanded="true"] .caret{transform:rotate(90deg)}
+#formGroupBtn .caret,#letterGroupBtn .caret,#planGroupBtn .caret{margin-left:auto;transition:transform .15s}
+#formGroupBtn[aria-expanded="true"] .caret,#letterGroupBtn[aria-expanded="true"] .caret,#planGroupBtn[aria-expanded="true"] .caret{transform:rotate(90deg)}
 .form-group{display:flex;flex-direction:column;flex-shrink:0;gap:4px;padding-left:14px}
 .form-group[hidden]{display:none}
 .app.collapsed .form-group{padding-left:0}
@@ -930,13 +930,13 @@ body:has(.app.side-hidden) #burger{display:block}
       <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='CarryOver12M.html'">
         <span class="nav-ico">📆</span><span class="nav-label">၁၂ လစာတွက်ချက်မှု</span>
       </button>
-      <button class="nav-btn" id="letterGroupBtn" data-accent="rose" type="button" aria-expanded="false" aria-controls="letterGroup"><span class="nav-ico">✉️</span><span class="nav-label">အပေါ်စာများ</span><span class="nav-label caret" aria-hidden="true">▸</span></button>
+      <button class="nav-btn" id="planGroupBtn" data-accent="purple" type="button" aria-expanded="false" aria-controls="planGroup"><span class="nav-ico">🧮</span><span class="nav-label">လိုငွေတွက်ချက်မှု</span><span class="nav-label caret" aria-hidden="true">▸</span></button><div class="form-group" id="planGroup" hidden><button class="nav-btn" data-accent="purple" type="button" onclick="location.href='PL-Cycles.html'"><span class="nav-ico">🗓️</span><span class="nav-label">စီမံချက် Cycle များ</span></button><button class="nav-btn" data-accent="purple" type="button" onclick="location.href='PL-Summary.html'"><span class="nav-ico">📊</span><span class="nav-label">လိုငွေ အနှစ်ချုပ်</span></button><button class="nav-btn" data-accent="purple" type="button" onclick="location.href='PL-Staff.html'"><span class="nav-ico">👥</span><span class="nav-label">ဝန်ထမ်း တွက်ချက်လွှာ</span></button><button class="nav-btn" data-accent="purple" type="button" onclick="location.href='PL-Lines.html'"><span class="nav-ico">🧾</span><span class="nav-label">လိုအပ်ငွေ အသေးစိတ်</span></button><button class="nav-btn" data-accent="purple" type="button" onclick="location.href='PL-BOQ.html'"><span class="nav-ico">🏗️</span><span class="nav-label">BOQ မှတ်ပုံတင်</span></button><button class="nav-btn" data-accent="purple" type="button" onclick="location.href='PL-MTFF.html'"><span class="nav-ico">📈</span><span class="nav-label">MTFF (၃ နှစ်)</span></button><button class="nav-btn" data-accent="purple" type="button" onclick="location.href='PL-Snapshot.html'"><span class="nav-ico">🔒</span><span class="nav-label">Snapshot နှင့် ဆုံးဖြတ်ချက်</span></button><button class="nav-btn" data-accent="purple" type="button" onclick="location.href='PL-Parameters.html'"><span class="nav-ico">⚙️</span><span class="nav-label">နှုန်းထား သတ်မှတ်ချက်</span></button><button class="nav-btn" data-accent="purple" type="button" onclick="location.href='PL-Audit.html'"><span class="nav-ico">🕵️</span><span class="nav-label">Audit Log</span></button></div><button class="nav-btn" id="letterGroupBtn" data-accent="rose" type="button" aria-expanded="false" aria-controls="letterGroup"><span class="nav-ico">✉️</span><span class="nav-label">အပေါ်စာများ</span><span class="nav-label caret" aria-hidden="true">▸</span></button>
       <div class="form-group" id="letterGroup" hidden><button class="nav-btn" data-accent="rose" type="button" onclick="location.href='Letter-3.html'"><span class="nav-ico">🧾</span><span class="nav-label">ဘဏ္ဍာရေးလချုပ်ပို့</span></button><button class="nav-btn" data-accent="rose" type="button" onclick="location.href='Letter.html'"><span class="nav-ico">📤</span><span class="nav-label">ပြန်တမ်းများပို့</span></button><button class="nav-btn" data-accent="rose" type="button" onclick="location.href='Letter-2.html'"><span class="nav-ico">🏛️</span><span class="nav-label">ဘဏ်ရှင်းတမ်းပို့</span></button></div>
       <button class="nav-btn" id="formGroupBtn" data-accent="indigo" type="button" aria-expanded="false" aria-controls="formGroup" title="ဌစ-များ">
         <span class="nav-ico">🗂️</span><span class="nav-label">ဌစ-များ</span><span class="nav-label caret" aria-hidden="true">▸</span>
       </button>
       <div class="form-group" id="formGroup" hidden>
-        <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form6.html'">
+        <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form-3.html'"><span class="nav-ico">🏦</span><span class="nav-label">ဌစ-၃</span></button><button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form6.html'">
           <span class="nav-ico">🧮</span><span class="nav-label">ဌစ-၆</span>
         </button>
         <button class="nav-btn" data-accent="indigo" type="button" onclick="location.href='Form7.html'">
@@ -3401,7 +3401,7 @@ document.getElementById('formGroupBtn').addEventListener('click', function(){
   document.getElementById('burger').addEventListener('click', () => app.classList.remove('side-hidden'));
   document.querySelector('.sidebar').addEventListener('click', e => {
     const tab = e.target.closest('.nav-btn, [data-sheet]');
-    if (tab && tab.id !== 'formGroupBtn' && tab.id !== 'letterGroupBtn') setTimeout(hide);
+    if (tab && tab.id !== 'formGroupBtn' && tab.id !== 'letterGroupBtn' && tab.id !== 'planGroupBtn') setTimeout(hide);
   }, true);
   if (location.hash) hide();   // arriving from another page's side panel
 })();
@@ -3413,6 +3413,11 @@ document.getElementById('formGroupBtn').addEventListener('click', function(){
   btn.addEventListener('click', () => set(group.hidden));
   if (group.querySelector('.active')) set(true);
 })();
+</script>
+<script>
+(()=>{const b=document.getElementById('planGroupBtn'),g=document.getElementById('planGroup');
+const set=o=>{g.hidden=!o;b.setAttribute('aria-expanded',String(o));};
+b.addEventListener('click',()=>set(g.hidden)); if(g.querySelector('.active'))set(true);})();
 </script>
 </body>
 </html>

@@ -253,13 +253,13 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
       <a class="nav-btn" data-accent="indigo" href="CarryOver12M.html">
         <span class="nav-ico">📆</span><span class="nav-label">၁၂ လစာတွက်ချက်မှု</span>
       </a>
-      <button class="nav-btn" id="letterGroupBtn" data-accent="rose" type="button" aria-expanded="false" aria-controls="letterGroup"><span class="nav-ico">✉️</span><span class="nav-label">အပေါ်စာများ</span><span class="nav-label caret" aria-hidden="true">▸</span></button>
+      <button class="nav-btn" id="planGroupBtn" data-accent="purple" type="button" aria-expanded="false" aria-controls="planGroup"><span class="nav-ico">🧮</span><span class="nav-label">လိုငွေတွက်ချက်မှု</span><span class="nav-label caret" aria-hidden="true">▸</span></button><div class="form-group" id="planGroup" hidden><a class="nav-btn" data-accent="purple" href="PL-Cycles.html"><span class="nav-ico">🗓️</span><span class="nav-label">စီမံချက် Cycle များ</span></a><a class="nav-btn" data-accent="purple" href="PL-Summary.html"><span class="nav-ico">📊</span><span class="nav-label">လိုငွေ အနှစ်ချုပ်</span></a><a class="nav-btn" data-accent="purple" href="PL-Staff.html"><span class="nav-ico">👥</span><span class="nav-label">ဝန်ထမ်း တွက်ချက်လွှာ</span></a><a class="nav-btn" data-accent="purple" href="PL-Lines.html"><span class="nav-ico">🧾</span><span class="nav-label">လိုအပ်ငွေ အသေးစိတ်</span></a><a class="nav-btn" data-accent="purple" href="PL-BOQ.html"><span class="nav-ico">🏗️</span><span class="nav-label">BOQ မှတ်ပုံတင်</span></a><a class="nav-btn" data-accent="purple" href="PL-MTFF.html"><span class="nav-ico">📈</span><span class="nav-label">MTFF (၃ နှစ်)</span></a><a class="nav-btn" data-accent="purple" href="PL-Snapshot.html"><span class="nav-ico">🔒</span><span class="nav-label">Snapshot နှင့် ဆုံးဖြတ်ချက်</span></a><a class="nav-btn" data-accent="purple" href="PL-Parameters.html"><span class="nav-ico">⚙️</span><span class="nav-label">နှုန်းထား သတ်မှတ်ချက်</span></a><a class="nav-btn" data-accent="purple" href="PL-Audit.html"><span class="nav-ico">🕵️</span><span class="nav-label">Audit Log</span></a></div><button class="nav-btn" id="letterGroupBtn" data-accent="rose" type="button" aria-expanded="false" aria-controls="letterGroup"><span class="nav-ico">✉️</span><span class="nav-label">အပေါ်စာများ</span><span class="nav-label caret" aria-hidden="true">▸</span></button>
       <div class="form-group" id="letterGroup" hidden><a class="nav-btn" data-accent="rose" href="Letter-3.html"><span class="nav-ico">🧾</span><span class="nav-label">ဘဏ္ဍာရေးလချုပ်ပို့</span></a><a class="nav-btn" data-accent="rose" href="Letter.html"><span class="nav-ico">📤</span><span class="nav-label">ပြန်တမ်းများပို့</span></a><a class="nav-btn" data-accent="rose" href="Letter-2.html"><span class="nav-ico">🏛️</span><span class="nav-label">ဘဏ်ရှင်းတမ်းပို့</span></a></div>
       <button class="nav-btn" id="formGroupBtn" data-accent="indigo" type="button" aria-expanded="false" aria-controls="formGroup" title="ဌစ-များ">
         <span class="nav-ico">🗂️</span><span class="nav-label">ဌစ-များ</span><span class="nav-label caret" aria-hidden="true">▸</span>
       </button>
       <div class="form-group" id="formGroup" hidden>
-        <a class="nav-btn active" data-accent="indigo" href="Form6.html" aria-current="page">
+        <a class="nav-btn" data-accent="indigo" href="Form-3.html"><span class="nav-ico">🏦</span><span class="nav-label">ဌစ-၃</span></a><a class="nav-btn active" data-accent="indigo" href="Form6.html" aria-current="page">
           <span class="nav-ico">🧮</span><span class="nav-label">ဌစ-၆</span>
         </a>
         <a class="nav-btn" data-accent="indigo" href="Form7.html">
@@ -752,6 +752,11 @@ addEventListener('storage', e => {
   btn.addEventListener('click', () => set(group.hidden));
   if (group.querySelector('.active')) set(true);
 })();
+</script>
+<script>
+(()=>{const b=document.getElementById('planGroupBtn'),g=document.getElementById('planGroup');
+const set=o=>{g.hidden=!o;b.setAttribute('aria-expanded',String(o));};
+b.addEventListener('click',()=>set(g.hidden)); if(g.querySelector('.active'))set(true);})();
 </script>
 </body>
 </html>
