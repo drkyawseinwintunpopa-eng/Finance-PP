@@ -323,6 +323,7 @@ body{padding:0;--cyan:#0e7490;--muted:#64748b;--rose:#a61e52;--amber:#9d5800;--t
   <select id="dec"><option value="0">ဒဿမ 0</option><option value="1">ဒဿမ 1</option><option value="2">ဒဿမ 2</option></select>
   <button id="sync" type="button">Ledger Sync</button><button id="save" class="main" type="button" disabled>Save</button>
   <button id="freeze" type="button">🔒 Freeze</button><button id="rev" type="button">Revision</button><button id="print" type="button">🖨️ Print</button>
+  <button id="undo" type="button">↩ နောက်ဆုံးလုပ်ဆောင်ချက် ဖျက်</button><button id="redo" type="button">✏️ ပြန်ပြင်</button>
 </div>
 <form id="login" class="hidden"><label for="pw">Server Password</label><input id="pw" type="password" autocomplete="current-password" required><button class="main">ဝင်မည်</button></form>
 <p id="msg" class="hidden" role="alert"></p>
@@ -391,7 +392,7 @@ const cell=v=>`<td class="n${num(v)<0?' neg':''}">${money(v)}</td>`;
 const table=(heads,body)=>`<div class="scroll"><table><thead><tr>${heads.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
 const draft=()=>cur?.cycle.status==='DRAFT';
 const editable=()=>VIEW==='params'||(draft()&&(VIEW in GRIDS||VIEW==='summary'));
-function head(){const c=cur.cycle; return `<h3>${c.park==='popa'?'ပုပ္ပားတောင်ဥယျာဉ်':'မင်းစုံတောင်ဘေးမဲ့တော'} — ${h(c.fy_label)} — ${h(c.cycle_type)} (${h(c.status)}) · ${h(c.cutoff_date)} အထိ</h3>`;}
+function head(){const c=cur.cycle; return `<h3>${c.park==='popa'?'ပုပ္ပားတောင်ဥယျာဉ်':'မင်းစုံတောင်ဘေးမဲ့တော'} — ${h(c.fy_label)} — ${h(c.cycle_type)} (${h(c.status)}) · ${c.start_date?h(c.start_date)+' မှ ':''}${h(c.cutoff_date)} အထိ</h3>`;}
 function summary(rows,actual,frozen){
   rows=rows.filter(r=>num(r.col2_allotment)||num(r.col5_total_need));
   const cols=['col2_allotment',actual,'col4_remaining_need','col5_total_need','col6_surplus_deficit'];
@@ -410,8 +411,8 @@ function render(){
   $('rev').hidden=VIEW!=='snapshot'; $('rev').disabled=!cur?.cycle.snapshot_id;
   let out='';
   if(VIEW==='cycles'){
-    out=`<div class="noprint"><h3>Cycle အသစ်</h3><select id="park" style="width:auto"><option value="popa">ပုပ္ပား</option><option value="minzontaung">မင်းစုံ</option></select> <select id="ctype" style="width:auto">${boot.allowedCycleTypes.map(t=>`<option>${h(t)}</option>`).join('')}</select> Cutoff <input id="cut" type="date" style="width:auto" value="${new Date().toLocaleDateString('en-CA')}"> ကျန်လ <input id="rem" type="number" min="0" max="12" value="3" style="width:5em"> <button type="button" id="new">+ ဖန်တီး</button></div><h3>Cycle စာရင်း</h3>`+
-      table(['Cycle ID','ဥယျာဉ်','အမျိုးအစား','ဘဏ္ဍာနှစ်','Cutoff','ကျန်လ','အခြေအနေ',''],boot.cycles.map(c=>`<tr>${['cycle_id','park','cycle_type','fy_label','cutoff_date','remaining_months','status'].map(k=>`<td>${h(c[k])}</td>`).join('')}<td><button type="button" data-open="${h(c.cycle_id)}">${cur?.cycle.cycle_id===c.cycle_id?'✓ ရွေးထား':'ရွေး'}</button></td></tr>`).join(''));
+    out=`<div class="noprint"><h3>Cycle အသစ်</h3><select id="park" style="width:auto"><option value="popa">ပုပ္ပား</option><option value="minzontaung">မင်းစုံ</option></select> <select id="ctype" style="width:auto">${boot.allowedCycleTypes.map(t=>`<option>${h(t)}</option>`).join('')}</select> Start <input id="start" type="date" style="width:auto" value="2026-04-01"> Cutoff <input id="cut" type="date" style="width:auto" value="${new Date().toLocaleDateString('en-CA')}"> ကျန်လ <input id="rem" type="number" min="0" max="12" value="3" style="width:5em"> <button type="button" id="new">+ ဖန်တီး</button></div><h3>Cycle စာရင်း</h3>`+
+      table(['Cycle ID','ဥယျာဉ်','အမျိုးအစား','ဘဏ္ဍာနှစ်','Start','Cutoff','ကျန်လ','အခြေအနေ',''],boot.cycles.map(c=>`<tr>${['cycle_id','park','cycle_type','fy_label','start_date','cutoff_date','remaining_months','status'].map(k=>`<td>${h(c[k])}</td>`).join('')}<td><button type="button" data-open="${h(c.cycle_id)}">${cur?.cycle.cycle_id===c.cycle_id?'✓ ရွေးထား':'ရွေး'}</button>${c.status==='DRAFT'?` <button type="button" data-edit="${h(c.cycle_id)}">✏️</button> <button type="button" data-kill="${h(c.cycle_id)}">🗑</button>`:''}</td></tr>`).join(''));
   }else if(VIEW==='params') out='<h3>နှုန်းထား</h3>'+grid('params',PARAMS,boot.parameters,true);
   else if(VIEW==='audit') out='<h3>Audit Log</h3>'+table(['အချိန်','သူ','Action','Cycle','အဟောင်း','အသစ်','မှတ်ချက်'],logs.map(l=>`<tr>${['timestamp','user_email','action','cycle_id','old_status','new_status','detail_note'].map(k=>`<td>${h(l[k])}</td>`).join('')}</tr>`).join(''));
   else if(!cur) out='<p><a href="PL-Cycles.html">Cycle စာမျက်နှာ</a> တွင် ဖန်တီးပါ၊ သို့မဟုတ် အထက်တွင် Cycle ရွေးပါ။</p>';
@@ -422,9 +423,26 @@ function render(){
       '<h3>ရုံးချုပ် ဆုံးဖြတ်ချက်</h3>'+table(['ရက်စွဲ','အမိန့်စာ','ခေါင်းစဉ်','တောင်းခံ','ခွင့်ပြု','ကွာဟ'],s.decisions.map(d=>`<tr><td>${h(d.decision_date)}</td><td>${h(d.hq_order_ref)}</td><td>${h(d.account_code)}</td>${cell(d.requested_mmk)}${cell(d.approved_mmk)}${cell(d.gap_mmk)}</tr>`).join(''))+
       `<div class="noprint"><button type="button" id="decide">+ ဆုံးဖြတ်ချက်</button> <select id="status" style="width:auto">${boot.allowedStatuses.map(t=>`<option${t===cur.cycle.status?' selected':''}>${h(t)}</option>`).join('')}</select> <button type="button" id="setst">အခြေအနေ ပြောင်း</button></div>`);
   } else out=head()+`<h3>${GRIDS[VIEW][0]}</h3>`+grid(VIEW,GRIDS[VIEW][1],cur.snapshot?cur.snapshot[VIEW]:cur[VIEW],draft());
-  $('paper').innerHTML=out;
+  $('paper').innerHTML=guide()+out;
+  $('undo').disabled=$('redo').disabled=!last; $('undo').title=last?`${last.action} · ${new Date(last.time).toLocaleString()}`:'';
+  $('undo').hidden=$('redo').hidden=['audit','snapshot'].includes(VIEW);
+  $('redo').hidden||=!(VIEW in GRIDS||VIEW==='params');
 }
 let logs=[];
+const GUIDE={
+cycles:['Start date နှင့် Cutoff ရက် ရွေးပြီး “+ ဖန်တီး” ကို နှိပ်ပါ။ Start date သည် Cutoff မတိုင်မီ ဖြစ်ရပါမည်။ အမှန်သုံးငွေကို ထိုကာလအတွင်းမှသာ ပေါင်းပါသည်။','“ရွေး” ဖြင့် အခြားစာမျက်နှာများတွင် သုံးမည့် cycle ကို သတ်မှတ်ပါ။','DRAFT cycle ကို ✏️ ဖြင့် ရက်စွဲပြင်နိုင်၊ 🗑 ဖြင့် ဖျက်နိုင်ပါသည်။'],
+summary:['“Ledger Sync” ဖြင့် ခွင့်ပြုငွေနှင့် အမှန်သုံးငွေကို ရယူပါ။','မှတ်ချက် ဖြည့်ပြီး Save လုပ်ပါ။ အနီရောင်သည် လိုငွေ ဖြစ်ပါသည်။','အပြီးသတ်မှ Freeze လုပ်ပါ။ Freeze ကို ပြန်ဖျက်၍ မရပါ။'],
+staff:['“+ အတန်း” ဖြင့် ရာထူး၊ ဦးရေ၊ လစဉ်လစာ၊ လ အရေအတွက် ဖြည့်ပြီး Save လုပ်ပါ။'],
+lines:['ခေါင်းစဉ် code၊ အရေအတွက်၊ နှုန်း (သို့မဟုတ် ငွေ) ဖြည့်ပြီး Save လုပ်ပါ။'],
+boq:['လုပ်ငန်း၊ အရေအတွက်၊ နှုန်း ဖြည့်ပြီး Save လုပ်ပါ။ BOQ ID ကို လိုအပ်ငွေအတန်းတွင် ချိတ်နိုင်ပါသည်။'],
+mtff:['ခေါင်းစဉ်အလိုက် Y0–Y3 ခန့်မှန်းငွေ ဖြည့်ပြီး Save လုပ်ပါ။'],
+snapshot:['Freeze ပြီးသော အချက်အလက်ကို ကြည့်ရန်ဖြစ်ပါသည်။','ရုံးချုပ်အမိန့် ရလျှင် “+ ဆုံးဖြတ်ချက်” ထည့်ပြီး အခြေအနေ ပြောင်းပါ။'],
+params:['တန်ဖိုးကို ပြင်ပြီး Save လုပ်ပါ။ နောက်တစ်ကြိမ် တွက်ချက်ရာတွင် အသုံးပြုပါသည်။'],
+audit:['မည်သူ၊ မည်သည့်အချိန်၊ ဘာလုပ်ခဲ့သည်ကို ကြည့်ရန် ဖြစ်ပါသည်။ ပြင်၍ မရပါ။']};
+const UNDO_NOTE='“↩ နောက်ဆုံးလုပ်ဆောင်ချက် ဖျက်” သည် နောက်ဆုံးတစ်ကြိမ်ကိုသာ ပြန်ဖျက်ပါသည်။ “✏️ ပြန်ပြင်” သည် ၎င်းကို ဖျက်ပြီး ဖြည့်ခဲ့သည်များကို ပြန်ပြင်နိုင်အောင် ထားပေးပါသည်။';
+const guide=()=>`<details class="noprint" open style="background:#e8f0fe;padding:6px 10px;border-radius:8px"><summary><b>အသုံးပြုနည်း</b></summary><ul>${[...GUIDE[VIEW],...(['audit','snapshot'].includes(VIEW)?[]:[UNDO_NOTE])].map(t=>`<li>${t}</li>`).join('')}</ul></details>`;
+let last=null, editing='';
+const scope=()=>VIEW==='params'?'params':pick.get();
 async function call(body){
   $('msg').className='hidden';
   try{ return await api({...body,token}); }
@@ -440,6 +458,7 @@ async function load(cid=pick.get()){
   $('cycle').value=cid;
   cur=cid?await call({action:'planningGetCycle',cycle_id:cid}):null;
   if(VIEW==='audit') logs=(await call({action:'planningGetAuditLog',cycle_id:cid})).logs;
+  last=scope()?(await call({action:'planningLastAction',scope:scope()})).last:null;
   dirty=false; edits.clear(); render();
 }
 const ok=()=>!dirty||confirm('Save မလုပ်ရသေးသော ပြင်ဆင်ချက် ပျက်ပါမည်။ ဆက်လုပ်မလား?');
@@ -456,9 +475,13 @@ $('paper').addEventListener('input',e=>{const x=e.target,d=x.dataset;
   else if(d.rem){cur.summary.find(s=>s.account_code===d.rem).col7_remarks=x.value; mark();}});
 $('paper').addEventListener('click',async e=>{const t=e.target,d=t.dataset;
   if(d.add){rowsOf(d.add).push({});mark();render();}
-  if(d.del){const [g,i]=d.del.split(':'); if(g==='params'){toast('နှုန်းထားကို ဖျက်၍မရပါ။ Sheet တွင် ဖျက်ပါ။',true);return;} cur[g].splice(+i,1);mark();render();}
+  if(d.del){const [g,i]=d.del.split(':'); if(g==='params'){const r=boot.parameters[+i]; if(!confirm('နှုန်းထား '+(r.param_key||'')+' ကို ဖျက်မလား?'))return; if(r.param_key){await call({action:'planningDeleteParam',param_key:r.param_key,effective_fy:r.effective_fy}); await load();}else{boot.parameters.splice(+i,1);render();} return;} cur[g].splice(+i,1);mark();render();}
   if(d.open&&ok()) await load(d.open);
-  if(t.id==='new'&&confirm('Cycle အသစ် ဖန်တီးမလား?')){const r=await call({action:'planningCreateCycle',park:$('park').value,cycle_type:$('ctype').value,cutoff_date:$('cut').value,remaining_months:$('rem').value}); await load(r.cycle.cycle_id);}
+  if(d.edit){const c=boot.cycles.find(x=>x.cycle_id===d.edit); editing=c.cycle_id; $('start').value=c.start_date||''; $('cut').value=c.cutoff_date||''; $('rem').value=c.remaining_months; $('new').textContent='✓ ပြင်ဆင်ချက် သိမ်း: '+c.cycle_id; return;}
+  if(d.kill&&confirm(d.kill+' ကို အတန်းများနှင့်တကွ ဖျက်မလား? ပြန်ယူ၍ မရပါ။')){await call({action:'planningDeleteCycle',cycle_id:d.kill}); await load();}
+  if((t.id==='new')&&$('start').value>$('cut').value){toast('Start date သည် Cutoff ထက် နောက်ကျ၍ မရပါ',true);return;}
+  if(t.id==='new'&&editing){await call({action:'planningUpdateCycle',cycle_id:editing,start_date:$('start').value,cutoff_date:$('cut').value,remaining_months:$('rem').value}); const done=editing; editing=''; await load(done); toast('Saved ✓'); return;}
+  if(t.id==='new'&&confirm('Cycle အသစ် ဖန်တီးမလား?')){const r=await call({action:'planningCreateCycle',park:$('park').value,start_date:$('start').value,cycle_type:$('ctype').value,cutoff_date:$('cut').value,remaining_months:$('rem').value}); await load(r.cycle.cycle_id);}
   if(t.id==='decide'){const code=prompt('ခေါင်းစဉ် code'); if(!code)return;
     const req=num(prompt('တောင်းခံငွေ (ကျပ်)')),app=num(prompt('ခွင့်ပြုငွေ (ကျပ်)')),ref=prompt('ရုံးချုပ် အမိန့်စာအမှတ်')||'';
     await call({action:'planningRecordDecision',snapshot_id:cur.cycle.snapshot_id,hq_order_ref:ref,decisions:[{account_code:code,requested_mmk:req,approved_mmk:app}]}); await load(id());}
@@ -472,6 +495,13 @@ $('freeze').onclick=async()=>{if(!confirm('Freeze လုပ်ပြီးလျ
 $('rev').onclick=async()=>{if(!confirm('Revision အသစ် ဖွင့်မလား?'))return; const r=await call({action:'planningCreateRevision',cycle_id:id()}); await load(r.cycle.cycle_id);};
 $('dec').value='0'; $('dec').onchange=()=>render();
 $('print').onclick=()=>window.print();
+$('undo').onclick=async()=>{if(!ok()||!confirm('နောက်ဆုံးလုပ်ဆောင်ချက် ('+last.action+') ကို ဖျက်မလား?'))return;
+  await call({action:'planningUndo',scope:scope()}); await load(); toast('Undone ✓');};
+$('redo').onclick=async()=>{if(!ok()||!confirm('နောက်ဆုံးလုပ်ဆောင်ချက်ကို ဖျက်ပြီး ပြန်ပြင်မလား?'))return;
+  const mine=JSON.parse(JSON.stringify(VIEW==='params'?boot.parameters:cur[VIEW]));
+  await call({action:'planningUndo',scope:scope()}); await load();
+  if(VIEW==='params'){boot.parameters=mine; mine.forEach(r=>changed.add(r));} else if(cur) cur[VIEW]=mine; else return;
+  mark(); render();};
 $('login').onsubmit=async e=>{e.preventDefault();
   try{token=(await api({action:'login',password:$('pw').value})).token; $('pw').value='';
     if(saved){saved.token=token; localStorage.setItem(KEY,JSON.stringify(saved));} else sessionStorage.setItem('salaryToken',token);
